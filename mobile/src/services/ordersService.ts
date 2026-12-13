@@ -15,7 +15,8 @@ export type DeliveryDetails = {
 export type CreateCustomerOrderPayload = {
   tailorId: number;
   deliveryDetails: DeliveryDetails;
-  items: Array<{
+  items: {
+    measurementProfileId?: number;
     garmentType: string;
     audience: Audience;
     fabric: string;
@@ -27,13 +28,26 @@ export type CreateCustomerOrderPayload = {
     notes?: string;
     referenceImages?: string[];
     quantity: number;
-  }>;
+  }[];
 };
 
 export type CustomerOrder = {
-  id: number; status: string; totalAmount: number; createdAt: string;
+  id: number;
+  status: string;
+  totalAmount: number;
+  createdAt: string;
   deliveryDetails?: DeliveryDetails | null;
-  items: Array<{ id: number; garmentType: string; measurements: Record<string, unknown>; fabric?: string | null; sizeLabel?: string | null; designType?: string | null; measurementUnit?: string; notes?: string | null; referenceImages?: string[] }>;
+  items: {
+    id: number;
+    garmentType: string;
+    measurements: Record<string, unknown>;
+    fabric?: string | null;
+    sizeLabel?: string | null;
+    designType?: string | null;
+    measurementUnit?: string;
+    notes?: string | null;
+    referenceImages?: string[];
+  }[];
   tailor?: { id: number; shopName: string };
 };
 
@@ -48,6 +62,10 @@ export const ordersService = {
     return apiRequest<CustomerOrder[]>('/orders/pending-payment', { token });
   },
   setQuote(orderId: number, amount: number, token: string) {
-    return apiRequest<CustomerOrder>(`/orders/${orderId}/quote`, { method: 'PATCH', token, body: { amount } });
+    return apiRequest<CustomerOrder>(`/orders/${orderId}/quote`, {
+      method: 'PATCH',
+      token,
+      body: { amount },
+    });
   },
 };

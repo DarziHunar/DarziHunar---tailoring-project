@@ -30,12 +30,14 @@ export type PaymentAvgAggregateOutputType = {
   id: number | null
   orderId: number | null
   amount: number | null
+  refundAttempts: number | null
 }
 
 export type PaymentSumAggregateOutputType = {
   id: number | null
   orderId: number | null
   amount: number | null
+  refundAttempts: number | null
 }
 
 export type PaymentMinAggregateOutputType = {
@@ -49,6 +51,11 @@ export type PaymentMinAggregateOutputType = {
   providerOrderId: string | null
   providerPaymentId: string | null
   providerSignature: string | null
+  refundId: string | null
+  refundState: string | null
+  refundNext: Date | null
+  refundAttempts: number | null
+  refundedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -64,6 +71,11 @@ export type PaymentMaxAggregateOutputType = {
   providerOrderId: string | null
   providerPaymentId: string | null
   providerSignature: string | null
+  refundId: string | null
+  refundState: string | null
+  refundNext: Date | null
+  refundAttempts: number | null
+  refundedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -79,6 +91,11 @@ export type PaymentCountAggregateOutputType = {
   providerOrderId: number
   providerPaymentId: number
   providerSignature: number
+  refundId: number
+  refundState: number
+  refundNext: number
+  refundAttempts: number
+  refundedAt: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -89,12 +106,14 @@ export type PaymentAvgAggregateInputType = {
   id?: true
   orderId?: true
   amount?: true
+  refundAttempts?: true
 }
 
 export type PaymentSumAggregateInputType = {
   id?: true
   orderId?: true
   amount?: true
+  refundAttempts?: true
 }
 
 export type PaymentMinAggregateInputType = {
@@ -108,6 +127,11 @@ export type PaymentMinAggregateInputType = {
   providerOrderId?: true
   providerPaymentId?: true
   providerSignature?: true
+  refundId?: true
+  refundState?: true
+  refundNext?: true
+  refundAttempts?: true
+  refundedAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -123,6 +147,11 @@ export type PaymentMaxAggregateInputType = {
   providerOrderId?: true
   providerPaymentId?: true
   providerSignature?: true
+  refundId?: true
+  refundState?: true
+  refundNext?: true
+  refundAttempts?: true
+  refundedAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -138,6 +167,11 @@ export type PaymentCountAggregateInputType = {
   providerOrderId?: true
   providerPaymentId?: true
   providerSignature?: true
+  refundId?: true
+  refundState?: true
+  refundNext?: true
+  refundAttempts?: true
+  refundedAt?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -240,6 +274,11 @@ export type PaymentGroupByOutputType = {
   providerOrderId: string | null
   providerPaymentId: string | null
   providerSignature: string | null
+  refundId: string | null
+  refundState: string | null
+  refundNext: Date | null
+  refundAttempts: number
+  refundedAt: Date | null
   createdAt: Date
   updatedAt: Date
   _count: PaymentCountAggregateOutputType | null
@@ -278,6 +317,11 @@ export type PaymentWhereInput = {
   providerOrderId?: Prisma.StringNullableFilter<"Payment"> | string | null
   providerPaymentId?: Prisma.StringNullableFilter<"Payment"> | string | null
   providerSignature?: Prisma.StringNullableFilter<"Payment"> | string | null
+  refundId?: Prisma.StringNullableFilter<"Payment"> | string | null
+  refundState?: Prisma.StringNullableFilter<"Payment"> | string | null
+  refundNext?: Prisma.DateTimeNullableFilter<"Payment"> | Date | string | null
+  refundAttempts?: Prisma.IntFilter<"Payment"> | number
+  refundedAt?: Prisma.DateTimeNullableFilter<"Payment"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Payment"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Payment"> | Date | string
   order?: Prisma.XOR<Prisma.OrderScalarRelationFilter, Prisma.OrderWhereInput>
@@ -294,6 +338,11 @@ export type PaymentOrderByWithRelationInput = {
   providerOrderId?: Prisma.SortOrderInput | Prisma.SortOrder
   providerPaymentId?: Prisma.SortOrderInput | Prisma.SortOrder
   providerSignature?: Prisma.SortOrderInput | Prisma.SortOrder
+  refundId?: Prisma.SortOrderInput | Prisma.SortOrder
+  refundState?: Prisma.SortOrderInput | Prisma.SortOrder
+  refundNext?: Prisma.SortOrderInput | Prisma.SortOrder
+  refundAttempts?: Prisma.SortOrder
+  refundedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   order?: Prisma.OrderOrderByWithRelationInput
@@ -304,6 +353,7 @@ export type PaymentWhereUniqueInput = Prisma.AtLeast<{
   providerReference?: string
   providerOrderId?: string
   providerPaymentId?: string
+  refundId?: string
   AND?: Prisma.PaymentWhereInput | Prisma.PaymentWhereInput[]
   OR?: Prisma.PaymentWhereInput[]
   NOT?: Prisma.PaymentWhereInput | Prisma.PaymentWhereInput[]
@@ -313,10 +363,14 @@ export type PaymentWhereUniqueInput = Prisma.AtLeast<{
   method?: Prisma.EnumPaymentMethodFilter<"Payment"> | $Enums.PaymentMethod
   status?: Prisma.EnumPaymentStatusFilter<"Payment"> | $Enums.PaymentStatus
   providerSignature?: Prisma.StringNullableFilter<"Payment"> | string | null
+  refundState?: Prisma.StringNullableFilter<"Payment"> | string | null
+  refundNext?: Prisma.DateTimeNullableFilter<"Payment"> | Date | string | null
+  refundAttempts?: Prisma.IntFilter<"Payment"> | number
+  refundedAt?: Prisma.DateTimeNullableFilter<"Payment"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Payment"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Payment"> | Date | string
   order?: Prisma.XOR<Prisma.OrderScalarRelationFilter, Prisma.OrderWhereInput>
-}, "id" | "providerReference" | "providerOrderId" | "providerPaymentId">
+}, "id" | "providerReference" | "providerOrderId" | "providerPaymentId" | "refundId">
 
 export type PaymentOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -329,6 +383,11 @@ export type PaymentOrderByWithAggregationInput = {
   providerOrderId?: Prisma.SortOrderInput | Prisma.SortOrder
   providerPaymentId?: Prisma.SortOrderInput | Prisma.SortOrder
   providerSignature?: Prisma.SortOrderInput | Prisma.SortOrder
+  refundId?: Prisma.SortOrderInput | Prisma.SortOrder
+  refundState?: Prisma.SortOrderInput | Prisma.SortOrder
+  refundNext?: Prisma.SortOrderInput | Prisma.SortOrder
+  refundAttempts?: Prisma.SortOrder
+  refundedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.PaymentCountOrderByAggregateInput
@@ -352,6 +411,11 @@ export type PaymentScalarWhereWithAggregatesInput = {
   providerOrderId?: Prisma.StringNullableWithAggregatesFilter<"Payment"> | string | null
   providerPaymentId?: Prisma.StringNullableWithAggregatesFilter<"Payment"> | string | null
   providerSignature?: Prisma.StringNullableWithAggregatesFilter<"Payment"> | string | null
+  refundId?: Prisma.StringNullableWithAggregatesFilter<"Payment"> | string | null
+  refundState?: Prisma.StringNullableWithAggregatesFilter<"Payment"> | string | null
+  refundNext?: Prisma.DateTimeNullableWithAggregatesFilter<"Payment"> | Date | string | null
+  refundAttempts?: Prisma.IntWithAggregatesFilter<"Payment"> | number
+  refundedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Payment"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Payment"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Payment"> | Date | string
 }
@@ -365,6 +429,11 @@ export type PaymentCreateInput = {
   providerOrderId?: string | null
   providerPaymentId?: string | null
   providerSignature?: string | null
+  refundId?: string | null
+  refundState?: string | null
+  refundNext?: Date | string | null
+  refundAttempts?: number
+  refundedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   order: Prisma.OrderCreateNestedOneWithoutPaymentsInput
@@ -381,6 +450,11 @@ export type PaymentUncheckedCreateInput = {
   providerOrderId?: string | null
   providerPaymentId?: string | null
   providerSignature?: string | null
+  refundId?: string | null
+  refundState?: string | null
+  refundNext?: Date | string | null
+  refundAttempts?: number
+  refundedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -394,6 +468,11 @@ export type PaymentUpdateInput = {
   providerOrderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   providerPaymentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   providerSignature?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  refundId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  refundState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  refundNext?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  refundAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   order?: Prisma.OrderUpdateOneRequiredWithoutPaymentsNestedInput
@@ -410,6 +489,11 @@ export type PaymentUncheckedUpdateInput = {
   providerOrderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   providerPaymentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   providerSignature?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  refundId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  refundState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  refundNext?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  refundAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -425,6 +509,11 @@ export type PaymentCreateManyInput = {
   providerOrderId?: string | null
   providerPaymentId?: string | null
   providerSignature?: string | null
+  refundId?: string | null
+  refundState?: string | null
+  refundNext?: Date | string | null
+  refundAttempts?: number
+  refundedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -438,6 +527,11 @@ export type PaymentUpdateManyMutationInput = {
   providerOrderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   providerPaymentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   providerSignature?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  refundId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  refundState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  refundNext?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  refundAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -453,6 +547,11 @@ export type PaymentUncheckedUpdateManyInput = {
   providerOrderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   providerPaymentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   providerSignature?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  refundId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  refundState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  refundNext?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  refundAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -478,6 +577,11 @@ export type PaymentCountOrderByAggregateInput = {
   providerOrderId?: Prisma.SortOrder
   providerPaymentId?: Prisma.SortOrder
   providerSignature?: Prisma.SortOrder
+  refundId?: Prisma.SortOrder
+  refundState?: Prisma.SortOrder
+  refundNext?: Prisma.SortOrder
+  refundAttempts?: Prisma.SortOrder
+  refundedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -486,6 +590,7 @@ export type PaymentAvgOrderByAggregateInput = {
   id?: Prisma.SortOrder
   orderId?: Prisma.SortOrder
   amount?: Prisma.SortOrder
+  refundAttempts?: Prisma.SortOrder
 }
 
 export type PaymentMaxOrderByAggregateInput = {
@@ -499,6 +604,11 @@ export type PaymentMaxOrderByAggregateInput = {
   providerOrderId?: Prisma.SortOrder
   providerPaymentId?: Prisma.SortOrder
   providerSignature?: Prisma.SortOrder
+  refundId?: Prisma.SortOrder
+  refundState?: Prisma.SortOrder
+  refundNext?: Prisma.SortOrder
+  refundAttempts?: Prisma.SortOrder
+  refundedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -514,6 +624,11 @@ export type PaymentMinOrderByAggregateInput = {
   providerOrderId?: Prisma.SortOrder
   providerPaymentId?: Prisma.SortOrder
   providerSignature?: Prisma.SortOrder
+  refundId?: Prisma.SortOrder
+  refundState?: Prisma.SortOrder
+  refundNext?: Prisma.SortOrder
+  refundAttempts?: Prisma.SortOrder
+  refundedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -522,6 +637,7 @@ export type PaymentSumOrderByAggregateInput = {
   id?: Prisma.SortOrder
   orderId?: Prisma.SortOrder
   amount?: Prisma.SortOrder
+  refundAttempts?: Prisma.SortOrder
 }
 
 export type PaymentCreateNestedManyWithoutOrderInput = {
@@ -583,6 +699,11 @@ export type PaymentCreateWithoutOrderInput = {
   providerOrderId?: string | null
   providerPaymentId?: string | null
   providerSignature?: string | null
+  refundId?: string | null
+  refundState?: string | null
+  refundNext?: Date | string | null
+  refundAttempts?: number
+  refundedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -597,6 +718,11 @@ export type PaymentUncheckedCreateWithoutOrderInput = {
   providerOrderId?: string | null
   providerPaymentId?: string | null
   providerSignature?: string | null
+  refundId?: string | null
+  refundState?: string | null
+  refundNext?: Date | string | null
+  refundAttempts?: number
+  refundedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -641,6 +767,11 @@ export type PaymentScalarWhereInput = {
   providerOrderId?: Prisma.StringNullableFilter<"Payment"> | string | null
   providerPaymentId?: Prisma.StringNullableFilter<"Payment"> | string | null
   providerSignature?: Prisma.StringNullableFilter<"Payment"> | string | null
+  refundId?: Prisma.StringNullableFilter<"Payment"> | string | null
+  refundState?: Prisma.StringNullableFilter<"Payment"> | string | null
+  refundNext?: Prisma.DateTimeNullableFilter<"Payment"> | Date | string | null
+  refundAttempts?: Prisma.IntFilter<"Payment"> | number
+  refundedAt?: Prisma.DateTimeNullableFilter<"Payment"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Payment"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Payment"> | Date | string
 }
@@ -655,6 +786,11 @@ export type PaymentCreateManyOrderInput = {
   providerOrderId?: string | null
   providerPaymentId?: string | null
   providerSignature?: string | null
+  refundId?: string | null
+  refundState?: string | null
+  refundNext?: Date | string | null
+  refundAttempts?: number
+  refundedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -668,6 +804,11 @@ export type PaymentUpdateWithoutOrderInput = {
   providerOrderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   providerPaymentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   providerSignature?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  refundId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  refundState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  refundNext?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  refundAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -682,6 +823,11 @@ export type PaymentUncheckedUpdateWithoutOrderInput = {
   providerOrderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   providerPaymentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   providerSignature?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  refundId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  refundState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  refundNext?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  refundAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -696,6 +842,11 @@ export type PaymentUncheckedUpdateManyWithoutOrderInput = {
   providerOrderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   providerPaymentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   providerSignature?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  refundId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  refundState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  refundNext?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  refundAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -713,6 +864,11 @@ export type PaymentSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   providerOrderId?: boolean
   providerPaymentId?: boolean
   providerSignature?: boolean
+  refundId?: boolean
+  refundState?: boolean
+  refundNext?: boolean
+  refundAttempts?: boolean
+  refundedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>
@@ -729,6 +885,11 @@ export type PaymentSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   providerOrderId?: boolean
   providerPaymentId?: boolean
   providerSignature?: boolean
+  refundId?: boolean
+  refundState?: boolean
+  refundNext?: boolean
+  refundAttempts?: boolean
+  refundedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>
@@ -745,6 +906,11 @@ export type PaymentSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   providerOrderId?: boolean
   providerPaymentId?: boolean
   providerSignature?: boolean
+  refundId?: boolean
+  refundState?: boolean
+  refundNext?: boolean
+  refundAttempts?: boolean
+  refundedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>
@@ -761,11 +927,16 @@ export type PaymentSelectScalar = {
   providerOrderId?: boolean
   providerPaymentId?: boolean
   providerSignature?: boolean
+  refundId?: boolean
+  refundState?: boolean
+  refundNext?: boolean
+  refundAttempts?: boolean
+  refundedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type PaymentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "orderId" | "amount" | "currency" | "method" | "status" | "providerReference" | "providerOrderId" | "providerPaymentId" | "providerSignature" | "createdAt" | "updatedAt", ExtArgs["result"]["payment"]>
+export type PaymentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "orderId" | "amount" | "currency" | "method" | "status" | "providerReference" | "providerOrderId" | "providerPaymentId" | "providerSignature" | "refundId" | "refundState" | "refundNext" | "refundAttempts" | "refundedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["payment"]>
 export type PaymentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>
 }
@@ -792,6 +963,11 @@ export type $PaymentPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     providerOrderId: string | null
     providerPaymentId: string | null
     providerSignature: string | null
+    refundId: string | null
+    refundState: string | null
+    refundNext: Date | null
+    refundAttempts: number
+    refundedAt: Date | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["payment"]>
@@ -1228,6 +1404,11 @@ export interface PaymentFieldRefs {
   readonly providerOrderId: Prisma.FieldRef<"Payment", 'String'>
   readonly providerPaymentId: Prisma.FieldRef<"Payment", 'String'>
   readonly providerSignature: Prisma.FieldRef<"Payment", 'String'>
+  readonly refundId: Prisma.FieldRef<"Payment", 'String'>
+  readonly refundState: Prisma.FieldRef<"Payment", 'String'>
+  readonly refundNext: Prisma.FieldRef<"Payment", 'DateTime'>
+  readonly refundAttempts: Prisma.FieldRef<"Payment", 'Int'>
+  readonly refundedAt: Prisma.FieldRef<"Payment", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"Payment", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Payment", 'DateTime'>
 }

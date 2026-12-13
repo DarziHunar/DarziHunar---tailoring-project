@@ -1,3 +1,5 @@
+import {Portfolio} from '../components/Portfolio';
+import {Reviews} from '../components/OrderTools';
 import { Alert } from '../utils/appAlert';
 import React, { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
@@ -14,9 +16,10 @@ type OrderSummary = {
   id: number;
   status: string;
   totalAmount: number;
+  payments?: {status:string}[];
   createdAt?: string;
   customer?: { email?: string };
-  items?: Array<{ garmentType: string; quantity: number }>;
+  items?: { garmentType: string; quantity: number }[];
 };
 
 type Props = {
@@ -106,7 +109,7 @@ export default function TailorDashboardPage({ onProfile, onBusinessProfile, onOr
     }
   }, [accessToken]);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => { const task=requestAnimationFrame(()=>{void load()});return ()=>cancelAnimationFrame(task) }, [load]);
 
   const captureShopLocation = useCallback(async () => {
     if (!accessToken || !profile) return;
@@ -122,7 +125,7 @@ export default function TailorDashboardPage({ onProfile, onBusinessProfile, onOr
     } finally {
       setSavingLocation(false);
     }
-  }, [accessToken, profile, user?.id]);
+  }, [accessToken, profile, user]);
 
   // Prompt once on a tailor's first workspace visit if the shop has no saved pin.
   useEffect(() => {
@@ -144,8 +147,9 @@ export default function TailorDashboardPage({ onProfile, onBusinessProfile, onOr
     };
     void prompt();
     return () => { cancelled = true; };
-  }, [profile?.id, profile?.latitude, profile?.longitude, user?.id, captureShopLocation]);
+  }, [profile, user?.id, captureShopLocation]);
 
+  const earnings=orders.filter(o=>o.status==='COMPLETED'&&o.payments?.some(p=>p.status==='SUCCESS')).reduce((n,o)=>n+o.totalAmount,0)
   const pending = orders.filter((order) => order.status === 'PENDING').length;
   const active = orders.filter((order) => ['ACCEPTED', 'IN_PROGRESS', 'READY'].includes(order.status)).length;
   const completed = orders.filter((order) => order.status === 'COMPLETED').length;
@@ -254,6 +258,7 @@ export default function TailorDashboardPage({ onProfile, onBusinessProfile, onOr
               <Text style={{ color: C.text, fontSize: 19, fontWeight: '900' }}>Recent orders</Text>
               <Pressable onPress={onOrders}><Text style={{ color: C.wine, fontWeight: '800' }}>View all →</Text></Pressable>
             </View>
+            <Text style={{color:C.wine,fontWeight:'700',marginBottom:12}}>Completed sales · ₹{earnings.toLocaleString('en-IN')}</Text>
             {orders.length === 0 ? (
               <View style={{ backgroundColor: C.card, borderColor: C.border, borderWidth: 1, borderRadius: 16, padding: 17 }}><Text style={{ color: C.muted }}>No customer orders yet. New requests will appear here.</Text></View>
             ) : orders.slice(0, 3).map((order) => (
@@ -271,7 +276,7 @@ export default function TailorDashboardPage({ onProfile, onBusinessProfile, onOr
         <Pressable onPress={onSignOut} style={{ alignItems: 'center', padding: 15, marginTop: 18 }}>
           <Text style={{ color: C.muted, fontWeight: '700' }}>Log out</Text>
         </Pressable>
-      </ScrollView>
+      {profile&&<><Portfolio id={profile.id} manage/><Reviews id={profile.id}/></>}</ScrollView>
     </SafeAreaView>
   );
 }

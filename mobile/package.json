@@ -12,6 +12,7 @@
     "expo-crypto": "~58.0.8",
     "expo-dev-client": "~58.0.20",
     "expo-device": "~58.0.5",
+    "expo-file-system": "~58.0.13",
     "expo-font": "~58.0.11",
     "expo-glass-effect": "~58.0.5",
     "expo-image": "~58.0.18",
@@ -21,6 +22,7 @@
     "expo-notifications": "~58.1.9",
     "expo-router": "~58.0.31",
     "expo-secure-store": "~58.0.3",
+    "expo-sharing": "~58.0.23",
     "expo-splash-screen": "~58.0.14",
     "expo-status-bar": "~58.0.5",
     "expo-symbols": "~58.0.5",
@@ -41,19 +43,26 @@
   },
   "devDependencies": {
     "@types/react": "~19.3.0",
+    "eslint": "^9.0.0",
+    "eslint-config-expo": "~58.0.4",
     "typescript": "~6.0.3"
   },
   "scripts": {
     "start:dev": "IP=$(ipconfig getifaddr en0) && EXPO_PUBLIC_API_URL=http://$IP:3000 npx expo start --dev-client",
     "reset-project": "node ./scripts/reset-project.js",
-    "android": "expo start --android",
-    "ios": "expo start --ios",
+    "android": "expo run:android",
+    "ios": "expo run:ios",
     "web": "expo start --web",
     "lint": "expo lint"
   },
   "overrides": {
     "glob": "14.0.3",
-    "minimatch": "11.0.5"
+    "@expo/fingerprint": {
+      "minimatch": "11.0.13"
+    },
+    "@typescript-eslint/typescript-estree": {
+      "minimatch": "11.0.13"
+    }
   },
   "private": true
 }

@@ -1,3 +1,5 @@
+import {OrderTools} from '../components/OrderTools';
+import { Studio, optionalBody, convert } from '../components/Studio';
 import { Alert } from '../utils/appAlert';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Image, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
@@ -217,7 +219,7 @@ export function OrdersPage({ onBack, onNavigate }: { onBack: () => void; onNavig
   const [error, setError] = useState('');
   const [retryingId, setRetryingId] = useState<number | null>(null);
 
-  const loadOrders = async () => {
+  const loadOrders = React.useCallback(async () => {
     if (!accessToken) return;
     setLoading(true);
     setError('');
@@ -233,9 +235,9 @@ export function OrdersPage({ onBack, onNavigate }: { onBack: () => void; onNavig
     } finally {
       setLoading(false);
     }
-  };
+  },[accessToken]);
 
-  useEffect(() => { void loadOrders(); }, [accessToken]);
+  useEffect(() => { const task=requestAnimationFrame(()=>{void loadOrders()});return ()=>cancelAnimationFrame(task) }, [loadOrders]);
 
   const retryPayment = async (order: CustomerOrder) => {
     if (!accessToken) return;
@@ -250,7 +252,7 @@ export function OrdersPage({ onBack, onNavigate }: { onBack: () => void; onNavig
         description: `Order #${order.id} · ${order.items?.[0]?.garmentType || 'Custom tailoring'}`,
         order_id: paymentOrder.providerOrderId,
         prefill: { email: user?.email || '', contact: user?.phoneNumber || '', name: user?.fullName || '' },
-        theme: { color: '#5B1F32' },
+        theme: { color: C.wine },
       });
       await paymentsService.verifyRazorpayPayment({
         razorpay_order_id: result.razorpay_order_id,
@@ -275,7 +277,7 @@ export function OrdersPage({ onBack, onNavigate }: { onBack: () => void; onNavig
           <Text style={{ color: C.text, marginTop: 7, fontWeight: '700' }}>{order.tailor?.shopName || 'Selected tailor'}</Text>
           {!!order.deliveryDetails && <Text style={{ color: C.muted, fontSize: 12, marginTop: 5 }}>Deliver to: {order.deliveryDetails.fullName}, {order.deliveryDetails.addressLine1}, {order.deliveryDetails.city} {order.deliveryDetails.postalCode}</Text>}
           <Text style={{ color: C.muted, fontSize: 12, marginTop: 4 }}>{order.items?.map((item) => item.garmentType).join(', ') || 'Custom tailoring'}</Text>
-          {Number(order.totalAmount) > 0 ? (
+          <OrderTools order={order} reload={loadOrders}/>{Number(order.totalAmount) > 0 ? (
             <View style={{ marginTop: 12 }}>
               <Text style={{ color: C.wine, fontWeight: '900', marginBottom: 8 }}>Final quote: ₹{Number(order.totalAmount).toLocaleString('en-IN')}</Text>
               <Pressable disabled={retryingId !== null} onPress={() => { void retryPayment(order); }} style={{ backgroundColor: C.wine, borderRadius: 10, paddingHorizontal: 14, paddingVertical: 11, alignItems: 'center', opacity: retryingId !== null ? 0.6 : 1 }}><Text style={{ color: '#FFFFFF', fontWeight: '900' }}>{retryingId === order.id ? 'Opening Razorpay…' : 'Pay securely with Razorpay'}</Text></Pressable>
@@ -288,8 +290,8 @@ export function OrdersPage({ onBack, onNavigate }: { onBack: () => void; onNavig
           )}
         </View>)}
       </>}
-      <SectionTitle>Paid orders</SectionTitle>
-      {orders.length === 0 ? <EmptyState title="No paid orders yet" body={pendingOrders.length ? 'Complete one of your pending payments above to submit it to your tailor.' : 'Your paid tailoring orders will appear here.'} /> : orders.map((order) => (
+      <SectionTitle>Order history</SectionTitle>
+      {orders.length === 0 ? <EmptyState title="No order history yet" body={pendingOrders.length ? 'Complete one of your pending payments above to submit it to your tailor.' : 'Your paid tailoring orders will appear here.'} /> : orders.map((order) => (
         <View key={order.id} style={{ backgroundColor: C.card, borderRadius: 18, borderWidth: 1, borderColor: C.border, padding: 16, marginTop: 12 }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
             <Text style={{ color: C.wine, fontSize: 16, fontWeight: '900' }}>Order #{order.id}</Text>
@@ -297,7 +299,7 @@ export function OrdersPage({ onBack, onNavigate }: { onBack: () => void; onNavig
           </View>
           <Text style={{ color: C.text, marginTop: 8, fontWeight: '700' }}>{order.tailor?.shopName || 'Selected tailor'}</Text>
           {!!order.deliveryDetails && <Text style={{ color: C.muted, fontSize: 12, marginTop: 5 }}>Deliver to: {order.deliveryDetails.fullName}, {order.deliveryDetails.addressLine1}, {order.deliveryDetails.city} {order.deliveryDetails.postalCode}</Text>}
-          {(order.items || []).map((item) => <View key={item.id} style={{ marginTop: 8 }}>
+          <OrderTools order={order} reload={loadOrders}/>{(order.items || []).map((item) => <View key={item.id} style={{ marginTop: 8 }}>
             <Text style={{ color: C.text }}>{item.garmentType}{item.fabric ? ` · ${item.fabric}` : ''}{item.sizeLabel ? ` · ${item.sizeLabel}` : ''}</Text>
             <Text style={{ color: C.muted, fontSize: 11, marginTop: 3 }}>{Object.keys(item.measurements || {}).length} measurements · {item.measurementUnit || 'cm'}</Text>
           </View>)}
@@ -338,7 +340,7 @@ export function ExplorePage({
   </PageFrame>;
 }
 
-const measurementDefinitions: Record<MeasurementGarmentType, Array<{ key: string; label: string }>> = {
+const measurementDefinitions: Record<MeasurementGarmentType, { key: string; label: string }[]> = {
   SHIRT: [{ key: 'chest', label: 'Chest' }, { key: 'waist', label: 'Waist' }, { key: 'shoulder', label: 'Shoulder' }, { key: 'sleeveLength', label: 'Sleeve length' }, { key: 'shirtLength', label: 'Shirt length' }, { key: 'neck', label: 'Neck' }],
   TROUSERS: [{ key: 'waist', label: 'Waist' }, { key: 'hip', label: 'Hip' }, { key: 'inseam', label: 'Inseam' }, { key: 'outseam', label: 'Outseam' }, { key: 'thigh', label: 'Thigh' }, { key: 'ankle', label: 'Ankle' }],
   KURTA: [{ key: 'chest', label: 'Chest' }, { key: 'waist', label: 'Waist' }, { key: 'shoulder', label: 'Shoulder' }, { key: 'sleeveLength', label: 'Sleeve length' }, { key: 'kurtaLength', label: 'Kurta length' }],
@@ -355,12 +357,13 @@ export function MeasurementsPage({ onBack, onNavigate }: { onBack: () => void; o
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [formOpen, setFormOpen] = useState(false);
+  const [inches,setInches]=useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [name, setName] = useState('');
   const [garmentType, setGarmentType] = useState<MeasurementGarmentType>('SHIRT');
   const [values, setValues] = useState<Record<string, string>>({});
 
-  const loadProfiles = async () => {
+  const loadProfiles = React.useCallback(async () => {
     if (!accessToken) return;
     setLoading(true);
     setError('');
@@ -372,12 +375,12 @@ export function MeasurementsPage({ onBack, onNavigate }: { onBack: () => void; o
     } finally {
       setLoading(false);
     }
-  };
+  },[accessToken]);
 
-  useEffect(() => { void loadProfiles(); }, [accessToken]);
+  useEffect(() => { const task=requestAnimationFrame(()=>{void loadProfiles()});return ()=>cancelAnimationFrame(task) }, [loadProfiles]);
 
   const openNew = () => {
-    setEditingId(null);
+    setInches(false);setEditingId(null);
     setName('');
     setGarmentType('SHIRT');
     setValues({});
@@ -385,20 +388,22 @@ export function MeasurementsPage({ onBack, onNavigate }: { onBack: () => void; o
   };
 
   const openEdit = (profile: MeasurementProfile) => {
-    setEditingId(profile.id);
+    setInches(false);setEditingId(profile.id);
     setName(profile.name);
     setGarmentType(profile.garmentType);
     setValues(Object.fromEntries(Object.entries(profile.measurements).map(([key, value]) => [key, String(value)])));
     setFormOpen(true);
   };
 
+  const extra=optionalBody.filter(key=>!(key==='chest'&&['DRESS','BLOUSE'].includes(garmentType))&&!measurementDefinitions[garmentType].some(f=>f.key===key)).map(key=>({key,label:key.replace(/([A-Z])/g,' $1')+' · optional'}))
   const saveProfile = async () => {
     if (!accessToken) return;
     if (!name.trim()) { Alert.alert('Name required', 'Give this measurement profile a name, such as My shirt measurements.'); return; }
     const fields = measurementDefinitions[garmentType];
     const numbers: Record<string, number> = {};
-    for (const field of fields) {
-      const value = Number(values[field.key]);
+    for (const field of [...fields,...extra]) {
+      if(extra.some(e=>e.key===field.key)&&!values[field.key])continue;
+      const value = Number(values[field.key])*(inches?2.54:1);
       if (!values[field.key]?.trim() || !Number.isFinite(value) || value <= 0 || value > 500) {
         Alert.alert('Measurements incomplete', `Enter a valid ${field.label.toLowerCase()} (greater than 0 and at most 500 cm).`);
         return;
@@ -440,7 +445,8 @@ export function MeasurementsPage({ onBack, onNavigate }: { onBack: () => void; o
       <TextInput value={name} onChangeText={setName} placeholder="e.g. My regular shirt fit" placeholderTextColor={C.muted} style={{ backgroundColor: '#FFFFFF', borderColor: C.border, borderWidth: 1, borderRadius: 11, padding: 12, color: C.text, marginTop: 6 }} />
       <Text style={{ color: C.muted, fontSize: 12, marginTop: 14 }}>GARMENT TYPE</Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 7, marginTop: 8 }}>{measurementGarments.map((item) => <Pressable key={item} onPress={() => { setGarmentType(item); setValues({}); }} style={{ borderRadius: 18, paddingHorizontal: 12, paddingVertical: 8, backgroundColor: garmentType === item ? C.wine : palette.soft }}><Text style={{ color: garmentType === item ? '#FFFFFF' : C.wine, fontWeight: '800', fontSize: 11 }}>{item.replace('_', ' ')}</Text></Pressable>)}</View>
-      {measurementDefinitions[garmentType].map((field) => <View key={field.key} style={{ marginTop: 10 }}><Text style={{ color: C.muted, fontSize: 11 }}>{field.label.toUpperCase()} (CM)</Text><TextInput value={values[field.key] || ''} onChangeText={(value) => setValues((current) => ({ ...current, [field.key]: value.replace(/[^0-9.]/g, '') }))} keyboardType="decimal-pad" placeholder={`Enter ${field.label.toLowerCase()}`} placeholderTextColor={C.muted} style={{ backgroundColor: '#FFFFFF', borderColor: C.border, borderWidth: 1, borderRadius: 11, padding: 12, color: C.text, marginTop: 5 }} /></View>)}
+      <Pressable style={{paddingVertical:14}} onPress={()=>{setValues(convert(values,inches?2.54:1/2.54));setInches(!inches)}}><Text>Switch to {inches?'centimetres':'inches'}</Text></Pressable>
+      {[...measurementDefinitions[garmentType],...extra].map((field) => <View key={field.key} style={{ marginTop: 10 }}><Text style={{ color: C.muted, fontSize: 11 }}>{field.label.toUpperCase()} ({inches?'IN':'CM'})</Text><TextInput value={values[field.key] || ''} onChangeText={(value) => setValues((current) => ({ ...current, [field.key]: value.replace(/[^0-9.]/g, '') }))} keyboardType="decimal-pad" placeholder={`Enter ${field.label.toLowerCase()}`} placeholderTextColor={C.muted} style={{ backgroundColor: '#FFFFFF', borderColor: C.border, borderWidth: 1, borderRadius: 11, padding: 12, color: C.text, marginTop: 5 }} /></View>)}
       <Pressable disabled={saving} onPress={() => { void saveProfile(); }} style={{ backgroundColor: C.wine, borderRadius: 12, padding: 14, alignItems: 'center', marginTop: 16, opacity: saving ? 0.6 : 1 }}><Text style={{ color: '#FFFFFF', fontWeight: '900' }}>{saving ? 'Saving…' : 'Save profile'}</Text></Pressable>
       <Pressable disabled={saving} onPress={() => setFormOpen(false)} style={{ padding: 12, alignItems: 'center' }}><Text style={{ color: C.wine, fontWeight: '800' }}>Cancel</Text></Pressable>
     </View>}
@@ -448,7 +454,7 @@ export function MeasurementsPage({ onBack, onNavigate }: { onBack: () => void; o
     <SectionTitle>Saved measurement profiles</SectionTitle>
     {loading ? <ActivityIndicator color={C.wine} style={{ marginTop: 25 }} /> : error ? <EmptyState title="Could not load measurements" body={error} /> : profiles.length === 0 ? <EmptyState title="No saved measurements" body="Add a profile above to reuse your measurements on future orders." /> : profiles.map((profile) => <View key={profile.id} style={{ backgroundColor: C.card, borderColor: C.border, borderWidth: 1, borderRadius: 16, padding: 15, marginBottom: 11 }}>
       <Text style={{ color: C.wine, fontSize: 16, fontWeight: '900' }}>{profile.name}</Text>
-      <Text style={{ color: C.muted, fontSize: 11, marginTop: 4 }}>{profile.garmentType} · {profile.unit}</Text>
+      <Text style={{ color: C.muted, fontSize: 11, marginTop: 4 }}>{profile.garmentType} · {profile.unit}</Text><Studio profiles={profiles} initial={profile} edit={openEdit}/>
       <Text style={{ color: C.text, lineHeight: 20, fontSize: 12, marginTop: 9 }}>{Object.entries(profile.measurements).map(([key, value]) => `${key.replace(/([A-Z])/g, ' $1')}: ${value} ${profile.unit}`).join('  ·  ')}</Text>
       <View style={{ flexDirection: 'row', gap: 18, marginTop: 12 }}><Pressable onPress={() => openEdit(profile)}><Text style={{ color: C.wine, fontWeight: '900' }}>Edit</Text></Pressable><Pressable onPress={() => deleteProfile(profile)}><Text style={{ color: '#B42318', fontWeight: '900' }}>Delete</Text></Pressable></View>
     </View>)}

@@ -15,10 +15,13 @@ import {
 } from '@aws-sdk/client-s3';
 
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
-import { GetCallerIdentityCommand, STSClient, type GetCallerIdentityCommandOutput } from '@aws-sdk/client-sts';
+import {
+  GetCallerIdentityCommand,
+  STSClient,
+  type GetCallerIdentityCommandOutput,
+} from '@aws-sdk/client-sts';
 
 import { PrismaService } from '../prisma/prisma.service';
-
 
 @Injectable()
 export class MediaService {
@@ -28,9 +31,7 @@ export class MediaService {
   private readonly region: string;
   private readonly expectedAccountId?: string;
 
-  constructor(
-    private readonly prisma: PrismaService,
-  ) {
+  constructor(private readonly prisma: PrismaService) {
     const region = process.env.AWS_REGION;
     const bucket = process.env.AWS_S3_BUCKET;
 
@@ -47,7 +48,9 @@ export class MediaService {
     const sessionToken = process.env.AWS_SESSION_TOKEN?.trim();
 
     if (Boolean(accessKeyId) !== Boolean(secretAccessKey)) {
-      throw new Error('Set both AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY, or remove both and use an IAM role.');
+      throw new Error(
+        'Set both AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY, or remove both and use an IAM role.',
+      );
     }
 
     const expectedAccountId = process.env.AWS_EXPECTED_ACCOUNT_ID?.trim();
@@ -57,13 +60,14 @@ export class MediaService {
 
     // When access keys are present, pass them explicitly to both S3 and STS.
     // This avoids accidentally signing requests with a different shared profile.
-    const credentials = accessKeyId && secretAccessKey
-      ? {
-          accessKeyId,
-          secretAccessKey,
-          ...(sessionToken ? { sessionToken } : {}),
-        }
-      : undefined;
+    const credentials =
+      accessKeyId && secretAccessKey
+        ? {
+            accessKeyId,
+            secretAccessKey,
+            ...(sessionToken ? { sessionToken } : {}),
+          }
+        : undefined;
     const clientConfig = {
       region,
       ...(credentials ? { credentials } : {}),
@@ -111,12 +115,7 @@ export class MediaService {
     }
   }
 
-  async createUploadUrl(
-    tailorId: number,
-    userId: number,
-    fileName: string,
-    contentType: string,
-  ) {
+  async createUploadUrl(tailorId: number, userId: number, fileName: string, contentType: string) {
     const tailor = await this.prisma.tailor.findUnique({
       where: {
         id: tailorId,
@@ -124,42 +123,26 @@ export class MediaService {
     });
 
     if (!tailor) {
-      throw new NotFoundException(
-        'Tailor profile not found',
-      );
+      throw new NotFoundException('Tailor profile not found');
     }
 
     if (tailor.userId !== userId) {
-      throw new BadRequestException(
-        'You can only upload images to your own portfolio',
-      );
+      throw new BadRequestException('You can only upload images to your own portfolio');
     }
 
-    const extension =
-      fileName.split('.').pop()?.toLowerCase() || 'jpg';
+    const extension = fileName.split('.').pop()?.toLowerCase() || 'jpg';
 
-    const allowedExtensions = [
-      'jpg',
-      'jpeg',
-      'png',
-      'webp',
-    ];
+    const allowedExtensions = ['jpg', 'jpeg', 'png', 'webp'];
 
     if (!allowedExtensions.includes(extension)) {
-      throw new BadRequestException(
-        'Unsupported file extension',
-      );
+      throw new BadRequestException('Unsupported file extension');
     }
 
-    const safeFileName = fileName
-      .replace(/[^a-zA-Z0-9._-]/g, '-')
-      .toLowerCase();
+    const safeFileName = fileName.replace(/[^a-zA-Z0-9._-]/g, '-').toLowerCase();
 
     const uniqueId = randomUUID();
 
-    const key =
-      `tailors/${tailorId}/portfolio/` +
-      `${uniqueId}-${safeFileName}`;
+    const key = `tailors/${tailorId}/portfolio/` + `${uniqueId}-${safeFileName}`;
 
     await this.verifySigningIdentity('tailor-portfolio', key);
     const command = new PutObjectCommand({
@@ -168,13 +151,9 @@ export class MediaService {
       ContentType: contentType,
     });
 
-    const uploadUrl = await getSignedUrl(
-      this.s3,
-      command,
-      {
-        expiresIn: 300,
-      },
-    );
+    const uploadUrl = await getSignedUrl(this.s3, command, {
+      expiresIn: 300,
+    });
 
     const image = await this.prisma.portfolioImage.create({
       data: {
@@ -195,9 +174,11 @@ export class MediaService {
 
   private validateCustomerImage(fileName: string, contentType: string) {
     const allowed = ['image/jpeg', 'image/png', 'image/webp'];
-    if (!allowed.includes(contentType)) throw new BadRequestException('Only JPEG, PNG or WebP images are allowed');
+    if (!allowed.includes(contentType))
+      throw new BadRequestException('Only JPEG, PNG or WebP images are allowed');
     const extension = fileName.split('.').pop()?.toLowerCase() || '';
-    if (!['jpg', 'jpeg', 'png', 'webp'].includes(extension)) throw new BadRequestException('Unsupported image extension');
+    if (!['jpg', 'jpeg', 'png', 'webp'].includes(extension))
+      throw new BadRequestException('Unsupported image extension');
   }
 
   async createUserProfileImageUploadUrl(userId: number, fileName: string, contentType: string) {
@@ -221,13 +202,17 @@ export class MediaService {
     }
 
     try {
-      await this.s3.send(new HeadObjectCommand({
-        Bucket: this.bucket,
-        Key: key,
-        ...(this.expectedAccountId ? { ExpectedBucketOwner: this.expectedAccountId } : {}),
-      }));
+      await this.s3.send(
+        new HeadObjectCommand({
+          Bucket: this.bucket,
+          Key: key,
+          ...(this.expectedAccountId ? { ExpectedBucketOwner: this.expectedAccountId } : {}),
+        }),
+      );
     } catch {
-      throw new BadRequestException('The image was not found in S3. Upload the image before completing the profile update.');
+      throw new BadRequestException(
+        'The image was not found in S3. Upload the image before completing the profile update.',
+      );
     }
 
     const current = await this.prisma.user.findUnique({
@@ -243,18 +228,25 @@ export class MediaService {
 
     // Best-effort cleanup of the previous private profile image.
     if (current.profileImageKey && current.profileImageKey !== key) {
-      await this.s3.send(new DeleteObjectCommand({
-        Bucket: this.bucket,
-        Key: current.profileImageKey,
-        ...(this.expectedAccountId ? { ExpectedBucketOwner: this.expectedAccountId } : {}),
-      })).catch(() => undefined);
+      await this.s3
+        .send(
+          new DeleteObjectCommand({
+            Bucket: this.bucket,
+            Key: current.profileImageKey,
+            ...(this.expectedAccountId ? { ExpectedBucketOwner: this.expectedAccountId } : {}),
+          }),
+        )
+        .catch(() => undefined);
     }
 
     return this.getUserProfileImageUrl(userId);
   }
 
   async getUserProfileImageUrl(userId: number) {
-    const user = await this.prisma.user.findUnique({ where: { id: userId }, select: { profileImageKey: true } });
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { profileImageKey: true },
+    });
     if (!user) throw new NotFoundException('User not found');
     if (!user.profileImageKey) return { imageUrl: null };
     const command = new GetObjectCommand({
@@ -285,12 +277,10 @@ export class MediaService {
     });
 
     if (!tailor) {
-      throw new NotFoundException(
-        'Tailor profile not found',
-      );
+      throw new NotFoundException('Tailor profile not found');
     }
 
-    return this.prisma.portfolioImage.findMany({
+    const images = await this.prisma.portfolioImage.findMany({
       where: {
         tailorId,
       },
@@ -305,39 +295,47 @@ export class MediaService {
         createdAt: true,
       },
     });
+    return Promise.all(
+      images.map(async (image) => ({ ...image, imageUrl: await this.readUrl(image.s3Key) })),
+    );
+  }
+  private readUrl(key: string) {
+    return getSignedUrl(this.s3, new GetObjectCommand({ Bucket: this.bucket, Key: key }), { expiresIn: 600 });
+  }
+  async references(itemId: number, userId: number) {
+    const item = await this.prisma.orderItem.findFirst({
+      where: { id: itemId, order: { OR: [{ customerId: userId }, { tailor: { userId } }] } },
+      select: { referenceImages: true, order: { select: { customerId: true } } },
+    });
+    if (!item) throw new NotFoundException('Order item unavailable');
+    const prefix = 'users/' + item.order.customerId + '/order-references/';
+    return Promise.all(
+      item.referenceImages
+        .filter((key) => key.startsWith(prefix) && !key.includes('..'))
+        .map(async (key, id) => ({ id, imageUrl: await this.readUrl(key) })),
+    );
   }
 
-  async deletePortfolioImage(
-    tailorId: number,
-    userId: number,
-    imageId: number,
-  ) {
-    const image =
-      await this.prisma.portfolioImage.findUnique({
-        where: {
-          id: imageId,
-        },
-        include: {
-          tailor: true,
-        },
-      });
+  async deletePortfolioImage(tailorId: number, userId: number, imageId: number) {
+    const image = await this.prisma.portfolioImage.findUnique({
+      where: {
+        id: imageId,
+      },
+      include: {
+        tailor: true,
+      },
+    });
 
     if (!image) {
-      throw new NotFoundException(
-        'Portfolio image not found',
-      );
+      throw new NotFoundException('Portfolio image not found');
     }
 
     if (image.tailorId !== tailorId) {
-      throw new BadRequestException(
-        'Image does not belong to this tailor',
-      );
+      throw new BadRequestException('Image does not belong to this tailor');
     }
 
     if (image.tailor.userId !== userId) {
-      throw new BadRequestException(
-        'You can only delete your own portfolio images',
-      );
+      throw new BadRequestException('You can only delete your own portfolio images');
     }
 
     await this.s3.send(

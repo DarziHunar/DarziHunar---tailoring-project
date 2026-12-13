@@ -29,16 +29,19 @@ export type AggregateMeasurementProfile = {
 export type MeasurementProfileAvgAggregateOutputType = {
   id: number | null
   userId: number | null
+  modelVersion: number | null
 }
 
 export type MeasurementProfileSumAggregateOutputType = {
   id: number | null
   userId: number | null
+  modelVersion: number | null
 }
 
 export type MeasurementProfileMinAggregateOutputType = {
   id: number | null
   userId: number | null
+  modelVersion: number | null
   name: string | null
   garmentType: string | null
   unit: string | null
@@ -49,6 +52,7 @@ export type MeasurementProfileMinAggregateOutputType = {
 export type MeasurementProfileMaxAggregateOutputType = {
   id: number | null
   userId: number | null
+  modelVersion: number | null
   name: string | null
   garmentType: string | null
   unit: string | null
@@ -59,6 +63,7 @@ export type MeasurementProfileMaxAggregateOutputType = {
 export type MeasurementProfileCountAggregateOutputType = {
   id: number
   userId: number
+  modelVersion: number
   name: number
   garmentType: number
   measurements: number
@@ -72,16 +77,19 @@ export type MeasurementProfileCountAggregateOutputType = {
 export type MeasurementProfileAvgAggregateInputType = {
   id?: true
   userId?: true
+  modelVersion?: true
 }
 
 export type MeasurementProfileSumAggregateInputType = {
   id?: true
   userId?: true
+  modelVersion?: true
 }
 
 export type MeasurementProfileMinAggregateInputType = {
   id?: true
   userId?: true
+  modelVersion?: true
   name?: true
   garmentType?: true
   unit?: true
@@ -92,6 +100,7 @@ export type MeasurementProfileMinAggregateInputType = {
 export type MeasurementProfileMaxAggregateInputType = {
   id?: true
   userId?: true
+  modelVersion?: true
   name?: true
   garmentType?: true
   unit?: true
@@ -102,6 +111,7 @@ export type MeasurementProfileMaxAggregateInputType = {
 export type MeasurementProfileCountAggregateInputType = {
   id?: true
   userId?: true
+  modelVersion?: true
   name?: true
   garmentType?: true
   measurements?: true
@@ -200,6 +210,7 @@ export type MeasurementProfileGroupByArgs<ExtArgs extends runtime.Types.Extensio
 export type MeasurementProfileGroupByOutputType = {
   id: number
   userId: number
+  modelVersion: number
   name: string
   garmentType: string
   measurements: runtime.JsonValue
@@ -234,6 +245,7 @@ export type MeasurementProfileWhereInput = {
   NOT?: Prisma.MeasurementProfileWhereInput | Prisma.MeasurementProfileWhereInput[]
   id?: Prisma.IntFilter<"MeasurementProfile"> | number
   userId?: Prisma.IntFilter<"MeasurementProfile"> | number
+  modelVersion?: Prisma.IntFilter<"MeasurementProfile"> | number
   name?: Prisma.StringFilter<"MeasurementProfile"> | string
   garmentType?: Prisma.StringFilter<"MeasurementProfile"> | string
   measurements?: Prisma.JsonFilter<"MeasurementProfile">
@@ -247,6 +259,7 @@ export type MeasurementProfileWhereInput = {
 export type MeasurementProfileOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
+  modelVersion?: Prisma.SortOrder
   name?: Prisma.SortOrder
   garmentType?: Prisma.SortOrder
   measurements?: Prisma.SortOrder
@@ -263,6 +276,7 @@ export type MeasurementProfileWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.MeasurementProfileWhereInput[]
   NOT?: Prisma.MeasurementProfileWhereInput | Prisma.MeasurementProfileWhereInput[]
   userId?: Prisma.IntFilter<"MeasurementProfile"> | number
+  modelVersion?: Prisma.IntFilter<"MeasurementProfile"> | number
   name?: Prisma.StringFilter<"MeasurementProfile"> | string
   garmentType?: Prisma.StringFilter<"MeasurementProfile"> | string
   measurements?: Prisma.JsonFilter<"MeasurementProfile">
@@ -276,6 +290,7 @@ export type MeasurementProfileWhereUniqueInput = Prisma.AtLeast<{
 export type MeasurementProfileOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
+  modelVersion?: Prisma.SortOrder
   name?: Prisma.SortOrder
   garmentType?: Prisma.SortOrder
   measurements?: Prisma.SortOrder
@@ -295,6 +310,7 @@ export type MeasurementProfileScalarWhereWithAggregatesInput = {
   NOT?: Prisma.MeasurementProfileScalarWhereWithAggregatesInput | Prisma.MeasurementProfileScalarWhereWithAggregatesInput[]
   id?: Prisma.IntWithAggregatesFilter<"MeasurementProfile"> | number
   userId?: Prisma.IntWithAggregatesFilter<"MeasurementProfile"> | number
+  modelVersion?: Prisma.IntWithAggregatesFilter<"MeasurementProfile"> | number
   name?: Prisma.StringWithAggregatesFilter<"MeasurementProfile"> | string
   garmentType?: Prisma.StringWithAggregatesFilter<"MeasurementProfile"> | string
   measurements?: Prisma.JsonWithAggregatesFilter<"MeasurementProfile">
@@ -304,6 +320,7 @@ export type MeasurementProfileScalarWhereWithAggregatesInput = {
 }
 
 export type MeasurementProfileCreateInput = {
+  modelVersion?: number
   name: string
   garmentType: string
   measurements: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -317,6 +334,7 @@ export type MeasurementProfileCreateInput = {
 export type MeasurementProfileUncheckedCreateInput = {
   id?: number
   userId: number
+  modelVersion?: number
   name: string
   garmentType: string
   measurements: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -327,6 +345,7 @@ export type MeasurementProfileUncheckedCreateInput = {
 }
 
 export type MeasurementProfileUpdateInput = {
+  modelVersion?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
   garmentType?: Prisma.StringFieldUpdateOperationsInput | string
   measurements?: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -340,6 +359,7 @@ export type MeasurementProfileUpdateInput = {
 export type MeasurementProfileUncheckedUpdateInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   userId?: Prisma.IntFieldUpdateOperationsInput | number
+  modelVersion?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
   garmentType?: Prisma.StringFieldUpdateOperationsInput | string
   measurements?: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -352,6 +372,7 @@ export type MeasurementProfileUncheckedUpdateInput = {
 export type MeasurementProfileCreateManyInput = {
   id?: number
   userId: number
+  modelVersion?: number
   name: string
   garmentType: string
   measurements: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -361,6 +382,7 @@ export type MeasurementProfileCreateManyInput = {
 }
 
 export type MeasurementProfileUpdateManyMutationInput = {
+  modelVersion?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
   garmentType?: Prisma.StringFieldUpdateOperationsInput | string
   measurements?: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -372,6 +394,7 @@ export type MeasurementProfileUpdateManyMutationInput = {
 export type MeasurementProfileUncheckedUpdateManyInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   userId?: Prisma.IntFieldUpdateOperationsInput | number
+  modelVersion?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
   garmentType?: Prisma.StringFieldUpdateOperationsInput | string
   measurements?: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -398,6 +421,7 @@ export type MeasurementProfileNullableScalarRelationFilter = {
 export type MeasurementProfileCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
+  modelVersion?: Prisma.SortOrder
   name?: Prisma.SortOrder
   garmentType?: Prisma.SortOrder
   measurements?: Prisma.SortOrder
@@ -409,11 +433,13 @@ export type MeasurementProfileCountOrderByAggregateInput = {
 export type MeasurementProfileAvgOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
+  modelVersion?: Prisma.SortOrder
 }
 
 export type MeasurementProfileMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
+  modelVersion?: Prisma.SortOrder
   name?: Prisma.SortOrder
   garmentType?: Prisma.SortOrder
   unit?: Prisma.SortOrder
@@ -424,6 +450,7 @@ export type MeasurementProfileMaxOrderByAggregateInput = {
 export type MeasurementProfileMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
+  modelVersion?: Prisma.SortOrder
   name?: Prisma.SortOrder
   garmentType?: Prisma.SortOrder
   unit?: Prisma.SortOrder
@@ -434,6 +461,7 @@ export type MeasurementProfileMinOrderByAggregateInput = {
 export type MeasurementProfileSumOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
+  modelVersion?: Prisma.SortOrder
 }
 
 export type MeasurementProfileCreateNestedManyWithoutUserInput = {
@@ -495,6 +523,7 @@ export type MeasurementProfileUpdateOneWithoutOrderItemsNestedInput = {
 }
 
 export type MeasurementProfileCreateWithoutUserInput = {
+  modelVersion?: number
   name: string
   garmentType: string
   measurements: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -506,6 +535,7 @@ export type MeasurementProfileCreateWithoutUserInput = {
 
 export type MeasurementProfileUncheckedCreateWithoutUserInput = {
   id?: number
+  modelVersion?: number
   name: string
   garmentType: string
   measurements: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -547,6 +577,7 @@ export type MeasurementProfileScalarWhereInput = {
   NOT?: Prisma.MeasurementProfileScalarWhereInput | Prisma.MeasurementProfileScalarWhereInput[]
   id?: Prisma.IntFilter<"MeasurementProfile"> | number
   userId?: Prisma.IntFilter<"MeasurementProfile"> | number
+  modelVersion?: Prisma.IntFilter<"MeasurementProfile"> | number
   name?: Prisma.StringFilter<"MeasurementProfile"> | string
   garmentType?: Prisma.StringFilter<"MeasurementProfile"> | string
   measurements?: Prisma.JsonFilter<"MeasurementProfile">
@@ -556,6 +587,7 @@ export type MeasurementProfileScalarWhereInput = {
 }
 
 export type MeasurementProfileCreateWithoutOrderItemsInput = {
+  modelVersion?: number
   name: string
   garmentType: string
   measurements: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -568,6 +600,7 @@ export type MeasurementProfileCreateWithoutOrderItemsInput = {
 export type MeasurementProfileUncheckedCreateWithoutOrderItemsInput = {
   id?: number
   userId: number
+  modelVersion?: number
   name: string
   garmentType: string
   measurements: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -593,6 +626,7 @@ export type MeasurementProfileUpdateToOneWithWhereWithoutOrderItemsInput = {
 }
 
 export type MeasurementProfileUpdateWithoutOrderItemsInput = {
+  modelVersion?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
   garmentType?: Prisma.StringFieldUpdateOperationsInput | string
   measurements?: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -605,6 +639,7 @@ export type MeasurementProfileUpdateWithoutOrderItemsInput = {
 export type MeasurementProfileUncheckedUpdateWithoutOrderItemsInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   userId?: Prisma.IntFieldUpdateOperationsInput | number
+  modelVersion?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
   garmentType?: Prisma.StringFieldUpdateOperationsInput | string
   measurements?: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -615,6 +650,7 @@ export type MeasurementProfileUncheckedUpdateWithoutOrderItemsInput = {
 
 export type MeasurementProfileCreateManyUserInput = {
   id?: number
+  modelVersion?: number
   name: string
   garmentType: string
   measurements: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -624,6 +660,7 @@ export type MeasurementProfileCreateManyUserInput = {
 }
 
 export type MeasurementProfileUpdateWithoutUserInput = {
+  modelVersion?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
   garmentType?: Prisma.StringFieldUpdateOperationsInput | string
   measurements?: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -635,6 +672,7 @@ export type MeasurementProfileUpdateWithoutUserInput = {
 
 export type MeasurementProfileUncheckedUpdateWithoutUserInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
+  modelVersion?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
   garmentType?: Prisma.StringFieldUpdateOperationsInput | string
   measurements?: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -646,6 +684,7 @@ export type MeasurementProfileUncheckedUpdateWithoutUserInput = {
 
 export type MeasurementProfileUncheckedUpdateManyWithoutUserInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
+  modelVersion?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
   garmentType?: Prisma.StringFieldUpdateOperationsInput | string
   measurements?: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -688,6 +727,7 @@ export type MeasurementProfileCountOutputTypeCountOrderItemsArgs<ExtArgs extends
 export type MeasurementProfileSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   userId?: boolean
+  modelVersion?: boolean
   name?: boolean
   garmentType?: boolean
   measurements?: boolean
@@ -702,6 +742,7 @@ export type MeasurementProfileSelect<ExtArgs extends runtime.Types.Extensions.In
 export type MeasurementProfileSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   userId?: boolean
+  modelVersion?: boolean
   name?: boolean
   garmentType?: boolean
   measurements?: boolean
@@ -714,6 +755,7 @@ export type MeasurementProfileSelectCreateManyAndReturn<ExtArgs extends runtime.
 export type MeasurementProfileSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   userId?: boolean
+  modelVersion?: boolean
   name?: boolean
   garmentType?: boolean
   measurements?: boolean
@@ -726,6 +768,7 @@ export type MeasurementProfileSelectUpdateManyAndReturn<ExtArgs extends runtime.
 export type MeasurementProfileSelectScalar = {
   id?: boolean
   userId?: boolean
+  modelVersion?: boolean
   name?: boolean
   garmentType?: boolean
   measurements?: boolean
@@ -734,7 +777,7 @@ export type MeasurementProfileSelectScalar = {
   updatedAt?: boolean
 }
 
-export type MeasurementProfileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "name" | "garmentType" | "measurements" | "unit" | "createdAt" | "updatedAt", ExtArgs["result"]["measurementProfile"]>
+export type MeasurementProfileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "modelVersion" | "name" | "garmentType" | "measurements" | "unit" | "createdAt" | "updatedAt", ExtArgs["result"]["measurementProfile"]>
 export type MeasurementProfileInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   orderItems?: boolean | Prisma.MeasurementProfile$orderItemsArgs<ExtArgs>
@@ -756,6 +799,7 @@ export type $MeasurementProfilePayload<ExtArgs extends runtime.Types.Extensions.
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
     userId: number
+    modelVersion: number
     name: string
     garmentType: string
     measurements: runtime.JsonValue
@@ -1189,6 +1233,7 @@ export interface Prisma__MeasurementProfileClient<T, Null = never, ExtArgs exten
 export interface MeasurementProfileFieldRefs {
   readonly id: Prisma.FieldRef<"MeasurementProfile", 'Int'>
   readonly userId: Prisma.FieldRef<"MeasurementProfile", 'Int'>
+  readonly modelVersion: Prisma.FieldRef<"MeasurementProfile", 'Int'>
   readonly name: Prisma.FieldRef<"MeasurementProfile", 'String'>
   readonly garmentType: Prisma.FieldRef<"MeasurementProfile", 'String'>
   readonly measurements: Prisma.FieldRef<"MeasurementProfile", 'Json'>

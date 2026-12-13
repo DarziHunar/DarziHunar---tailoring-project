@@ -1,3 +1,4 @@
+import { Platform } from 'react-native';
 import * as AuthSession from 'expo-auth-session';
 import * as WebBrowser from 'expo-web-browser';
 
@@ -11,7 +12,10 @@ const clientId = process.env.EXPO_PUBLIC_COGNITO_CLIENT_ID?.trim();
 function getCognitoIssuer(): string | undefined {
   if (!rawDomain) return undefined;
   const normalized = /^https?:\/\//i.test(rawDomain) ? rawDomain : `https://${rawDomain}`;
-  return normalized.replace(/\/+$/, '');
+  const origin = normalized.replace(/\/+$/, '');
+  if (!/^https:\/\/[a-z0-9.-]+$/i.test(origin))
+    throw new Error('Use only the HTTPS Cognito hosted domain without a path.');
+  return origin;
 }
 
 /**
@@ -26,11 +30,10 @@ function getRedirectUri(): string {
     scheme: APP_SCHEME,
     path: 'callback',
   });
-  const redirectUri = configured || generated;
-
-  if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(redirectUri)) {
+  const redirectUri = Platform.OS === 'web' ? generated : APP_SCHEME + '://callback';
+  if (Platform.OS !== 'web' && (generated.startsWith('exp:') || (configured && configured !== redirectUri))) {
     throw new Error(
-      `Invalid Google sign-in redirect URI: "${redirectUri}". Set EXPO_PUBLIC_COGNITO_REDIRECT_URI to darzihunar://callback.`,
+      'Use a development or standalone build with darzihunar://callback registered on the Cognito app client.',
     );
   }
   return redirectUri;
@@ -47,15 +50,18 @@ async function readTokenResponse(response: Response): Promise<TokenResponsePaylo
   try {
     return JSON.parse(raw) as TokenResponsePayload;
   } catch {
-    const preview = raw.replace(/\s+/g, ' ').slice(0, 180);
     throw new Error(
-      `Cognito returned an unexpected token response (HTTP ${response.status}). Check the Cognito domain and OAuth app-client settings. ${preview}`,
+      `Cognito returned an unexpected token response (HTTP ${response.status}). Check the Cognito domain and OAuth app-client settings.`,
     );
   }
 }
 
 function explainOAuthError(errorCode: string, detail: string): string {
   switch (errorCode) {
+    case 'redirect_uri_mismatch':
+      return (
+        'In Google Cloud, check the Cognito web client redirect ' + getCognitoIssuer() + '/oauth2/idpresponse'
+      );
     case 'redirect_mismatch':
     case 'invalid_request':
       return `${detail || 'The OAuth redirect was rejected.'} Confirm that the exact app callback URL is registered in Cognito and matches mobile/.env.`;
@@ -124,13 +130,13 @@ export const cognitoAuthService = {
       const detail = String(
         result.params?.error_description ?? result.error?.description ?? result.error?.message ?? '',
       );
-      throw new Error(
-        `${explainOAuthError(errorCode, detail)} App callback for this build: ${redirectUri}`,
-      );
+      throw new Error(`${explainOAuthError(errorCode, detail)} App callback for this build: ${redirectUri}`);
     }
 
     if (result.type !== 'success') {
-      throw new Error(`Google sign-in did not complete (result: ${result.type}). App callback: ${redirectUri}`);
+      throw new Error(
+        `Google sign-in did not complete (result: ${result.type}). App callback: ${redirectUri}`,
+      );
     }
 
     const authorizationCode = result.params?.code;
@@ -142,7 +148,9 @@ export const cognitoAuthService = {
 
     const codeVerifier = request.codeVerifier;
     if (!codeVerifier) {
-      throw new Error('The PKCE verifier was not created. Restart the sign-in flow and verify expo-crypto is installed.');
+      throw new Error(
+        'The PKCE verifier was not created. Restart the sign-in flow and verify expo-crypto is installed.',
+      );
     }
 
     const form = [
@@ -166,7 +174,9 @@ export const cognitoAuthService = {
         body: form,
       });
     } catch {
-      throw new Error('Unable to reach the Cognito token endpoint. Check the internet connection and Cognito domain.');
+      throw new Error(
+        'Unable to reach the Cognito token endpoint. Check the internet connection and Cognito domain.',
+      );
     }
 
     const payload = await readTokenResponse(tokenResponse);

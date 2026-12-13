@@ -1,3 +1,6 @@
+import {Portfolio} from '../components/Portfolio';
+import {Button,Reviews} from '../components/OrderTools';
+import { Studio, convert } from '../components/Studio';
 import { showLocalNotification } from '../utils/localNotification';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
@@ -11,7 +14,7 @@ import { getCurrentCoordinates } from '../services/locationService';
 import BottomNavigation from '../components/BottomNavigation';
 import { useAuth } from '../context/AuthContext';
 import { mediaService } from '../services/mediaService';
-import { ordersService } from '../services/ordersService';
+import { ordersService, type CreateCustomerOrderPayload } from '../services/ordersService';
 import { measurementsService, type MeasurementProfile } from '../services/measurementsService';
 import { stylesService, type Audience, type GarmentStyle } from '../services/stylesService';
 import { tailorService, type TailorProfile } from '../services/tailorService';
@@ -79,23 +82,23 @@ export function CustomerTailorsPage({ audience, style, onBack, onNavigate, onSel
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  const loadNearby = async () => {
+  const loadNearby = React.useCallback(async () => {
     setLoading(true);
     setError('');
     try {
       const coordinates = await getCurrentCoordinates();
       const response = await tailorService.findNearby(coordinates.latitude, coordinates.longitude, 4000, audience);
       // Category eligibility is enforced by the backend against Tailor.audiences.
-      setTailors(response.data.filter((tailor) => tailor.acceptingOrders));
+      setTailors(response.data.filter((tailor) => tailor.acceptingOrders && tailor.verified));
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to find nearby tailors.');
       setTailors([]);
     } finally {
       setLoading(false);
     }
-  };
+  },[audience]);
 
-  useEffect(() => { void loadNearby(); }, [audience, style.id]);
+  useEffect(() => { const task=requestAnimationFrame(()=>{void loadNearby()});return ()=>cancelAnimationFrame(task) }, [loadNearby]);
 
   return <PageFrame title="Choose a tailor" subtitle={`${style.name} · ${audienceLabel[audience]}`} onBack={onBack} onNavigate={onNavigate}>
     <Card>
@@ -205,12 +208,20 @@ export function CustomerTailorDetailPage({ audience, style, tailor, onBack, onNa
       <Text style={{ color: C.text, fontWeight: '900', marginTop: 15 }}>Order category</Text><Text style={{ color: C.wine, fontWeight: '800', marginTop: 5 }}>{audienceLabel[audience]} · {style.name}</Text>
       {!!tailor.bio && <Text style={{ color: C.muted, lineHeight: 20, marginTop: 14 }}>{tailor.bio}</Text>}
     </Card>
+    <Portfolio id={tailor.id}/><Reviews id={tailor.id}/>
     <ActionButton title="Continue to fabric & measurements" onPress={onContinue} />
   </PageFrame>;
 }
 
-export function CustomerOrderDetailsPage({ audience, style, tailor, onBack, onNavigate, onOrderPlaced }: PageProps & { audience: Audience; style: GarmentStyle; tailor: TailorProfile; onOrderPlaced: () => void }) {
+export function CustomerOrderDetailsPage({ audience, style:initialStyle, tailor, onBack, onNavigate, onOrderPlaced }: PageProps & { audience: Audience; style: GarmentStyle; tailor: TailorProfile; onOrderPlaced: () => void }) {
   const { accessToken, user } = useAuth();
+  type Cart=CreateCustomerOrderPayload['items']
+  const [cart,setCart]=useState<Cart>([])
+  const [style,choose]=useState(initialStyle)
+  const [catalogue,setCatalogue]=useState<GarmentStyle[]>([initialStyle])
+  const [quantity,setQuantity]=useState(1)
+  const dirty=React.useRef(false)
+  useEffect(()=>{let active=true;stylesService.list(audience).then(v=>{if(active)setCatalogue(v)}).catch(()=>undefined);return()=>{active=false}},[audience])
   const [delivery, setDelivery] = useState({
     fullName: user?.fullName || '', phone: user?.phoneNumber || '',
     addressLine1: '', addressLine2: '', city: '', state: '', postalCode: '', country: 'India',
@@ -273,11 +284,9 @@ export function CustomerOrderDetailsPage({ audience, style, tailor, onBack, onNa
           .filter((profile) => profile.garmentType === style.garmentType)
           .sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime());
         const best = matching.find((profile) => style.measurementFields.some((field) => profile.measurements[field.key] !== undefined));
-        if (best) {
+        if (best&&!dirty.current) {
           setSelectedMeasurementProfileId(best.id);
-          setMeasurementValues((current) => Object.keys(current).length ? current : Object.fromEntries(style.measurementFields
-            .filter((field) => best.measurements[field.key] !== undefined)
-            .map((field) => [field.key, String(best.measurements[field.key])])));
+          setMeasurementValues((current) => Object.keys(current).length ? current : Object.fromEntries(Object.entries(best.measurements).map(([k,v])=>[k,String(v)])));
           setUnit(best.unit || 'cm');
         }
       })
@@ -288,23 +297,18 @@ export function CustomerOrderDetailsPage({ audience, style, tailor, onBack, onNa
   useEffect(() => {
     let active = true;
     Location.getForegroundPermissionsAsync().then((permission) => {
-      if (active && permission.granted && !delivery.addressLine1 && !delivery.city) void populateAddressFromLocation(false);
+      if (active && permission.granted) void populateAddressFromLocation(false);
     }).catch(() => undefined);
     return () => { active = false; };
   }, []);
 
   const applyMeasurementProfile = (profile: MeasurementProfile) => {
-    setSelectedMeasurementProfileId(profile.id);
+    dirty.current=true;setSelectedMeasurementProfileId(profile.id);
     const missing = style.measurementFields.filter((field) => profile.measurements[field.key] === undefined);
     if (missing.length) {
       setDialog({ kind: 'info', title: 'Measurement profile needs review', message: `This saved profile is missing: ${missing.map((field) => field.label).join(', ')}. Fill those fields manually before sending the request.` });
     }
-    setMeasurementValues((current) => ({
-      ...current,
-      ...Object.fromEntries(style.measurementFields
-        .filter((field) => profile.measurements[field.key] !== undefined)
-        .map((field) => [field.key, String(profile.measurements[field.key])])),
-    }));
+    setMeasurementValues(Object.fromEntries(Object.entries(profile.measurements).map(([k,v])=>[k,String(v)])));
     setUnit('cm');
   };
 
@@ -330,12 +334,8 @@ export function CustomerOrderDetailsPage({ audience, style, tailor, onBack, onNa
     }
   };
 
-  const submitOrder = () => {
-    if (!accessToken) return;
-    if (!delivery.fullName.trim() || !/^\+?[0-9][0-9\s-]{7,15}$/.test(delivery.phone.trim()) || !delivery.addressLine1.trim() || !delivery.city.trim() || !delivery.state.trim() || !/^[A-Za-z0-9 -]{3,12}$/.test(delivery.postalCode.trim())) {
-      setDialog({ kind: 'error', title: 'Delivery details needed', message: 'Please add a valid name, phone number and complete delivery address so the tailor can review your request.' });
-      return;
-    }
+  const addToCart=()=>{
+    if(cart.length>=10)return
     if (!effectiveFabric) { setDialog({ kind: 'error', title: 'Choose a fabric', message: 'Select a fabric or enter the fabric name under Other.' }); return; }
     if (!effectiveSizeLabel) { setDialog({ kind: 'error', title: 'Choose a size or fit', message: 'Select a size/fit or enter your custom details.' }); return; }
     const missing = style.measurementFields.filter((field) => !measurementValues[field.key]?.trim() || !Number.isFinite(Number(measurementValues[field.key])) || Number(measurementValues[field.key]) <= 0);
@@ -344,20 +344,7 @@ export function CustomerOrderDetailsPage({ audience, style, tailor, onBack, onNa
       setDialog({ kind: 'error', title: 'Add a reference photo', message: 'Capture a reference photo or switch to manual measurement entry before continuing.' });
       return;
     }
-    const measurementSummary = style.measurementFields.map((field) => `${field.label}: ${measurementValues[field.key]} ${unit}`).join('\n');
-    const summary = `${style.name}\nTailor: ${tailor.shopName}\nDeliver to: ${delivery.fullName}, ${delivery.phone}\n${delivery.addressLine1}${delivery.addressLine2 ? `, ${delivery.addressLine2}` : ''}, ${delivery.city}, ${delivery.state} ${delivery.postalCode}, ${delivery.country}\nFabric: ${effectiveFabric}\nDesign: ${designType}\nSize: ${effectiveSizeLabel}\n\nMeasurements\n${measurementSummary}`;
-    setDialog({ kind: 'confirm', title: 'Review your order request', message: `${summary}\n\nYour measurements will be saved with this request. The tailor will review the details and send a final quote. You can pay securely with Razorpay after the quote is ready.` });
-  };
-
-  const confirmOrder = async () => {
-    if (!accessToken || submitting) return;
-    setSubmitting(true);
-    setDialog(null);
-    try {
-      const order = await ordersService.create({
-        tailorId: tailor.id,
-        deliveryDetails: { ...delivery, addressLine2: delivery.addressLine2.trim() || undefined },
-        items: [{
+    setCart([...cart,{
           garmentType: style.name,
           audience,
           fabric: effectiveFabric,
@@ -368,10 +355,32 @@ export function CustomerOrderDetailsPage({ audience, style, tailor, onBack, onNa
           measurements: measurementRecord,
           notes: notes.trim() || undefined,
           referenceImages,
-          quantity: 1,
-        }],
+          quantity,
+          measurementProfileId:selectedMeasurementProfileId??undefined,
+}])
+    setReferenceImages([]);setMethod('MANUAL');setNotes('');setQuantity(1)
+  }
+  const submitOrder=()=>{
+    if(!cart.length)return
+    if (!delivery.fullName.trim() || !/^\+?[0-9][0-9\s-]{7,15}$/.test(delivery.phone.trim()) || !delivery.addressLine1.trim() || !delivery.city.trim() || !delivery.state.trim() || !/^[A-Za-z0-9 -]{3,12}$/.test(delivery.postalCode.trim())) {
+      setDialog({ kind: 'error', title: 'Delivery details needed', message: 'Please add a valid name, phone number and complete delivery address so the tailor can review your request.' });
+      return;
+    }
+    const summary=cart.map(item=>item.quantity+' × '+item.garmentType+' · '+item.fabric+' · '+item.designType+' · '+item.sizeLabel+'\n'+Object.entries(item.measurements).map(([k,v])=>k+' '+v+' '+item.measurementUnit).join(', ')).join('\n\n')
+    setDialog({kind:'confirm',title:'Review your cart',message:[tailor.shopName,delivery.fullName+' · '+delivery.phone,[delivery.addressLine1,delivery.addressLine2,delivery.city,delivery.state,delivery.postalCode,delivery.country].filter(Boolean).join(', '),summary,'You will receive one quote. Apply a coupon before payment.'].join('\n\n')})
+  }
+
+  const confirmOrder = async () => {
+    if (!accessToken || submitting) return;
+    setSubmitting(true);
+    setDialog(null);
+    try {
+      const order = await ordersService.create({
+        tailorId: tailor.id,
+        deliveryDetails: { ...delivery, addressLine2: delivery.addressLine2.trim() || undefined },
+        items:cart,
       }, accessToken);
-      const notificationBody = `Your request #${order.id} has been sent to ${tailor.shopName}. The tailor will review it and send a final quote.`;
+      setCart([]);const notificationBody = `Your request #${order.id} has been sent to ${tailor.shopName}. The tailor will review it and send a final quote.`;
       void showLocalNotification('Order request placed', notificationBody, { orderId: order.id });
       setDialog({ kind: 'success', title: 'Order request placed', message: notificationBody + ' You can follow updates in Notifications and My Orders.', orderId: order.id });
     } catch (error) {
@@ -409,7 +418,7 @@ export function CustomerOrderDetailsPage({ audience, style, tailor, onBack, onNa
       {fabric === 'Other' && <TextInput value={customFabric} onChangeText={setCustomFabric} editable={!submitting} placeholder="Enter fabric name" placeholderTextColor={C.muted} style={fieldStyle} />}
       <SelectField label="Size / fit" value={sizeLabel} options={sizeFitOptions} onChange={setSizeLabel} disabled={submitting} />
       {sizeLabel === 'Other / Custom' && <TextInput value={customSizeLabel} onChangeText={setCustomSizeLabel} editable={!submitting} placeholder="Enter size or fit details" placeholderTextColor={C.muted} style={fieldStyle} />}
-      <Text style={{ color: C.muted, fontSize: 12, marginTop: 13 }}>MEASUREMENT UNIT</Text><View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}>{(['cm', 'in'] as const).map((value) => <Pressable key={value} onPress={() => { setUnit(value); }} disabled={submitting} style={{ backgroundColor: unit === value ? C.wine : C.cream, borderRadius: 20, paddingHorizontal: 18, paddingVertical: 9 }}><Text style={{ color: unit === value ? '#FFFFFF' : C.wine, fontWeight: '800' }}>{value}</Text></Pressable>)}</View>
+      <Text style={{ color: C.muted, fontSize: 12, marginTop: 13 }}>MEASUREMENT UNIT</Text><View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}>{(['cm', 'in'] as const).map((value) => <Pressable key={value} onPress={() => { if(unit!==value){dirty.current=true;setMeasurementValues(convert(measurementValues,value==="cm"?2.54:1/2.54));setUnit(value)} }} disabled={submitting} style={{ backgroundColor: unit === value ? C.wine : C.cream, borderRadius: 20, paddingHorizontal: 18, paddingVertical: 9 }}><Text style={{ color: unit === value ? '#FFFFFF' : C.wine, fontWeight: '800' }}>{value}</Text></Pressable>)}</View>
     </Card>
     <Card><Text style={{ color: C.wine, fontWeight: '900', fontSize: 16 }}>How would you like to provide measurements?</Text>
       <View style={{ flexDirection: 'row', gap: 8, marginTop: 13 }}>
@@ -422,14 +431,29 @@ export function CustomerOrderDetailsPage({ audience, style, tailor, onBack, onNa
         {matchingMeasurementProfiles.map((profile) => <Pressable key={profile.id} onPress={() => applyMeasurementProfile(profile)} disabled={submitting} style={{ padding: 10, marginTop: 8, backgroundColor: '#FFFFFF', borderRadius: 9, borderWidth: selectedMeasurementProfileId === profile.id ? 1 : 0, borderColor: C.wine }}><View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Text style={{ color: C.wine, fontWeight: '800' }}>{profile.name}</Text><Text style={{ color: C.wine, fontSize: 11, fontWeight: '800' }}>{selectedMeasurementProfileId === profile.id ? 'Selected ✓' : 'Use profile'}</Text></View><Text style={{ color: C.muted, fontSize: 11, marginTop: 3 }}>{Object.keys(profile.measurements).length} saved values · {profile.unit}</Text><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 7, marginTop: 6 }}>{style.measurementFields.filter((field) => profile.measurements[field.key] !== undefined).map((field) => <Text key={field.key} style={{ color: C.text, fontSize: 10 }}>{field.label}: {profile.measurements[field.key]} {profile.unit}</Text>)}</View></Pressable>)}
       </View>}
       <Text style={{ color: C.wine, fontWeight: '900', marginTop: 17 }}>Enter measurements ({unit})</Text>
-      {style.measurementFields.map((field) => <View key={field.key} style={{ marginTop: 12 }}><Text style={{ color: C.muted, fontSize: 12 }}>{field.label.toUpperCase()}</Text><TextInput value={measurementValues[field.key] || ''} onChangeText={(value) => setMeasurementValues((current) => ({ ...current, [field.key]: value.replace(/[^0-9.]/g, '') }))} editable={!submitting} keyboardType="decimal-pad" placeholder={`Enter ${field.label.toLowerCase()}`} placeholderTextColor={C.muted} style={fieldStyle} /></View>)}
+      {style.measurementFields.map((field) => <View key={field.key} style={{ marginTop: 12 }}><Text style={{ color: C.muted, fontSize: 12 }}>{field.label.toUpperCase()}</Text><TextInput value={measurementValues[field.key] || ''} onChangeText={(value) => {dirty.current=true;setMeasurementValues((current) => ({ ...current, [field.key]: value.replace(/[^0-9.]/g, '') }))}} editable={!submitting} keyboardType="decimal-pad" placeholder={`Enter ${field.label.toLowerCase()}`} placeholderTextColor={C.muted} style={fieldStyle} /></View>)}
+      <Studio draft={{garmentType:style.garmentType as MeasurementProfile['garmentType'],unit,measurements:Object.fromEntries(Object.entries(measurementValues).map(([k,v])=>[k,Number(v)]))}}/>
     </Card>
     <Card><Text style={{ color: C.wine, fontWeight: '900', fontSize: 16 }}>Additional instructions</Text><TextInput value={notes} onChangeText={setNotes} editable={!submitting} multiline placeholder="Preferred fit, design details, lining, buttons, or anything else the tailor should know" placeholderTextColor={C.muted} style={[fieldStyle, { minHeight: 90, textAlignVertical: 'top' }]} /></Card>
     <View style={{ backgroundColor: C.cream, borderRadius: 15, padding: 15, marginTop: 14 }}>
       <Text style={{ color: C.wine, fontWeight: '900' }}>What happens next?</Text>
       <Text style={{ color: C.muted, fontSize: 12, lineHeight: 19, marginTop: 6 }}>Your request goes to {tailor.shopName}. The tailor reviews your fabric choice, design and measurements, then sends a final quote. Razorpay payment becomes available in My Orders after the quote is shared.</Text>
     </View>
-    <ActionButton title={submitting ? 'Sending request…' : 'Confirm & send order request'} onPress={submitOrder} disabled={submitting || uploadingPhoto} />
+    <View style={{flexDirection:'row',justifyContent:'space-evenly',alignItems:'center'}}>
+      <Button title="   −   " disabled={quantity===1} run={()=>setQuantity(quantity-1)}/><Text>Quantity · {quantity}</Text><Button title="   +   " disabled={quantity===20} run={()=>setQuantity(quantity+1)}/>
+    </View>
+    <ActionButton title="Add to cart" disabled={cart.length>=10||submitting||uploadingPhoto} onPress={addToCart}/>
+    {!!cart.length&&<Card>
+      <Text style={{fontSize:18,fontWeight:'800',color:C.wine}}>Cart · {tailor.shopName}</Text>
+      <Text style={{marginTop:6,color:C.muted}}>Only items below will be sent. Leaving this screen clears the cart.</Text>
+      {cart.map((item,i)=><View key={i} style={{borderBottomWidth:1,borderColor:C.border,paddingVertical:10}}>
+        <Text>{item.quantity} × {item.garmentType} · {item.fabric} · {item.designType} · {item.sizeLabel}</Text>
+        <Pressable disabled={submitting} onPress={()=>setCart(cart.filter((_,j)=>i!==j))} style={{paddingVertical:9}}><Text style={{color:C.wine}}>Remove</Text></Pressable>
+      </View>)}
+      <Text style={{marginVertical:10,color:C.muted}}>Choose another style to customise above</Text>
+      <ScrollView horizontal>{catalogue.map(next=><Pressable key={next.id} disabled={submitting||uploadingPhoto} style={{padding:12,marginRight:5,backgroundColor:next.id===style.id?C.cream:C.bg,borderRadius:14}} onPress={()=>{if(next.id!==style.id){dirty.current=false;choose(next);setUnit('cm');setMeasurementValues({});setSelectedMeasurementProfileId(null);setNotes('');setReferenceImages([]);setMethod('MANUAL');setQuantity(1)}}}><Text>{next.name}</Text></Pressable>)}</ScrollView>
+    <ActionButton title={submitting ? 'Sending request…' : 'Review cart & request quote'} onPress={submitOrder} disabled={submitting || uploadingPhoto} />
+    </Card>}
   </PageFrame>
   <Modal transparent visible={dialog !== null} animationType="fade" onRequestClose={() => { if (!submitting) setDialog(null); }}>
     <View style={{ flex: 1, backgroundColor: 'rgba(28, 16, 20, 0.55)', justifyContent: 'center', padding: 24 }}>

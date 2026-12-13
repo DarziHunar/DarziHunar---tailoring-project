@@ -1,3 +1,5 @@
+import {OrderTools} from '../components/OrderTools';
+import {Offers} from '../components/Offers';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -11,13 +13,13 @@ type AdminData = { users: any[]; orders: any[]; tailors: any[]; reviews: any[]; 
 const EMPTY: AdminData = { users: [], orders: [], tailors: [], reviews: [], measurements: [] };
 const sections: { key: AdminSection; label: string }[] = [
     { key: 'overview', label: 'Overview' }, { key: 'users', label: 'Users' },
-    { key: 'orders', label: 'Orders' }, { key: 'tailors', label: 'Tailors' },
+    { key: 'offers', label: 'Offers' }, { key: 'orders', label: 'Orders' }, { key: 'tailors', label: 'Tailors' },
     { key: 'reviews', label: 'Reviews' }, { key: 'measurements', label: 'Measurements' },
 ];
 const allowedNext: Record<string, string[]> = {
-    PENDING: ['ACCEPTED', 'REJECTED', 'CANCELLED'],
-    ACCEPTED: ['IN_PROGRESS', 'CANCELLED'],
-    IN_PROGRESS: ['READY', 'CANCELLED'],
+
+    ACCEPTED: ['IN_PROGRESS'],
+    IN_PROGRESS: ['READY'],
     READY: ['COMPLETED', 'IN_PROGRESS'],
 };
 const nice = (value: unknown) => String(value ?? '—').replace(/_/g, ' ').toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase());
@@ -59,7 +61,7 @@ export default function AdminDashboardPage({ onSignOut, onNotifications }: Props
         if (failures) setError(`${failures} admin section(s) could not be loaded. Check that all migrations are applied and your admin token has access.`);
         setLoading(false); setRefreshing(false);
     }, [accessToken]);
-    useEffect(() => { void load(); }, [load]);
+    useEffect(() => { const task=requestAnimationFrame(()=>{void load()});return ()=>cancelAnimationFrame(task) }, [load]);
 
     const perform = async (action: () => Promise<unknown>) => {
         setBusy(true);
@@ -113,7 +115,7 @@ export default function AdminDashboardPage({ onSignOut, onNotifications }: Props
         <Text style={{ color: C.wine, fontWeight: '900' }}>Order #{order.id} · {nice(order.status)}</Text>
         <Text style={{ color: C.text, fontSize: 12, marginTop: 4 }}>{order.customer?.email || 'Customer'} → {order.tailor?.shopName || 'Tailor'}</Text>
         <Text style={{ color: C.muted, fontSize: 11, marginTop: 3 }}>Quote: ₹{Number(order.totalAmount || 0).toLocaleString('en-IN')} · Payments: {(order.payments || []).map((p: any) => nice(p.status)).join(', ') || 'None'}</Text>
-        {Array.isArray(allowedNext[order.status]) && <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 7, marginTop: 10 }}>{allowedNext[order.status].map((status) => <Action key={status} label={nice(status)} disabled={busy} onPress={() => confirm('Update order status?', `Set order #${order.id} to ${nice(status)}?`, () => adminService.updateOrderStatus(order.id, status, accessToken!))} />)}</View>}
+        <OrderTools order={order} reload={load}/>{Array.isArray(allowedNext[order.status]) && <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 7, marginTop: 10 }}>{allowedNext[order.status].map((status) => <Action key={status} label={nice(status)} disabled={busy} onPress={() => confirm('Update order status?', `Set order #${order.id} to ${nice(status)}?`, () => adminService.updateOrderStatus(order.id, status, accessToken!))} />)}</View>}
     </Panel>);
 
     const renderTailors = () => data.tailors.map((tailor) => <Panel key={tailor.id}>
@@ -157,12 +159,12 @@ export default function AdminDashboardPage({ onSignOut, onNotifications }: Props
         {loading ? <ActivityIndicator color={C.wine} style={{ marginTop: 40 }} /> : <ScrollView contentContainerStyle={{ padding: 15, paddingBottom: 34 }} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); void load(); }} />}>
             {!!error && <Panel><Text style={{ color: '#A32D36', fontSize: 12 }}>{error}</Text></Panel>}
             {section === 'overview' && renderOverview()}
-            {section === 'users' && renderUsers()}
+            {section==='offers'&&accessToken&&<Offers token={accessToken}/>}{section === 'users' && renderUsers()}
             {section === 'orders' && renderOrders()}
             {section === 'tailors' && renderTailors()}
             {section === 'reviews' && renderReviews()}
             {section === 'measurements' && renderMeasurements()}
-            {section !== 'overview' && !(data[section] || []).length && <Panel><Text style={{ color: C.muted, fontSize: 12 }}>No {section} records found.</Text></Panel>}
+            {section !== 'overview' && section !== 'offers' && !(data[section] || []).length && <Panel><Text style={{ color: C.muted, fontSize: 12 }}>No {section} records found.</Text></Panel>}
             <Text style={{ color: C.muted, textAlign: 'center', fontSize: 10, marginTop: 5 }}>Pull down to refresh admin data. Actions are validated again by the backend.</Text>
         </ScrollView>}
     </SafeAreaView>;

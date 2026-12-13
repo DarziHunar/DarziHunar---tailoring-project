@@ -1,3 +1,6 @@
+import {stylesService,type GarmentStyle} from '../services/stylesService';
+import {Button,Field,Reviews} from '../components/OrderTools';
+import {Portfolio} from '../components/Portfolio';
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -53,12 +56,13 @@ export function BackendCategoriesPage({ styleCategory, onBack, onSelect, onNavig
         <Text style={{ color: C.wine, fontSize: 24 }}>›</Text>
       </Pressable>
     ))}
-    <Text style={{ color: C.muted, fontSize: 11, lineHeight: 17, marginTop: 8 }}>Note: your current database stores tailor service names as a single categories array. It does not yet link a garment to a specific style group such as Women or Men.</Text>
   </Frame>;
 }
 
 export function BackendAllTailorsPage({ onBack, onSelect, onNavigate }: { onBack: () => void; onSelect: (tailor: TailorProfile) => void; onNavigate: (tab: MainTab) => void }) {
-  const [items, setItems] = useState<TailorProfile[]>([]);
+  const [query,search]=useState('')
+  const [all,setItems]=useState<TailorProfile[]>([])
+  const items=all.filter(t=>[t.shopName,t.specialization,...t.categories].join(' ').toLowerCase().includes(query.trim().toLowerCase()))
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   useEffect(() => {
@@ -69,7 +73,8 @@ export function BackendAllTailorsPage({ onBack, onSelect, onNavigate }: { onBack
     return () => { active = false; };
   }, []);
   return <Frame title="Tailor Masters" subtitle="Live business profiles on DarziHunar" onBack={onBack} onNavigate={onNavigate}>
-    {loading ? <ActivityIndicator color={C.wine} size="large" style={{ marginTop: 35 }} /> : error ? <Empty title="Could not load tailors" message={error} /> : items.length === 0 ? <Empty title="No live tailors yet" message="Tailor profiles appear here after their owners publish a business profile and enable accepting orders." /> : items.map((tailor) => (
+    <Field label="Find a shop, service or speciality" value={query} set={search}/>
+    {loading ? <ActivityIndicator color={C.wine} size="large" style={{ marginTop: 35 }} /> : error ? <Empty title="Could not load tailors" message={error} /> : items.length === 0 ? <Empty title={query?"No matching tailors":"No live tailors yet"} message="Tailor profiles appear here after their owners publish a business profile and enable accepting orders." /> : items.map((tailor) => (
       <Pressable key={tailor.id} onPress={() => onSelect(tailor)} style={{ backgroundColor: C.card, borderColor: C.border, borderWidth: 1, borderRadius: 17, padding: 15, marginTop: 10, flexDirection: 'row', alignItems: 'center' }}>
         <View style={{ width: 54, height: 54, borderRadius: 16, backgroundColor: C.cream, justifyContent: 'center', alignItems: 'center', marginRight: 12 }}><Text style={{ fontSize: 25, color: C.wine }}>✂</Text></View>
         <View style={{ flex: 1 }}>
@@ -110,7 +115,9 @@ export function BackendTailorsPage({ category, onBack, onSelect, onNavigate }: {
   </Frame>;
 }
 
-export function BackendTailorDetailPage({ tailor, onBack, onNavigate }: { tailor: TailorProfile; onBack: () => void; onNavigate: (tab: MainTab) => void }) {
+export function BackendTailorDetailPage({ tailor, onBack, onNavigate,onOrder }: { onOrder:(s:GarmentStyle)=>void;tailor: TailorProfile; onBack: () => void; onNavigate: (tab: MainTab) => void }) {
+  const [styles,set]=useState<GarmentStyle[]>([])
+  useEffect(()=>{let active=true;Promise.all((tailor.audiences??[]).map(a=>stylesService.list(a))).then(groups=>{if(active)set(groups.flat())}).catch(()=>undefined);return()=>{active=false}},[tailor.audiences])
   const [details, setDetails] = useState<TailorProfile>(tailor);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -131,7 +138,8 @@ export function BackendTailorDetailPage({ tailor, onBack, onNavigate }: { tailor
       {loading && <ActivityIndicator color={C.wine} style={{ marginTop: 13 }} />}
       {!!error && <Text style={{ color: '#B42318', marginTop: 10 }}>{error}</Text>}
     </View>
-    {!!details.bio && <><Text style={{ color: C.text, fontSize: 18, fontWeight: '900', marginTop: 19, marginBottom: 8 }}>About</Text><Text style={{ color: C.muted, lineHeight: 21 }}>{details.bio}</Text></>}
+    <Portfolio id={tailor.id}/>
+    {details.acceptingOrders&&details.verified&&styles.length>0&&<><Text style={{color:C.wine,fontWeight:'800'}}>Request a quote</Text>{styles.map(style=><Button key={style.id} title={style.audience+' · '+style.name} run={()=>onOrder(style)}/>)}</>}<Reviews id={tailor.id}/>{!!details.bio && <><Text style={{ color: C.text, fontSize: 18, fontWeight: '900', marginTop: 19, marginBottom: 8 }}>About</Text><Text style={{ color: C.muted, lineHeight: 21 }}>{details.bio}</Text></>}
     <Text style={{ color: C.text, fontSize: 18, fontWeight: '900', marginTop: 20, marginBottom: 9 }}>Services</Text>
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{(details.categories || []).map((item) => <View key={item} style={{ backgroundColor: C.cream, borderRadius: 20, paddingVertical: 8, paddingHorizontal: 12 }}><Text style={{ color: C.wine, fontSize: 12, fontWeight: '700' }}>{item}</Text></View>)}</View>
     <View style={{ backgroundColor: C.card, borderColor: C.border, borderWidth: 1, borderRadius: 16, padding: 16, marginTop: 18 }}>

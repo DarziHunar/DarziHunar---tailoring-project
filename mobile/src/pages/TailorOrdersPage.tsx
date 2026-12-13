@@ -1,3 +1,7 @@
+import {Studio} from '../components/Studio'
+import type {MeasurementProfile} from '../services/measurementsService'
+import {Portfolio} from '../components/Portfolio';
+import {OrderTools} from '../components/OrderTools';
 import { Alert } from '../utils/appAlert';
 import React, { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Text, TextInput, View } from 'react-native';
@@ -8,11 +12,19 @@ import { apiRequest } from '../services/api';
 import { ordersService } from '../services/ordersService';
 import { C } from '../theme/colors';
 
+function garmentFor(name:string):MeasurementProfile['garmentType']{
+ if(/trousers/i.test(name))return 'TROUSERS'
+ if(/blouse/i.test(name))return 'BLOUSE'
+ if(/kurta|kurti/i.test(name))return 'KURTA'
+ if(/frock|dress|suit|lehenga|co-ord/i.test(name))return 'DRESS'
+ if(/sherwani/i.test(name))return 'SHERWANI'
+ return 'SHIRT'
+}
 type OrderRecord = {
   id: number;
   status: 'PENDING' | 'ACCEPTED' | 'REJECTED' | 'IN_PROGRESS' | 'READY' | 'COMPLETED' | 'CANCELLED';
   totalAmount: number;
-  payments?: Array<{ status: string }>;
+  payments?: { status: string }[];
   createdAt: string;
   deliveryDetails?: {
     fullName?: string;
@@ -23,7 +35,7 @@ type OrderRecord = {
     state?: string;
     postalCode?: string;
   } | null;
-  items?: Array<{
+  items?: {
     id: number;
     garmentType: string;
     quantity: number;
@@ -33,13 +45,14 @@ type OrderRecord = {
     measurementUnit?: string;
     measurements?: Record<string, number>;
     notes?: string | null;
-  }>;
+    referenceImages?: string[];
+  }[];
   customer?: { id: number; email: string };
 };
 
 type Props = { onBack: () => void };
-const transitions: Partial<Record<OrderRecord['status'], Array<{ label: string; status: OrderRecord['status'] }>>> = {
-  PENDING: [{ label: 'Reject', status: 'REJECTED' }],
+const transitions: Partial<Record<OrderRecord['status'], { label: string; status: OrderRecord['status'] }[]>> = {
+
   ACCEPTED: [{ label: 'Start work', status: 'IN_PROGRESS' }],
   IN_PROGRESS: [{ label: 'Mark ready', status: 'READY' }],
   READY: [{ label: 'Resume work', status: 'IN_PROGRESS' }],
@@ -66,7 +79,7 @@ export default function TailorOrdersPage({ onBack }: Props) {
     }
   }, [accessToken]);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => { const task=requestAnimationFrame(()=>{void load()});return ()=>cancelAnimationFrame(task) }, [load]);
 
   const updateStatus = async (orderId: number, status: OrderRecord['status']) => {
     if (!accessToken) return;
@@ -131,10 +144,11 @@ export default function TailorOrdersPage({ onBack }: Props) {
                 <Text style={{ color: C.text, fontSize: 12, marginTop: 5 }}>Fabric: {item.fabric || 'Not specified'}</Text>
                 <Text style={{ color: C.text, fontSize: 12, marginTop: 3 }}>Design: {item.designType || 'Not specified'} · Fit: {item.sizeLabel || 'Made to measure'}</Text>
                 {!!item.measurements && <Text style={{ color: C.muted, fontSize: 11, lineHeight: 17, marginTop: 5 }}>Measurements ({item.measurementUnit || 'cm'}): {Object.entries(item.measurements).map(([key, value]) => `${key}: ${value}`).join(' · ')}</Text>}
-                {!!item.notes && <Text style={{ color: C.text, fontSize: 12, lineHeight: 18, marginTop: 6 }}>Notes: {item.notes}</Text>}
+                {item.measurements&&<Studio readonly draft={{garmentType:garmentFor(item.garmentType),measurements:item.measurements,unit:item.measurementUnit==='in'?'in':'cm'}}/>}
+                {!!item.referenceImages?.length&&<Portfolio reference id={item.id}/>}{!!item.notes && <Text style={{ color: C.text, fontSize: 12, lineHeight: 18, marginTop: 6 }}>Notes: {item.notes}</Text>}
               </View>
             ))}
-            {order.status === 'PENDING' && Number(order.totalAmount) <= 0 && (
+            <OrderTools order={order} reload={load}/>{order.status === 'PENDING' && Number(order.totalAmount) <= 0 && (
               <View style={{ backgroundColor: C.cream, borderRadius: 12, padding: 12, marginTop: 12 }}>
                 <Text style={{ color: C.wine, fontWeight: '900', fontSize: 13 }}>Send your final quote</Text>
                 <Text style={{ color: C.muted, fontSize: 11, lineHeight: 17, marginTop: 4 }}>Review the measurements and instructions, then enter the total amount for this order. The customer can pay after you send it.</Text>

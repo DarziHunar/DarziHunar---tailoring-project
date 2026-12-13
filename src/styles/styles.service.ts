@@ -1,3 +1,4 @@
+import {PrismaService} from '../prisma/prisma.service';
 import { Injectable } from '@nestjs/common';
 
 export type StyleAudience = 'WOMEN' | 'MEN' | 'TEENAGERS' | 'CHILDREN';
@@ -7,7 +8,7 @@ export type GarmentStyle = {
   garmentType: string; imageUrl?: string; measurementFields: MeasurementField[];
 };
 
-const STYLE_CATALOGUE: GarmentStyle[] = [
+export const STYLE_CATALOGUE: GarmentStyle[] = [
   { id: 'women-blouse', audience: 'WOMEN', name: 'Saree Blouse', description: 'Classic and designer blouse stitching', garmentType: 'BLOUSE', measurementFields: [{key:'bust',label:'Bust'},{key:'underBust',label:'Under bust'},{key:'waist',label:'Waist'},{key:'shoulder',label:'Shoulder'},{key:'blouseLength',label:'Blouse length'},{key:'sleeveLength',label:'Sleeve length'}] },
   { id: 'women-kurti', audience: 'WOMEN', name: 'Kurti', description: 'Straight, A-line and everyday kurtis', garmentType: 'KURTA', measurementFields: [{key:'chest',label:'Chest'},{key:'waist',label:'Waist'},{key:'hip',label:'Hip'},{key:'shoulder',label:'Shoulder'},{key:'sleeveLength',label:'Sleeve length'},{key:'kurtaLength',label:'Kurti length'}] },
   { id: 'women-suit', audience: 'WOMEN', name: 'Salwar Suit', description: 'Custom salwar kameez and suit sets', garmentType: 'DRESS', measurementFields: [{key:'bust',label:'Bust'},{key:'waist',label:'Waist'},{key:'hip',label:'Hip'},{key:'shoulder',label:'Shoulder'},{key:'sleeveLength',label:'Sleeve length'},{key:'dressLength',label:'Top length'}] },
@@ -26,10 +27,13 @@ const STYLE_CATALOGUE: GarmentStyle[] = [
 
 @Injectable()
 export class StylesService {
-  findAll(audience?: string) {
-    if (!audience) return STYLE_CATALOGUE;
+  constructor(private db:PrismaService){}
+  async findAll(audience?: string) {
+    const hidden=await this.db.garmentCategory.findMany({where:{active:false}})
+    const options=STYLE_CATALOGUE.filter(s=>!hidden.some(h=>h.key===s.garmentType))
+    if (!audience) return options;
     const normalized = audience.toUpperCase();
     if (!['WOMEN', 'MEN', 'TEENAGERS', 'CHILDREN'].includes(normalized)) return [];
-    return STYLE_CATALOGUE.filter((style) => style.audience === normalized);
+    return options.filter((style) => style.audience === normalized);
   }
 }

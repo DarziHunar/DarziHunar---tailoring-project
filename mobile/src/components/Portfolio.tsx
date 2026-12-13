@@ -1,0 +1,98 @@
+import React, { useEffect, useState } from 'react';
+import { Image, View, Text, ScrollView } from 'react-native';
+import { launchImageLibraryAsync } from 'expo-image-picker';
+import { Button } from './OrderTools';
+import { apiRequest } from '../services/api';
+import { mediaService } from '../services/mediaService';
+import { useAuth } from '../context/AuthContext';
+import { C } from '../theme/colors';
+import { Alert } from '../utils/appAlert';
+export function Portfolio({
+  id,
+  manage = false,
+  reference = false,
+}: {
+  id: number;
+  manage?: boolean;
+  reference?: boolean;
+}) {
+  const { accessToken } = useAuth();
+  const url = reference ? '/users/me/order-items/' + id + '/references' : '/tailors/' + id + '/portfolio';
+  const [items, set] = useState<{ id: number; imageUrl: string }[]>([]),
+    [revision, reload] = useState(0),
+    [error, fail] = useState('');
+  useEffect(() => {
+    let active = true;
+    if (accessToken)
+      apiRequest<typeof items>(url, { token: accessToken })
+        .then((v) => {
+          if (active) {
+            set(v);
+            fail('');
+          }
+        })
+        .catch(() => {
+          if (active) fail('Images unavailable');
+        });
+    return () => {
+      active = false;
+    };
+  }, [url, revision, accessToken]);
+  if (!accessToken || (!manage && !items.length && !error)) return null;
+  return (
+    <View style={{ marginVertical: 12 }}>
+      <Text style={{ fontSize: 16, fontWeight: '800', color: C.wine }}>
+        {reference ? 'Design references' : 'Portfolio'}
+      </Text>
+      {!!error && <Button title={error + ' · Retry'} run={() => reload(revision + 1)} />}
+      <ScrollView horizontal>
+        {items.map((item) => (
+          <View key={item.id} style={{ marginRight: 10, marginTop: 10 }}>
+            <Image
+              accessibilityLabel={reference ? 'Customer reference' : 'Tailoring sample'}
+              source={{ uri: item.imageUrl }}
+              resizeMode={reference ? 'contain' : 'cover'}
+              style={{
+                width: reference ? 240 : 165,
+                height: 225,
+                borderRadius: 16,
+                backgroundColor: C.cream,
+              }}
+            />
+            {manage && (
+              <Button
+                title="Remove"
+                run={() =>
+                  Alert.alert('Delete portfolio image?', 'This cannot be undone.', [
+                    { text: 'Keep', style: 'cancel' },
+                    {
+                      text: 'Delete',
+                      style: 'destructive',
+                      onPress: () => {
+                        void apiRequest(url + '/' + item.id, { token: accessToken, method: 'DELETE' })
+                          .then(() => reload(revision + 1))
+                          .catch(() => Alert.alert('Unable to delete image'));
+                      },
+                    },
+                  ])
+                }
+              />
+            )}
+          </View>
+        ))}
+      </ScrollView>
+      {manage && (
+        <Button
+          title="Add a portfolio photo"
+          run={async () => {
+            const pick = await launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.85 });
+            if (!pick.canceled) {
+              await mediaService.addPhoto(id, pick.assets[0], accessToken);
+              reload(revision + 1);
+            }
+          }}
+        />
+      )}
+    </View>
+  );
+}

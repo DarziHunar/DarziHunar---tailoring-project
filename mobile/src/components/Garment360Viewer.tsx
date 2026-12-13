@@ -22,9 +22,9 @@ export default function Garment360Viewer({ title, modelUrl, color, designType }:
 
   const safeUrl = escapeHtml(modelUrl);
   const safeTitle = escapeHtml(title);
-  const safeColor = /^#[0-9A-Fa-f]{6}$/.test(color) ? color : '#5B1F32';
+  const safeColor = /^#[0-9A-Fa-f]{6}$/.test(color) ? color : C.wine;
   const safeDesign = escapeHtml(designType);
-  const html = `<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"><style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#f3e9dc;font-family:Arial}model-viewer{width:100%;height:100%;background:#f3e9dc;--poster-color:#f3e9dc}#hint{position:absolute;left:8px;right:8px;bottom:8px;padding:6px 9px;background:#ffffffd9;border-radius:9px;color:#5b1f32;font-size:11px;text-align:center}</style><script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script></head><body><model-viewer id="garment" src="${safeUrl}" camera-controls auto-rotate rotation-per-second="18deg" shadow-intensity="0.8" exposure="1" interaction-prompt="auto" alt="${safeTitle} 3D garment model"></model-viewer><div id="hint">Drag to rotate · Pinch to zoom</div><script>
+  const html = `<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"><style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#f3e9dc;font-family:Arial}model-viewer{width:100%;height:100%;background:#f3e9dc;--poster-color:#f3e9dc}#hint{position:absolute;left:8px;right:8px;bottom:8px;padding:6px 9px;background:#ffffffd9;border-radius:9px;color:${C.wine};font-size:11px;text-align:center}</style><script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script></head><body><model-viewer id="garment" src="${safeUrl}" camera-controls auto-rotate rotation-per-second="18deg" shadow-intensity="0.8" exposure="1" interaction-prompt="auto" alt="${safeTitle} 3D garment model"></model-viewer><div id="hint">Drag to rotate · Pinch to zoom</div><script>
 const viewer=document.getElementById('garment');
 const selectedColor='${safeColor}';
 const selectedVariant='${safeDesign}';

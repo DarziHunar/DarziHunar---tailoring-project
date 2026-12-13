@@ -84,3 +84,18 @@ export type Review = Prisma.ReviewModel
  * 
  */
 export type Notification = Prisma.NotificationModel
+/**
+ * Model Coupon
+ * 
+ */
+export type Coupon = Prisma.CouponModel
+/**
+ * Model PushPreference
+ * 
+ */
+export type PushPreference = Prisma.PushPreferenceModel
+/**
+ * Model GarmentCategory
+ * 
+ */
+export type GarmentCategory = Prisma.GarmentCategoryModel

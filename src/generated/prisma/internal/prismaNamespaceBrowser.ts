@@ -59,7 +59,10 @@ export const ModelName = {
   MeasurementProfile: 'MeasurementProfile',
   Payment: 'Payment',
   Review: 'Review',
-  Notification: 'Notification'
+  Notification: 'Notification',
+  Coupon: 'Coupon',
+  PushPreference: 'PushPreference',
+  GarmentCategory: 'GarmentCategory'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -132,6 +135,13 @@ export const OrderScalarFieldEnum = {
   tailorId: 'tailorId',
   status: 'status',
   totalAmount: 'totalAmount',
+  couponCode: 'couponCode',
+  discount: 'discount',
+  cancellationReason: 'cancellationReason',
+  supportRequest: 'supportRequest',
+  supportReply: 'supportReply',
+  cancelledAt: 'cancelledAt',
+  cancelledBy: 'cancelledBy',
   deliveryDetails: 'deliveryDetails',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -168,6 +178,7 @@ export type OrderItemScalarFieldEnum = (typeof OrderItemScalarFieldEnum)[keyof t
 export const MeasurementProfileScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
+  modelVersion: 'modelVersion',
   name: 'name',
   garmentType: 'garmentType',
   measurements: 'measurements',
@@ -190,6 +201,11 @@ export const PaymentScalarFieldEnum = {
   providerOrderId: 'providerOrderId',
   providerPaymentId: 'providerPaymentId',
   providerSignature: 'providerSignature',
+  refundId: 'refundId',
+  refundState: 'refundState',
+  refundNext: 'refundNext',
+  refundAttempts: 'refundAttempts',
+  refundedAt: 'refundedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -219,10 +235,46 @@ export const NotificationScalarFieldEnum = {
   type: 'type',
   data: 'data',
   readAt: 'readAt',
+  pushHandled: 'pushHandled',
   createdAt: 'createdAt'
 } as const
 
 export type NotificationScalarFieldEnum = (typeof NotificationScalarFieldEnum)[keyof typeof NotificationScalarFieldEnum]
+
+
+export const CouponScalarFieldEnum = {
+  code: 'code',
+  percent: 'percent',
+  value: 'value',
+  minimum: 'minimum',
+  cap: 'cap',
+  starts: 'starts',
+  ends: 'ends',
+  active: 'active',
+  maxUses: 'maxUses',
+  perUser: 'perUser',
+  services: 'services'
+} as const
+
+export type CouponScalarFieldEnum = (typeof CouponScalarFieldEnum)[keyof typeof CouponScalarFieldEnum]
+
+
+export const PushPreferenceScalarFieldEnum = {
+  userId: 'userId',
+  token: 'token',
+  enabledAt: 'enabledAt'
+} as const
+
+export type PushPreferenceScalarFieldEnum = (typeof PushPreferenceScalarFieldEnum)[keyof typeof PushPreferenceScalarFieldEnum]
+
+
+export const GarmentCategoryScalarFieldEnum = {
+  key: 'key',
+  active: 'active',
+  updatedAt: 'updatedAt'
+} as const
+
+export type GarmentCategoryScalarFieldEnum = (typeof GarmentCategoryScalarFieldEnum)[keyof typeof GarmentCategoryScalarFieldEnum]
 
 
 export const SortOrder = {

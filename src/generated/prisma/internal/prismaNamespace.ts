@@ -405,7 +405,10 @@ export const ModelName = {
   MeasurementProfile: 'MeasurementProfile',
   Payment: 'Payment',
   Review: 'Review',
-  Notification: 'Notification'
+  Notification: 'Notification',
+  Coupon: 'Coupon',
+  PushPreference: 'PushPreference',
+  GarmentCategory: 'GarmentCategory'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -421,7 +424,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "tailor" | "portfolioImage" | "order" | "orderItem" | "measurementProfile" | "payment" | "review" | "notification"
+    modelProps: "user" | "tailor" | "portfolioImage" | "order" | "orderItem" | "measurementProfile" | "payment" | "review" | "notification" | "coupon" | "pushPreference" | "garmentCategory"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1091,6 +1094,228 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    Coupon: {
+      payload: Prisma.$CouponPayload<ExtArgs>
+      fields: Prisma.CouponFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.CouponFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CouponPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.CouponFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CouponPayload>
+        }
+        findFirst: {
+          args: Prisma.CouponFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CouponPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.CouponFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CouponPayload>
+        }
+        findMany: {
+          args: Prisma.CouponFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CouponPayload>[]
+        }
+        create: {
+          args: Prisma.CouponCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CouponPayload>
+        }
+        createMany: {
+          args: Prisma.CouponCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.CouponCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CouponPayload>[]
+        }
+        delete: {
+          args: Prisma.CouponDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CouponPayload>
+        }
+        update: {
+          args: Prisma.CouponUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CouponPayload>
+        }
+        deleteMany: {
+          args: Prisma.CouponDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.CouponUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.CouponUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CouponPayload>[]
+        }
+        upsert: {
+          args: Prisma.CouponUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CouponPayload>
+        }
+        aggregate: {
+          args: Prisma.CouponAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateCoupon>
+        }
+        groupBy: {
+          args: Prisma.CouponGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CouponGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.CouponCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CouponCountAggregateOutputType> | number
+        }
+      }
+    }
+    PushPreference: {
+      payload: Prisma.$PushPreferencePayload<ExtArgs>
+      fields: Prisma.PushPreferenceFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PushPreferenceFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PushPreferencePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PushPreferenceFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PushPreferencePayload>
+        }
+        findFirst: {
+          args: Prisma.PushPreferenceFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PushPreferencePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PushPreferenceFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PushPreferencePayload>
+        }
+        findMany: {
+          args: Prisma.PushPreferenceFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PushPreferencePayload>[]
+        }
+        create: {
+          args: Prisma.PushPreferenceCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PushPreferencePayload>
+        }
+        createMany: {
+          args: Prisma.PushPreferenceCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.PushPreferenceCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PushPreferencePayload>[]
+        }
+        delete: {
+          args: Prisma.PushPreferenceDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PushPreferencePayload>
+        }
+        update: {
+          args: Prisma.PushPreferenceUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PushPreferencePayload>
+        }
+        deleteMany: {
+          args: Prisma.PushPreferenceDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PushPreferenceUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PushPreferenceUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PushPreferencePayload>[]
+        }
+        upsert: {
+          args: Prisma.PushPreferenceUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PushPreferencePayload>
+        }
+        aggregate: {
+          args: Prisma.PushPreferenceAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePushPreference>
+        }
+        groupBy: {
+          args: Prisma.PushPreferenceGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PushPreferenceGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PushPreferenceCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PushPreferenceCountAggregateOutputType> | number
+        }
+      }
+    }
+    GarmentCategory: {
+      payload: Prisma.$GarmentCategoryPayload<ExtArgs>
+      fields: Prisma.GarmentCategoryFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.GarmentCategoryFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GarmentCategoryPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.GarmentCategoryFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GarmentCategoryPayload>
+        }
+        findFirst: {
+          args: Prisma.GarmentCategoryFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GarmentCategoryPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.GarmentCategoryFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GarmentCategoryPayload>
+        }
+        findMany: {
+          args: Prisma.GarmentCategoryFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GarmentCategoryPayload>[]
+        }
+        create: {
+          args: Prisma.GarmentCategoryCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GarmentCategoryPayload>
+        }
+        createMany: {
+          args: Prisma.GarmentCategoryCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.GarmentCategoryCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GarmentCategoryPayload>[]
+        }
+        delete: {
+          args: Prisma.GarmentCategoryDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GarmentCategoryPayload>
+        }
+        update: {
+          args: Prisma.GarmentCategoryUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GarmentCategoryPayload>
+        }
+        deleteMany: {
+          args: Prisma.GarmentCategoryDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.GarmentCategoryUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.GarmentCategoryUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GarmentCategoryPayload>[]
+        }
+        upsert: {
+          args: Prisma.GarmentCategoryUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GarmentCategoryPayload>
+        }
+        aggregate: {
+          args: Prisma.GarmentCategoryAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateGarmentCategory>
+        }
+        groupBy: {
+          args: Prisma.GarmentCategoryGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.GarmentCategoryGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.GarmentCategoryCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.GarmentCategoryCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1184,6 +1409,13 @@ export const OrderScalarFieldEnum = {
   tailorId: 'tailorId',
   status: 'status',
   totalAmount: 'totalAmount',
+  couponCode: 'couponCode',
+  discount: 'discount',
+  cancellationReason: 'cancellationReason',
+  supportRequest: 'supportRequest',
+  supportReply: 'supportReply',
+  cancelledAt: 'cancelledAt',
+  cancelledBy: 'cancelledBy',
   deliveryDetails: 'deliveryDetails',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -1220,6 +1452,7 @@ export type OrderItemScalarFieldEnum = (typeof OrderItemScalarFieldEnum)[keyof t
 export const MeasurementProfileScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
+  modelVersion: 'modelVersion',
   name: 'name',
   garmentType: 'garmentType',
   measurements: 'measurements',
@@ -1242,6 +1475,11 @@ export const PaymentScalarFieldEnum = {
   providerOrderId: 'providerOrderId',
   providerPaymentId: 'providerPaymentId',
   providerSignature: 'providerSignature',
+  refundId: 'refundId',
+  refundState: 'refundState',
+  refundNext: 'refundNext',
+  refundAttempts: 'refundAttempts',
+  refundedAt: 'refundedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -1271,10 +1509,46 @@ export const NotificationScalarFieldEnum = {
   type: 'type',
   data: 'data',
   readAt: 'readAt',
+  pushHandled: 'pushHandled',
   createdAt: 'createdAt'
 } as const
 
 export type NotificationScalarFieldEnum = (typeof NotificationScalarFieldEnum)[keyof typeof NotificationScalarFieldEnum]
+
+
+export const CouponScalarFieldEnum = {
+  code: 'code',
+  percent: 'percent',
+  value: 'value',
+  minimum: 'minimum',
+  cap: 'cap',
+  starts: 'starts',
+  ends: 'ends',
+  active: 'active',
+  maxUses: 'maxUses',
+  perUser: 'perUser',
+  services: 'services'
+} as const
+
+export type CouponScalarFieldEnum = (typeof CouponScalarFieldEnum)[keyof typeof CouponScalarFieldEnum]
+
+
+export const PushPreferenceScalarFieldEnum = {
+  userId: 'userId',
+  token: 'token',
+  enabledAt: 'enabledAt'
+} as const
+
+export type PushPreferenceScalarFieldEnum = (typeof PushPreferenceScalarFieldEnum)[keyof typeof PushPreferenceScalarFieldEnum]
+
+
+export const GarmentCategoryScalarFieldEnum = {
+  key: 'key',
+  active: 'active',
+  updatedAt: 'updatedAt'
+} as const
+
+export type GarmentCategoryScalarFieldEnum = (typeof GarmentCategoryScalarFieldEnum)[keyof typeof GarmentCategoryScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -1651,6 +1925,9 @@ export type GlobalOmitConfig = {
   payment?: Prisma.PaymentOmit
   review?: Prisma.ReviewOmit
   notification?: Prisma.NotificationOmit
+  coupon?: Prisma.CouponOmit
+  pushPreference?: Prisma.PushPreferenceOmit
+  garmentCategory?: Prisma.GarmentCategoryOmit
 }
 
 /* Types for Logging */

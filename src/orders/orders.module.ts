@@ -1,3 +1,5 @@
+import { SupportController } from './support';
+import { CheckoutController } from './checkout';
 import { Module } from '@nestjs/common';
 
 import { AuthModule } from '../auth/auth.module';
@@ -8,7 +10,7 @@ import { NotificationsModule } from '../notifications/notifications.module';
 
 @Module({
   imports: [AuthModule, NotificationsModule],
-  controllers: [OrdersController, AdminOrdersController],
+  controllers: [SupportController, CheckoutController, OrdersController, AdminOrdersController],
   providers: [OrdersService],
   exports: [OrdersService],
 })

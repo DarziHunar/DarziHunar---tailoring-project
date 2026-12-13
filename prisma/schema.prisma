@@ -66,6 +66,7 @@ model User {
   measurementProfiles MeasurementProfile[]
   reviewsGiven        Review[]             @relation("CustomerReviews")
   notifications       Notification[]
+  pushPreference PushPreference?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -124,6 +125,15 @@ model Order {
   tailorId    Int
   status      OrderStatus @default(PENDING)
   totalAmount Int
+  couponCode String?
+  coupon Coupon? @relation(fields:[couponCode],references:[code])
+  discount Int @default(0)
+  cancellationReason String?
+  supportRequest String?
+  supportReply String?
+  cancelledAt DateTime?
+  cancelledBy Int?
+  @@index([couponCode,customerId])
   // Immutable delivery details captured when the customer confirms the order.
   deliveryDetails Json?
 
@@ -177,6 +187,7 @@ model OrderItem {
 model MeasurementProfile {
   id           Int    @id @default(autoincrement())
   userId       Int
+  modelVersion Int @default(1)
   name         String
   garmentType  String
   measurements Json
@@ -204,6 +215,12 @@ model Payment {
   providerOrderId    String? @unique
   providerPaymentId  String? @unique
   providerSignature  String?
+  refundId String? @unique
+  refundState String?
+  refundNext DateTime?
+  refundAttempts Int @default(0)
+  refundedAt DateTime?
+  @@index([refundState,refundNext])
 
   order Order @relation(fields: [orderId], references: [id], onDelete: Restrict)
 
@@ -242,10 +259,40 @@ model Notification {
   type      String   @default("GENERAL")
   data      Json?
   readAt    DateTime?
+  pushHandled Boolean @default(false)
+  @@index([pushHandled, createdAt])
   createdAt DateTime @default(now())
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, createdAt])
   @@index([userId, readAt])
+}
+
+model Coupon {
+ code String @id
+ percent Boolean
+ value Int
+ minimum Int
+ cap Int
+ starts DateTime
+ ends DateTime
+ active Boolean
+ maxUses Int
+ perUser Int
+ services String[]
+ orders Order[]
+}
+
+model PushPreference {
+ userId Int @id
+ user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+ token String @unique
+ enabledAt DateTime @default(now())
+}
+
+model GarmentCategory {
+  key String @id
+  active Boolean @default(true)
+  updatedAt DateTime @updatedAt
 }

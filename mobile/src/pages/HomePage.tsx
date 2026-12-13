@@ -14,6 +14,7 @@ type CategoryItem = (typeof categories)[number];
 type TailorItem = TailorProfile;
 type CreationItem = (typeof creations)[number];
 type Props = {
+  locationLabel?:string;
   displayName?: string | null;
   onOpenCategory: (category: CategoryItem) => void;
   onViewAllTailors: () => void;
@@ -23,7 +24,7 @@ type Props = {
   onNotifications: () => void;
 };
 
-export default function HomePage({ displayName, onOpenCategory, onViewAllTailors, onOpenTailor, onOpenCreation, onNavigateTab, onNotifications }: Props) {
+export default function HomePage({ locationLabel,displayName, onOpenCategory, onViewAllTailors, onOpenTailor, onOpenCreation, onNavigateTab, onNotifications }: Props) {
   const [liveTailors, setLiveTailors] = useState<TailorItem[]>([]);
   const [tailorsLoading, setTailorsLoading] = useState(true);
   const [welcomeVisible, setWelcomeVisible] = useState(true);
@@ -47,7 +48,7 @@ export default function HomePage({ displayName, onOpenCategory, onViewAllTailors
         <View style={s.header}>
           <View>
             <Text style={s.logo}>DarziHunar<Text style={s.dot}>.</Text></Text>
-            <Text style={s.tagline}>YOUR STYLE, PERFECTLY STITCHED</Text>
+            <Text style={s.tagline}>{locationLabel||'CUSTOM TAILORING'}</Text>
           </View>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <Pressable style={[s.bag, { marginRight: 0 }]} onPress={onNotifications} accessibilityLabel="Open notifications"><Text style={s.bagIcon}>♧</Text></Pressable>
@@ -55,14 +56,14 @@ export default function HomePage({ displayName, onOpenCategory, onViewAllTailors
           </View>
         </View>
 
-        {welcomeVisible && <View style={[s.hero, { minHeight: 145, marginBottom: 25 }]}>
-          <Pressable onPress={() => setWelcomeVisible(false)} accessibilityLabel="Dismiss welcome message" hitSlop={10} style={{ position: 'absolute', top: 12, right: 14, zIndex: 2, padding: 4 }}>
-            <Text style={{ color: '#FFF8EF', fontSize: 25, fontWeight: '400' }}>×</Text>
-          </Pressable>
-          <Text style={s.heroEyebrow}>WELCOME BACK</Text>
-          <Text style={[s.heroTitle, { marginTop: 12 }]}>{displayName?.trim() ? displayName.trim() : 'Welcome to DarziHunar'}</Text>
-          <Text style={[s.heroBody, { fontSize: 13, lineHeight: 19, maxWidth: '90%' }]}>Your next favourite outfit starts with your design, your measurements and a skilled tailor.</Text>
-        </View>}
+        {welcomeVisible&&<View style={{backgroundColor:C.wine,borderRadius:24,padding:20,marginBottom:22,overflow:'hidden'}}>
+          <Image source={{uri:creations[0].image}} style={{position:'absolute',right:0,top:0,width:'36%',height:'100%'}}/>
+          <Pressable onPress={()=>setWelcomeVisible(false)} accessibilityLabel="Dismiss" style={{position:'absolute',top:10,right:10,backgroundColor:'#FFFFFFE0',width:30,height:30,borderRadius:16,alignItems:'center'}}><Text style={{fontSize:21}}>×</Text></Pressable>
+          <View style={{width:'64%'}}>
+          <Text numberOfLines={1} style={{color:'#F4D7C8',fontWeight:'600',fontSize:12}}>Welcome, {displayName?.split(' ')[0]||'there'}</Text>
+          <Text style={{fontSize:25,color:'white',fontWeight:'600',marginVertical:12}}>Your measurement studio</Text>
+          <Pressable onPress={()=>onNavigateTab('measurements')} style={{alignSelf:'flex-start',padding:12,borderRadius:24,backgroundColor:C.cream}}><Text style={{fontWeight:'700',color:C.wine}}>View in 360°  →</Text></Pressable>
+          </View></View>}
 
         <View style={s.heading}>
           <View style={{ flex: 1 }}>

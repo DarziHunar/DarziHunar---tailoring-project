@@ -31,6 +31,8 @@ export type OrderAvgAggregateOutputType = {
   customerId: number | null
   tailorId: number | null
   totalAmount: number | null
+  discount: number | null
+  cancelledBy: number | null
 }
 
 export type OrderSumAggregateOutputType = {
@@ -38,6 +40,8 @@ export type OrderSumAggregateOutputType = {
   customerId: number | null
   tailorId: number | null
   totalAmount: number | null
+  discount: number | null
+  cancelledBy: number | null
 }
 
 export type OrderMinAggregateOutputType = {
@@ -46,6 +50,13 @@ export type OrderMinAggregateOutputType = {
   tailorId: number | null
   status: $Enums.OrderStatus | null
   totalAmount: number | null
+  couponCode: string | null
+  discount: number | null
+  cancellationReason: string | null
+  supportRequest: string | null
+  supportReply: string | null
+  cancelledAt: Date | null
+  cancelledBy: number | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -56,6 +67,13 @@ export type OrderMaxAggregateOutputType = {
   tailorId: number | null
   status: $Enums.OrderStatus | null
   totalAmount: number | null
+  couponCode: string | null
+  discount: number | null
+  cancellationReason: string | null
+  supportRequest: string | null
+  supportReply: string | null
+  cancelledAt: Date | null
+  cancelledBy: number | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -66,6 +84,13 @@ export type OrderCountAggregateOutputType = {
   tailorId: number
   status: number
   totalAmount: number
+  couponCode: number
+  discount: number
+  cancellationReason: number
+  supportRequest: number
+  supportReply: number
+  cancelledAt: number
+  cancelledBy: number
   deliveryDetails: number
   createdAt: number
   updatedAt: number
@@ -78,6 +103,8 @@ export type OrderAvgAggregateInputType = {
   customerId?: true
   tailorId?: true
   totalAmount?: true
+  discount?: true
+  cancelledBy?: true
 }
 
 export type OrderSumAggregateInputType = {
@@ -85,6 +112,8 @@ export type OrderSumAggregateInputType = {
   customerId?: true
   tailorId?: true
   totalAmount?: true
+  discount?: true
+  cancelledBy?: true
 }
 
 export type OrderMinAggregateInputType = {
@@ -93,6 +122,13 @@ export type OrderMinAggregateInputType = {
   tailorId?: true
   status?: true
   totalAmount?: true
+  couponCode?: true
+  discount?: true
+  cancellationReason?: true
+  supportRequest?: true
+  supportReply?: true
+  cancelledAt?: true
+  cancelledBy?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -103,6 +139,13 @@ export type OrderMaxAggregateInputType = {
   tailorId?: true
   status?: true
   totalAmount?: true
+  couponCode?: true
+  discount?: true
+  cancellationReason?: true
+  supportRequest?: true
+  supportReply?: true
+  cancelledAt?: true
+  cancelledBy?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -113,6 +156,13 @@ export type OrderCountAggregateInputType = {
   tailorId?: true
   status?: true
   totalAmount?: true
+  couponCode?: true
+  discount?: true
+  cancellationReason?: true
+  supportRequest?: true
+  supportReply?: true
+  cancelledAt?: true
+  cancelledBy?: true
   deliveryDetails?: true
   createdAt?: true
   updatedAt?: true
@@ -211,6 +261,13 @@ export type OrderGroupByOutputType = {
   tailorId: number
   status: $Enums.OrderStatus
   totalAmount: number
+  couponCode: string | null
+  discount: number
+  cancellationReason: string | null
+  supportRequest: string | null
+  supportReply: string | null
+  cancelledAt: Date | null
+  cancelledBy: number | null
   deliveryDetails: runtime.JsonValue | null
   createdAt: Date
   updatedAt: Date
@@ -245,9 +302,17 @@ export type OrderWhereInput = {
   tailorId?: Prisma.IntFilter<"Order"> | number
   status?: Prisma.EnumOrderStatusFilter<"Order"> | $Enums.OrderStatus
   totalAmount?: Prisma.IntFilter<"Order"> | number
+  couponCode?: Prisma.StringNullableFilter<"Order"> | string | null
+  discount?: Prisma.IntFilter<"Order"> | number
+  cancellationReason?: Prisma.StringNullableFilter<"Order"> | string | null
+  supportRequest?: Prisma.StringNullableFilter<"Order"> | string | null
+  supportReply?: Prisma.StringNullableFilter<"Order"> | string | null
+  cancelledAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
+  cancelledBy?: Prisma.IntNullableFilter<"Order"> | number | null
   deliveryDetails?: Prisma.JsonNullableFilter<"Order">
   createdAt?: Prisma.DateTimeFilter<"Order"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Order"> | Date | string
+  coupon?: Prisma.XOR<Prisma.CouponNullableScalarRelationFilter, Prisma.CouponWhereInput> | null
   customer?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   tailor?: Prisma.XOR<Prisma.TailorScalarRelationFilter, Prisma.TailorWhereInput>
   items?: Prisma.OrderItemListRelationFilter
@@ -261,9 +326,17 @@ export type OrderOrderByWithRelationInput = {
   tailorId?: Prisma.SortOrder
   status?: Prisma.SortOrder
   totalAmount?: Prisma.SortOrder
+  couponCode?: Prisma.SortOrderInput | Prisma.SortOrder
+  discount?: Prisma.SortOrder
+  cancellationReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  supportRequest?: Prisma.SortOrderInput | Prisma.SortOrder
+  supportReply?: Prisma.SortOrderInput | Prisma.SortOrder
+  cancelledAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  cancelledBy?: Prisma.SortOrderInput | Prisma.SortOrder
   deliveryDetails?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  coupon?: Prisma.CouponOrderByWithRelationInput
   customer?: Prisma.UserOrderByWithRelationInput
   tailor?: Prisma.TailorOrderByWithRelationInput
   items?: Prisma.OrderItemOrderByRelationAggregateInput
@@ -280,9 +353,17 @@ export type OrderWhereUniqueInput = Prisma.AtLeast<{
   tailorId?: Prisma.IntFilter<"Order"> | number
   status?: Prisma.EnumOrderStatusFilter<"Order"> | $Enums.OrderStatus
   totalAmount?: Prisma.IntFilter<"Order"> | number
+  couponCode?: Prisma.StringNullableFilter<"Order"> | string | null
+  discount?: Prisma.IntFilter<"Order"> | number
+  cancellationReason?: Prisma.StringNullableFilter<"Order"> | string | null
+  supportRequest?: Prisma.StringNullableFilter<"Order"> | string | null
+  supportReply?: Prisma.StringNullableFilter<"Order"> | string | null
+  cancelledAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
+  cancelledBy?: Prisma.IntNullableFilter<"Order"> | number | null
   deliveryDetails?: Prisma.JsonNullableFilter<"Order">
   createdAt?: Prisma.DateTimeFilter<"Order"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Order"> | Date | string
+  coupon?: Prisma.XOR<Prisma.CouponNullableScalarRelationFilter, Prisma.CouponWhereInput> | null
   customer?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   tailor?: Prisma.XOR<Prisma.TailorScalarRelationFilter, Prisma.TailorWhereInput>
   items?: Prisma.OrderItemListRelationFilter
@@ -296,6 +377,13 @@ export type OrderOrderByWithAggregationInput = {
   tailorId?: Prisma.SortOrder
   status?: Prisma.SortOrder
   totalAmount?: Prisma.SortOrder
+  couponCode?: Prisma.SortOrderInput | Prisma.SortOrder
+  discount?: Prisma.SortOrder
+  cancellationReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  supportRequest?: Prisma.SortOrderInput | Prisma.SortOrder
+  supportReply?: Prisma.SortOrderInput | Prisma.SortOrder
+  cancelledAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  cancelledBy?: Prisma.SortOrderInput | Prisma.SortOrder
   deliveryDetails?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -315,6 +403,13 @@ export type OrderScalarWhereWithAggregatesInput = {
   tailorId?: Prisma.IntWithAggregatesFilter<"Order"> | number
   status?: Prisma.EnumOrderStatusWithAggregatesFilter<"Order"> | $Enums.OrderStatus
   totalAmount?: Prisma.IntWithAggregatesFilter<"Order"> | number
+  couponCode?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
+  discount?: Prisma.IntWithAggregatesFilter<"Order"> | number
+  cancellationReason?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
+  supportRequest?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
+  supportReply?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
+  cancelledAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Order"> | Date | string | null
+  cancelledBy?: Prisma.IntNullableWithAggregatesFilter<"Order"> | number | null
   deliveryDetails?: Prisma.JsonNullableWithAggregatesFilter<"Order">
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Order"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Order"> | Date | string
@@ -323,9 +418,16 @@ export type OrderScalarWhereWithAggregatesInput = {
 export type OrderCreateInput = {
   status?: $Enums.OrderStatus
   totalAmount: number
+  discount?: number
+  cancellationReason?: string | null
+  supportRequest?: string | null
+  supportReply?: string | null
+  cancelledAt?: Date | string | null
+  cancelledBy?: number | null
   deliveryDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
+  coupon?: Prisma.CouponCreateNestedOneWithoutOrdersInput
   customer: Prisma.UserCreateNestedOneWithoutOrdersInput
   tailor: Prisma.TailorCreateNestedOneWithoutOrdersInput
   items?: Prisma.OrderItemCreateNestedManyWithoutOrderInput
@@ -339,6 +441,13 @@ export type OrderUncheckedCreateInput = {
   tailorId: number
   status?: $Enums.OrderStatus
   totalAmount: number
+  couponCode?: string | null
+  discount?: number
+  cancellationReason?: string | null
+  supportRequest?: string | null
+  supportReply?: string | null
+  cancelledAt?: Date | string | null
+  cancelledBy?: number | null
   deliveryDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -350,9 +459,16 @@ export type OrderUncheckedCreateInput = {
 export type OrderUpdateInput = {
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
   totalAmount?: Prisma.IntFieldUpdateOperationsInput | number
+  discount?: Prisma.IntFieldUpdateOperationsInput | number
+  cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportRequest?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportReply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledBy?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deliveryDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  coupon?: Prisma.CouponUpdateOneWithoutOrdersNestedInput
   customer?: Prisma.UserUpdateOneRequiredWithoutOrdersNestedInput
   tailor?: Prisma.TailorUpdateOneRequiredWithoutOrdersNestedInput
   items?: Prisma.OrderItemUpdateManyWithoutOrderNestedInput
@@ -366,6 +482,13 @@ export type OrderUncheckedUpdateInput = {
   tailorId?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
   totalAmount?: Prisma.IntFieldUpdateOperationsInput | number
+  couponCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discount?: Prisma.IntFieldUpdateOperationsInput | number
+  cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportRequest?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportReply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledBy?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deliveryDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -380,6 +503,13 @@ export type OrderCreateManyInput = {
   tailorId: number
   status?: $Enums.OrderStatus
   totalAmount: number
+  couponCode?: string | null
+  discount?: number
+  cancellationReason?: string | null
+  supportRequest?: string | null
+  supportReply?: string | null
+  cancelledAt?: Date | string | null
+  cancelledBy?: number | null
   deliveryDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -388,6 +518,12 @@ export type OrderCreateManyInput = {
 export type OrderUpdateManyMutationInput = {
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
   totalAmount?: Prisma.IntFieldUpdateOperationsInput | number
+  discount?: Prisma.IntFieldUpdateOperationsInput | number
+  cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportRequest?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportReply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledBy?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deliveryDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -399,6 +535,13 @@ export type OrderUncheckedUpdateManyInput = {
   tailorId?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
   totalAmount?: Prisma.IntFieldUpdateOperationsInput | number
+  couponCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discount?: Prisma.IntFieldUpdateOperationsInput | number
+  cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportRequest?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportReply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledBy?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deliveryDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -420,6 +563,13 @@ export type OrderCountOrderByAggregateInput = {
   tailorId?: Prisma.SortOrder
   status?: Prisma.SortOrder
   totalAmount?: Prisma.SortOrder
+  couponCode?: Prisma.SortOrder
+  discount?: Prisma.SortOrder
+  cancellationReason?: Prisma.SortOrder
+  supportRequest?: Prisma.SortOrder
+  supportReply?: Prisma.SortOrder
+  cancelledAt?: Prisma.SortOrder
+  cancelledBy?: Prisma.SortOrder
   deliveryDetails?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -430,6 +580,8 @@ export type OrderAvgOrderByAggregateInput = {
   customerId?: Prisma.SortOrder
   tailorId?: Prisma.SortOrder
   totalAmount?: Prisma.SortOrder
+  discount?: Prisma.SortOrder
+  cancelledBy?: Prisma.SortOrder
 }
 
 export type OrderMaxOrderByAggregateInput = {
@@ -438,6 +590,13 @@ export type OrderMaxOrderByAggregateInput = {
   tailorId?: Prisma.SortOrder
   status?: Prisma.SortOrder
   totalAmount?: Prisma.SortOrder
+  couponCode?: Prisma.SortOrder
+  discount?: Prisma.SortOrder
+  cancellationReason?: Prisma.SortOrder
+  supportRequest?: Prisma.SortOrder
+  supportReply?: Prisma.SortOrder
+  cancelledAt?: Prisma.SortOrder
+  cancelledBy?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -448,6 +607,13 @@ export type OrderMinOrderByAggregateInput = {
   tailorId?: Prisma.SortOrder
   status?: Prisma.SortOrder
   totalAmount?: Prisma.SortOrder
+  couponCode?: Prisma.SortOrder
+  discount?: Prisma.SortOrder
+  cancellationReason?: Prisma.SortOrder
+  supportRequest?: Prisma.SortOrder
+  supportReply?: Prisma.SortOrder
+  cancelledAt?: Prisma.SortOrder
+  cancelledBy?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -457,6 +623,8 @@ export type OrderSumOrderByAggregateInput = {
   customerId?: Prisma.SortOrder
   tailorId?: Prisma.SortOrder
   totalAmount?: Prisma.SortOrder
+  discount?: Prisma.SortOrder
+  cancelledBy?: Prisma.SortOrder
 }
 
 export type OrderScalarRelationFilter = {
@@ -552,6 +720,10 @@ export type EnumOrderStatusFieldUpdateOperationsInput = {
   set?: $Enums.OrderStatus
 }
 
+export type NullableDateTimeFieldUpdateOperationsInput = {
+  set?: Date | string | null
+}
+
 export type OrderCreateNestedOneWithoutItemsInput = {
   create?: Prisma.XOR<Prisma.OrderCreateWithoutItemsInput, Prisma.OrderUncheckedCreateWithoutItemsInput>
   connectOrCreate?: Prisma.OrderCreateOrConnectWithoutItemsInput
@@ -594,12 +766,61 @@ export type OrderUpdateOneRequiredWithoutReviewNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.OrderUpdateToOneWithWhereWithoutReviewInput, Prisma.OrderUpdateWithoutReviewInput>, Prisma.OrderUncheckedUpdateWithoutReviewInput>
 }
 
+export type OrderCreateNestedManyWithoutCouponInput = {
+  create?: Prisma.XOR<Prisma.OrderCreateWithoutCouponInput, Prisma.OrderUncheckedCreateWithoutCouponInput> | Prisma.OrderCreateWithoutCouponInput[] | Prisma.OrderUncheckedCreateWithoutCouponInput[]
+  connectOrCreate?: Prisma.OrderCreateOrConnectWithoutCouponInput | Prisma.OrderCreateOrConnectWithoutCouponInput[]
+  createMany?: Prisma.OrderCreateManyCouponInputEnvelope
+  connect?: Prisma.OrderWhereUniqueInput | Prisma.OrderWhereUniqueInput[]
+}
+
+export type OrderUncheckedCreateNestedManyWithoutCouponInput = {
+  create?: Prisma.XOR<Prisma.OrderCreateWithoutCouponInput, Prisma.OrderUncheckedCreateWithoutCouponInput> | Prisma.OrderCreateWithoutCouponInput[] | Prisma.OrderUncheckedCreateWithoutCouponInput[]
+  connectOrCreate?: Prisma.OrderCreateOrConnectWithoutCouponInput | Prisma.OrderCreateOrConnectWithoutCouponInput[]
+  createMany?: Prisma.OrderCreateManyCouponInputEnvelope
+  connect?: Prisma.OrderWhereUniqueInput | Prisma.OrderWhereUniqueInput[]
+}
+
+export type OrderUpdateManyWithoutCouponNestedInput = {
+  create?: Prisma.XOR<Prisma.OrderCreateWithoutCouponInput, Prisma.OrderUncheckedCreateWithoutCouponInput> | Prisma.OrderCreateWithoutCouponInput[] | Prisma.OrderUncheckedCreateWithoutCouponInput[]
+  connectOrCreate?: Prisma.OrderCreateOrConnectWithoutCouponInput | Prisma.OrderCreateOrConnectWithoutCouponInput[]
+  upsert?: Prisma.OrderUpsertWithWhereUniqueWithoutCouponInput | Prisma.OrderUpsertWithWhereUniqueWithoutCouponInput[]
+  createMany?: Prisma.OrderCreateManyCouponInputEnvelope
+  set?: Prisma.OrderWhereUniqueInput | Prisma.OrderWhereUniqueInput[]
+  disconnect?: Prisma.OrderWhereUniqueInput | Prisma.OrderWhereUniqueInput[]
+  delete?: Prisma.OrderWhereUniqueInput | Prisma.OrderWhereUniqueInput[]
+  connect?: Prisma.OrderWhereUniqueInput | Prisma.OrderWhereUniqueInput[]
+  update?: Prisma.OrderUpdateWithWhereUniqueWithoutCouponInput | Prisma.OrderUpdateWithWhereUniqueWithoutCouponInput[]
+  updateMany?: Prisma.OrderUpdateManyWithWhereWithoutCouponInput | Prisma.OrderUpdateManyWithWhereWithoutCouponInput[]
+  deleteMany?: Prisma.OrderScalarWhereInput | Prisma.OrderScalarWhereInput[]
+}
+
+export type OrderUncheckedUpdateManyWithoutCouponNestedInput = {
+  create?: Prisma.XOR<Prisma.OrderCreateWithoutCouponInput, Prisma.OrderUncheckedCreateWithoutCouponInput> | Prisma.OrderCreateWithoutCouponInput[] | Prisma.OrderUncheckedCreateWithoutCouponInput[]
+  connectOrCreate?: Prisma.OrderCreateOrConnectWithoutCouponInput | Prisma.OrderCreateOrConnectWithoutCouponInput[]
+  upsert?: Prisma.OrderUpsertWithWhereUniqueWithoutCouponInput | Prisma.OrderUpsertWithWhereUniqueWithoutCouponInput[]
+  createMany?: Prisma.OrderCreateManyCouponInputEnvelope
+  set?: Prisma.OrderWhereUniqueInput | Prisma.OrderWhereUniqueInput[]
+  disconnect?: Prisma.OrderWhereUniqueInput | Prisma.OrderWhereUniqueInput[]
+  delete?: Prisma.OrderWhereUniqueInput | Prisma.OrderWhereUniqueInput[]
+  connect?: Prisma.OrderWhereUniqueInput | Prisma.OrderWhereUniqueInput[]
+  update?: Prisma.OrderUpdateWithWhereUniqueWithoutCouponInput | Prisma.OrderUpdateWithWhereUniqueWithoutCouponInput[]
+  updateMany?: Prisma.OrderUpdateManyWithWhereWithoutCouponInput | Prisma.OrderUpdateManyWithWhereWithoutCouponInput[]
+  deleteMany?: Prisma.OrderScalarWhereInput | Prisma.OrderScalarWhereInput[]
+}
+
 export type OrderCreateWithoutCustomerInput = {
   status?: $Enums.OrderStatus
   totalAmount: number
+  discount?: number
+  cancellationReason?: string | null
+  supportRequest?: string | null
+  supportReply?: string | null
+  cancelledAt?: Date | string | null
+  cancelledBy?: number | null
   deliveryDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
+  coupon?: Prisma.CouponCreateNestedOneWithoutOrdersInput
   tailor: Prisma.TailorCreateNestedOneWithoutOrdersInput
   items?: Prisma.OrderItemCreateNestedManyWithoutOrderInput
   payments?: Prisma.PaymentCreateNestedManyWithoutOrderInput
@@ -611,6 +832,13 @@ export type OrderUncheckedCreateWithoutCustomerInput = {
   tailorId: number
   status?: $Enums.OrderStatus
   totalAmount: number
+  couponCode?: string | null
+  discount?: number
+  cancellationReason?: string | null
+  supportRequest?: string | null
+  supportReply?: string | null
+  cancelledAt?: Date | string | null
+  cancelledBy?: number | null
   deliveryDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -654,6 +882,13 @@ export type OrderScalarWhereInput = {
   tailorId?: Prisma.IntFilter<"Order"> | number
   status?: Prisma.EnumOrderStatusFilter<"Order"> | $Enums.OrderStatus
   totalAmount?: Prisma.IntFilter<"Order"> | number
+  couponCode?: Prisma.StringNullableFilter<"Order"> | string | null
+  discount?: Prisma.IntFilter<"Order"> | number
+  cancellationReason?: Prisma.StringNullableFilter<"Order"> | string | null
+  supportRequest?: Prisma.StringNullableFilter<"Order"> | string | null
+  supportReply?: Prisma.StringNullableFilter<"Order"> | string | null
+  cancelledAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
+  cancelledBy?: Prisma.IntNullableFilter<"Order"> | number | null
   deliveryDetails?: Prisma.JsonNullableFilter<"Order">
   createdAt?: Prisma.DateTimeFilter<"Order"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Order"> | Date | string
@@ -662,9 +897,16 @@ export type OrderScalarWhereInput = {
 export type OrderCreateWithoutTailorInput = {
   status?: $Enums.OrderStatus
   totalAmount: number
+  discount?: number
+  cancellationReason?: string | null
+  supportRequest?: string | null
+  supportReply?: string | null
+  cancelledAt?: Date | string | null
+  cancelledBy?: number | null
   deliveryDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
+  coupon?: Prisma.CouponCreateNestedOneWithoutOrdersInput
   customer: Prisma.UserCreateNestedOneWithoutOrdersInput
   items?: Prisma.OrderItemCreateNestedManyWithoutOrderInput
   payments?: Prisma.PaymentCreateNestedManyWithoutOrderInput
@@ -676,6 +918,13 @@ export type OrderUncheckedCreateWithoutTailorInput = {
   customerId: number
   status?: $Enums.OrderStatus
   totalAmount: number
+  couponCode?: string | null
+  discount?: number
+  cancellationReason?: string | null
+  supportRequest?: string | null
+  supportReply?: string | null
+  cancelledAt?: Date | string | null
+  cancelledBy?: number | null
   deliveryDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -713,9 +962,16 @@ export type OrderUpdateManyWithWhereWithoutTailorInput = {
 export type OrderCreateWithoutItemsInput = {
   status?: $Enums.OrderStatus
   totalAmount: number
+  discount?: number
+  cancellationReason?: string | null
+  supportRequest?: string | null
+  supportReply?: string | null
+  cancelledAt?: Date | string | null
+  cancelledBy?: number | null
   deliveryDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
+  coupon?: Prisma.CouponCreateNestedOneWithoutOrdersInput
   customer: Prisma.UserCreateNestedOneWithoutOrdersInput
   tailor: Prisma.TailorCreateNestedOneWithoutOrdersInput
   payments?: Prisma.PaymentCreateNestedManyWithoutOrderInput
@@ -728,6 +984,13 @@ export type OrderUncheckedCreateWithoutItemsInput = {
   tailorId: number
   status?: $Enums.OrderStatus
   totalAmount: number
+  couponCode?: string | null
+  discount?: number
+  cancellationReason?: string | null
+  supportRequest?: string | null
+  supportReply?: string | null
+  cancelledAt?: Date | string | null
+  cancelledBy?: number | null
   deliveryDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -754,9 +1017,16 @@ export type OrderUpdateToOneWithWhereWithoutItemsInput = {
 export type OrderUpdateWithoutItemsInput = {
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
   totalAmount?: Prisma.IntFieldUpdateOperationsInput | number
+  discount?: Prisma.IntFieldUpdateOperationsInput | number
+  cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportRequest?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportReply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledBy?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deliveryDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  coupon?: Prisma.CouponUpdateOneWithoutOrdersNestedInput
   customer?: Prisma.UserUpdateOneRequiredWithoutOrdersNestedInput
   tailor?: Prisma.TailorUpdateOneRequiredWithoutOrdersNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutOrderNestedInput
@@ -769,6 +1039,13 @@ export type OrderUncheckedUpdateWithoutItemsInput = {
   tailorId?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
   totalAmount?: Prisma.IntFieldUpdateOperationsInput | number
+  couponCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discount?: Prisma.IntFieldUpdateOperationsInput | number
+  cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportRequest?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportReply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledBy?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deliveryDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -779,9 +1056,16 @@ export type OrderUncheckedUpdateWithoutItemsInput = {
 export type OrderCreateWithoutPaymentsInput = {
   status?: $Enums.OrderStatus
   totalAmount: number
+  discount?: number
+  cancellationReason?: string | null
+  supportRequest?: string | null
+  supportReply?: string | null
+  cancelledAt?: Date | string | null
+  cancelledBy?: number | null
   deliveryDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
+  coupon?: Prisma.CouponCreateNestedOneWithoutOrdersInput
   customer: Prisma.UserCreateNestedOneWithoutOrdersInput
   tailor: Prisma.TailorCreateNestedOneWithoutOrdersInput
   items?: Prisma.OrderItemCreateNestedManyWithoutOrderInput
@@ -794,6 +1078,13 @@ export type OrderUncheckedCreateWithoutPaymentsInput = {
   tailorId: number
   status?: $Enums.OrderStatus
   totalAmount: number
+  couponCode?: string | null
+  discount?: number
+  cancellationReason?: string | null
+  supportRequest?: string | null
+  supportReply?: string | null
+  cancelledAt?: Date | string | null
+  cancelledBy?: number | null
   deliveryDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -820,9 +1111,16 @@ export type OrderUpdateToOneWithWhereWithoutPaymentsInput = {
 export type OrderUpdateWithoutPaymentsInput = {
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
   totalAmount?: Prisma.IntFieldUpdateOperationsInput | number
+  discount?: Prisma.IntFieldUpdateOperationsInput | number
+  cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportRequest?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportReply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledBy?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deliveryDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  coupon?: Prisma.CouponUpdateOneWithoutOrdersNestedInput
   customer?: Prisma.UserUpdateOneRequiredWithoutOrdersNestedInput
   tailor?: Prisma.TailorUpdateOneRequiredWithoutOrdersNestedInput
   items?: Prisma.OrderItemUpdateManyWithoutOrderNestedInput
@@ -835,6 +1133,13 @@ export type OrderUncheckedUpdateWithoutPaymentsInput = {
   tailorId?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
   totalAmount?: Prisma.IntFieldUpdateOperationsInput | number
+  couponCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discount?: Prisma.IntFieldUpdateOperationsInput | number
+  cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportRequest?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportReply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledBy?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deliveryDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -845,9 +1150,16 @@ export type OrderUncheckedUpdateWithoutPaymentsInput = {
 export type OrderCreateWithoutReviewInput = {
   status?: $Enums.OrderStatus
   totalAmount: number
+  discount?: number
+  cancellationReason?: string | null
+  supportRequest?: string | null
+  supportReply?: string | null
+  cancelledAt?: Date | string | null
+  cancelledBy?: number | null
   deliveryDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
+  coupon?: Prisma.CouponCreateNestedOneWithoutOrdersInput
   customer: Prisma.UserCreateNestedOneWithoutOrdersInput
   tailor: Prisma.TailorCreateNestedOneWithoutOrdersInput
   items?: Prisma.OrderItemCreateNestedManyWithoutOrderInput
@@ -860,6 +1172,13 @@ export type OrderUncheckedCreateWithoutReviewInput = {
   tailorId: number
   status?: $Enums.OrderStatus
   totalAmount: number
+  couponCode?: string | null
+  discount?: number
+  cancellationReason?: string | null
+  supportRequest?: string | null
+  supportReply?: string | null
+  cancelledAt?: Date | string | null
+  cancelledBy?: number | null
   deliveryDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -886,9 +1205,16 @@ export type OrderUpdateToOneWithWhereWithoutReviewInput = {
 export type OrderUpdateWithoutReviewInput = {
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
   totalAmount?: Prisma.IntFieldUpdateOperationsInput | number
+  discount?: Prisma.IntFieldUpdateOperationsInput | number
+  cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportRequest?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportReply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledBy?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deliveryDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  coupon?: Prisma.CouponUpdateOneWithoutOrdersNestedInput
   customer?: Prisma.UserUpdateOneRequiredWithoutOrdersNestedInput
   tailor?: Prisma.TailorUpdateOneRequiredWithoutOrdersNestedInput
   items?: Prisma.OrderItemUpdateManyWithoutOrderNestedInput
@@ -901,6 +1227,13 @@ export type OrderUncheckedUpdateWithoutReviewInput = {
   tailorId?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
   totalAmount?: Prisma.IntFieldUpdateOperationsInput | number
+  couponCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discount?: Prisma.IntFieldUpdateOperationsInput | number
+  cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportRequest?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportReply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledBy?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deliveryDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -908,11 +1241,83 @@ export type OrderUncheckedUpdateWithoutReviewInput = {
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutOrderNestedInput
 }
 
+export type OrderCreateWithoutCouponInput = {
+  status?: $Enums.OrderStatus
+  totalAmount: number
+  discount?: number
+  cancellationReason?: string | null
+  supportRequest?: string | null
+  supportReply?: string | null
+  cancelledAt?: Date | string | null
+  cancelledBy?: number | null
+  deliveryDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  customer: Prisma.UserCreateNestedOneWithoutOrdersInput
+  tailor: Prisma.TailorCreateNestedOneWithoutOrdersInput
+  items?: Prisma.OrderItemCreateNestedManyWithoutOrderInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutOrderInput
+  review?: Prisma.ReviewCreateNestedOneWithoutOrderInput
+}
+
+export type OrderUncheckedCreateWithoutCouponInput = {
+  id?: number
+  customerId: number
+  tailorId: number
+  status?: $Enums.OrderStatus
+  totalAmount: number
+  discount?: number
+  cancellationReason?: string | null
+  supportRequest?: string | null
+  supportReply?: string | null
+  cancelledAt?: Date | string | null
+  cancelledBy?: number | null
+  deliveryDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  items?: Prisma.OrderItemUncheckedCreateNestedManyWithoutOrderInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutOrderInput
+  review?: Prisma.ReviewUncheckedCreateNestedOneWithoutOrderInput
+}
+
+export type OrderCreateOrConnectWithoutCouponInput = {
+  where: Prisma.OrderWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrderCreateWithoutCouponInput, Prisma.OrderUncheckedCreateWithoutCouponInput>
+}
+
+export type OrderCreateManyCouponInputEnvelope = {
+  data: Prisma.OrderCreateManyCouponInput | Prisma.OrderCreateManyCouponInput[]
+  skipDuplicates?: boolean
+}
+
+export type OrderUpsertWithWhereUniqueWithoutCouponInput = {
+  where: Prisma.OrderWhereUniqueInput
+  update: Prisma.XOR<Prisma.OrderUpdateWithoutCouponInput, Prisma.OrderUncheckedUpdateWithoutCouponInput>
+  create: Prisma.XOR<Prisma.OrderCreateWithoutCouponInput, Prisma.OrderUncheckedCreateWithoutCouponInput>
+}
+
+export type OrderUpdateWithWhereUniqueWithoutCouponInput = {
+  where: Prisma.OrderWhereUniqueInput
+  data: Prisma.XOR<Prisma.OrderUpdateWithoutCouponInput, Prisma.OrderUncheckedUpdateWithoutCouponInput>
+}
+
+export type OrderUpdateManyWithWhereWithoutCouponInput = {
+  where: Prisma.OrderScalarWhereInput
+  data: Prisma.XOR<Prisma.OrderUpdateManyMutationInput, Prisma.OrderUncheckedUpdateManyWithoutCouponInput>
+}
+
 export type OrderCreateManyCustomerInput = {
   id?: number
   tailorId: number
   status?: $Enums.OrderStatus
   totalAmount: number
+  couponCode?: string | null
+  discount?: number
+  cancellationReason?: string | null
+  supportRequest?: string | null
+  supportReply?: string | null
+  cancelledAt?: Date | string | null
+  cancelledBy?: number | null
   deliveryDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -921,9 +1326,16 @@ export type OrderCreateManyCustomerInput = {
 export type OrderUpdateWithoutCustomerInput = {
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
   totalAmount?: Prisma.IntFieldUpdateOperationsInput | number
+  discount?: Prisma.IntFieldUpdateOperationsInput | number
+  cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportRequest?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportReply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledBy?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deliveryDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  coupon?: Prisma.CouponUpdateOneWithoutOrdersNestedInput
   tailor?: Prisma.TailorUpdateOneRequiredWithoutOrdersNestedInput
   items?: Prisma.OrderItemUpdateManyWithoutOrderNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutOrderNestedInput
@@ -935,6 +1347,13 @@ export type OrderUncheckedUpdateWithoutCustomerInput = {
   tailorId?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
   totalAmount?: Prisma.IntFieldUpdateOperationsInput | number
+  couponCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discount?: Prisma.IntFieldUpdateOperationsInput | number
+  cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportRequest?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportReply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledBy?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deliveryDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -948,6 +1367,13 @@ export type OrderUncheckedUpdateManyWithoutCustomerInput = {
   tailorId?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
   totalAmount?: Prisma.IntFieldUpdateOperationsInput | number
+  couponCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discount?: Prisma.IntFieldUpdateOperationsInput | number
+  cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportRequest?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportReply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledBy?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deliveryDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -958,6 +1384,13 @@ export type OrderCreateManyTailorInput = {
   customerId: number
   status?: $Enums.OrderStatus
   totalAmount: number
+  couponCode?: string | null
+  discount?: number
+  cancellationReason?: string | null
+  supportRequest?: string | null
+  supportReply?: string | null
+  cancelledAt?: Date | string | null
+  cancelledBy?: number | null
   deliveryDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -966,9 +1399,16 @@ export type OrderCreateManyTailorInput = {
 export type OrderUpdateWithoutTailorInput = {
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
   totalAmount?: Prisma.IntFieldUpdateOperationsInput | number
+  discount?: Prisma.IntFieldUpdateOperationsInput | number
+  cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportRequest?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportReply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledBy?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deliveryDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  coupon?: Prisma.CouponUpdateOneWithoutOrdersNestedInput
   customer?: Prisma.UserUpdateOneRequiredWithoutOrdersNestedInput
   items?: Prisma.OrderItemUpdateManyWithoutOrderNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutOrderNestedInput
@@ -980,6 +1420,13 @@ export type OrderUncheckedUpdateWithoutTailorInput = {
   customerId?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
   totalAmount?: Prisma.IntFieldUpdateOperationsInput | number
+  couponCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discount?: Prisma.IntFieldUpdateOperationsInput | number
+  cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportRequest?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportReply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledBy?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deliveryDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -993,6 +1440,86 @@ export type OrderUncheckedUpdateManyWithoutTailorInput = {
   customerId?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
   totalAmount?: Prisma.IntFieldUpdateOperationsInput | number
+  couponCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discount?: Prisma.IntFieldUpdateOperationsInput | number
+  cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportRequest?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportReply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledBy?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  deliveryDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type OrderCreateManyCouponInput = {
+  id?: number
+  customerId: number
+  tailorId: number
+  status?: $Enums.OrderStatus
+  totalAmount: number
+  discount?: number
+  cancellationReason?: string | null
+  supportRequest?: string | null
+  supportReply?: string | null
+  cancelledAt?: Date | string | null
+  cancelledBy?: number | null
+  deliveryDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type OrderUpdateWithoutCouponInput = {
+  status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
+  totalAmount?: Prisma.IntFieldUpdateOperationsInput | number
+  discount?: Prisma.IntFieldUpdateOperationsInput | number
+  cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportRequest?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportReply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledBy?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  deliveryDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  customer?: Prisma.UserUpdateOneRequiredWithoutOrdersNestedInput
+  tailor?: Prisma.TailorUpdateOneRequiredWithoutOrdersNestedInput
+  items?: Prisma.OrderItemUpdateManyWithoutOrderNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutOrderNestedInput
+  review?: Prisma.ReviewUpdateOneWithoutOrderNestedInput
+}
+
+export type OrderUncheckedUpdateWithoutCouponInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  customerId?: Prisma.IntFieldUpdateOperationsInput | number
+  tailorId?: Prisma.IntFieldUpdateOperationsInput | number
+  status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
+  totalAmount?: Prisma.IntFieldUpdateOperationsInput | number
+  discount?: Prisma.IntFieldUpdateOperationsInput | number
+  cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportRequest?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportReply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledBy?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  deliveryDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  items?: Prisma.OrderItemUncheckedUpdateManyWithoutOrderNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutOrderNestedInput
+  review?: Prisma.ReviewUncheckedUpdateOneWithoutOrderNestedInput
+}
+
+export type OrderUncheckedUpdateManyWithoutCouponInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  customerId?: Prisma.IntFieldUpdateOperationsInput | number
+  tailorId?: Prisma.IntFieldUpdateOperationsInput | number
+  status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
+  totalAmount?: Prisma.IntFieldUpdateOperationsInput | number
+  discount?: Prisma.IntFieldUpdateOperationsInput | number
+  cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportRequest?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportReply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledBy?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deliveryDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1044,9 +1571,17 @@ export type OrderSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   tailorId?: boolean
   status?: boolean
   totalAmount?: boolean
+  couponCode?: boolean
+  discount?: boolean
+  cancellationReason?: boolean
+  supportRequest?: boolean
+  supportReply?: boolean
+  cancelledAt?: boolean
+  cancelledBy?: boolean
   deliveryDetails?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  coupon?: boolean | Prisma.Order$couponArgs<ExtArgs>
   customer?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   tailor?: boolean | Prisma.TailorDefaultArgs<ExtArgs>
   items?: boolean | Prisma.Order$itemsArgs<ExtArgs>
@@ -1061,9 +1596,17 @@ export type OrderSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   tailorId?: boolean
   status?: boolean
   totalAmount?: boolean
+  couponCode?: boolean
+  discount?: boolean
+  cancellationReason?: boolean
+  supportRequest?: boolean
+  supportReply?: boolean
+  cancelledAt?: boolean
+  cancelledBy?: boolean
   deliveryDetails?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  coupon?: boolean | Prisma.Order$couponArgs<ExtArgs>
   customer?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   tailor?: boolean | Prisma.TailorDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["order"]>
@@ -1074,9 +1617,17 @@ export type OrderSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   tailorId?: boolean
   status?: boolean
   totalAmount?: boolean
+  couponCode?: boolean
+  discount?: boolean
+  cancellationReason?: boolean
+  supportRequest?: boolean
+  supportReply?: boolean
+  cancelledAt?: boolean
+  cancelledBy?: boolean
   deliveryDetails?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  coupon?: boolean | Prisma.Order$couponArgs<ExtArgs>
   customer?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   tailor?: boolean | Prisma.TailorDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["order"]>
@@ -1087,13 +1638,21 @@ export type OrderSelectScalar = {
   tailorId?: boolean
   status?: boolean
   totalAmount?: boolean
+  couponCode?: boolean
+  discount?: boolean
+  cancellationReason?: boolean
+  supportRequest?: boolean
+  supportReply?: boolean
+  cancelledAt?: boolean
+  cancelledBy?: boolean
   deliveryDetails?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type OrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "customerId" | "tailorId" | "status" | "totalAmount" | "deliveryDetails" | "createdAt" | "updatedAt", ExtArgs["result"]["order"]>
+export type OrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "customerId" | "tailorId" | "status" | "totalAmount" | "couponCode" | "discount" | "cancellationReason" | "supportRequest" | "supportReply" | "cancelledAt" | "cancelledBy" | "deliveryDetails" | "createdAt" | "updatedAt", ExtArgs["result"]["order"]>
 export type OrderInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  coupon?: boolean | Prisma.Order$couponArgs<ExtArgs>
   customer?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   tailor?: boolean | Prisma.TailorDefaultArgs<ExtArgs>
   items?: boolean | Prisma.Order$itemsArgs<ExtArgs>
@@ -1102,10 +1661,12 @@ export type OrderInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   _count?: boolean | Prisma.OrderCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type OrderIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  coupon?: boolean | Prisma.Order$couponArgs<ExtArgs>
   customer?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   tailor?: boolean | Prisma.TailorDefaultArgs<ExtArgs>
 }
 export type OrderIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  coupon?: boolean | Prisma.Order$couponArgs<ExtArgs>
   customer?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   tailor?: boolean | Prisma.TailorDefaultArgs<ExtArgs>
 }
@@ -1113,6 +1674,7 @@ export type OrderIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
 export type $OrderPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Order"
   objects: {
+    coupon: Prisma.$CouponPayload<ExtArgs> | null
     customer: Prisma.$UserPayload<ExtArgs>
     tailor: Prisma.$TailorPayload<ExtArgs>
     items: Prisma.$OrderItemPayload<ExtArgs>[]
@@ -1125,6 +1687,13 @@ export type $OrderPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     tailorId: number
     status: $Enums.OrderStatus
     totalAmount: number
+    couponCode: string | null
+    discount: number
+    cancellationReason: string | null
+    supportRequest: string | null
+    supportReply: string | null
+    cancelledAt: Date | null
+    cancelledBy: number | null
     deliveryDetails: runtime.JsonValue | null
     createdAt: Date
     updatedAt: Date
@@ -1522,6 +2091,7 @@ readonly fields: OrderFieldRefs;
  */
 export interface Prisma__OrderClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  coupon<T extends Prisma.Order$couponArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Order$couponArgs<ExtArgs>>): Prisma.Prisma__CouponClient<runtime.Types.Result.GetResult<Prisma.$CouponPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   customer<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   tailor<T extends Prisma.TailorDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.TailorDefaultArgs<ExtArgs>>): Prisma.Prisma__TailorClient<runtime.Types.Result.GetResult<Prisma.$TailorPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   items<T extends Prisma.Order$itemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Order$itemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrderItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -1561,6 +2131,13 @@ export interface OrderFieldRefs {
   readonly tailorId: Prisma.FieldRef<"Order", 'Int'>
   readonly status: Prisma.FieldRef<"Order", 'OrderStatus'>
   readonly totalAmount: Prisma.FieldRef<"Order", 'Int'>
+  readonly couponCode: Prisma.FieldRef<"Order", 'String'>
+  readonly discount: Prisma.FieldRef<"Order", 'Int'>
+  readonly cancellationReason: Prisma.FieldRef<"Order", 'String'>
+  readonly supportRequest: Prisma.FieldRef<"Order", 'String'>
+  readonly supportReply: Prisma.FieldRef<"Order", 'String'>
+  readonly cancelledAt: Prisma.FieldRef<"Order", 'DateTime'>
+  readonly cancelledBy: Prisma.FieldRef<"Order", 'Int'>
   readonly deliveryDetails: Prisma.FieldRef<"Order", 'Json'>
   readonly createdAt: Prisma.FieldRef<"Order", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Order", 'DateTime'>
@@ -1962,6 +2539,25 @@ export type OrderDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Interna
    * Limit how many Orders to delete.
    */
   limit?: number
+}
+
+/**
+ * Order.coupon
+ */
+export type Order$couponArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Coupon
+   */
+  select?: Prisma.CouponSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Coupon
+   */
+  omit?: Prisma.CouponOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CouponInclude<ExtArgs> | null
+  where?: Prisma.CouponWhereInput
 }
 
 /**

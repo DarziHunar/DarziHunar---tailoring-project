@@ -43,12 +43,6 @@ export default function ProfilePage({ onBack, onEditBusiness, onNavigate }: Prop
   const [uploadingImage, setUploadingImage] = useState(false);
 
   useEffect(() => {
-    setFullName(user?.fullName ?? '');
-    setEmail(user?.email ?? '');
-    setPhoneNumber(user?.phoneNumber ?? '');
-  }, [user?.fullName, user?.email, user?.phoneNumber]);
-
-  useEffect(() => {
     if (!accessToken) return;
     let active = true;
     mediaService.getProfileImageUrl(accessToken)
@@ -182,7 +176,7 @@ export default function ProfilePage({ onBack, onEditBusiness, onNavigate }: Prop
               <Text style={{ color: C.muted, fontSize: 12, marginTop: 16 }}>Account type</Text>
               <Text style={{ color: C.text, fontSize: 16, fontWeight: '600', marginTop: 4 }}>{user?.role || '—'}</Text>
               <View style={{ marginTop: 20 }}>
-                <AuthButton title="Edit Account Details" onPress={() => setEditing(true)} />
+                <AuthButton title="Edit Account Details" onPress={() => {setFullName(user?.fullName??'');setPhoneNumber(user?.phoneNumber??'');setEmail(user?.email??'');setEditing(true)}} />
               </View>
             </View>
           )}

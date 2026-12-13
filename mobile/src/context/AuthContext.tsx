@@ -1,13 +1,6 @@
-import React, {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-} from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import * as SecureStore from 'expo-secure-store';
-import { ApiError } from '../services/api';
+import { ApiError, apiRequest } from '../services/api';
 import { authService } from '../services/authService';
 import { cognitoAuthService } from '../services/cognitoAuthService';
 import type { SignupPayload } from '../services/authService';
@@ -35,10 +28,7 @@ export function AuthProvider({ children }: React.PropsWithChildren) {
   const [isLoading, setIsLoading] = useState(true);
 
   const clearStoredSession = useCallback(async () => {
-    await Promise.all([
-      SecureStore.deleteItemAsync(TOKEN_KEY),
-      SecureStore.deleteItemAsync(USER_KEY),
-    ]);
+    await Promise.all([SecureStore.deleteItemAsync(TOKEN_KEY), SecureStore.deleteItemAsync(USER_KEY)]);
   }, []);
 
   const saveSession = useCallback(async (token: string, nextUser: AuthUser) => {
@@ -87,36 +77,47 @@ export function AuthProvider({ children }: React.PropsWithChildren) {
     };
 
     void restoreSession();
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, [clearStoredSession, saveSession]);
 
-  const signIn = useCallback(async (email: string, password: string) => {
-    const result = await authService.login(email.trim().toLowerCase(), password);
-    if (!result?.accessToken || !result?.user) {
-      throw new Error('Login response did not include token and user.');
-    }
-    await saveSession(result.accessToken, result.user);
-  }, [saveSession]);
+  const signIn = useCallback(
+    async (email: string, password: string) => {
+      const result = await authService.login(email.trim().toLowerCase(), password);
+      if (!result?.accessToken || !result?.user) {
+        throw new Error('Login response did not include token and user.');
+      }
+      await saveSession(result.accessToken, result.user);
+    },
+    [saveSession],
+  );
 
-  const signInWithGoogle = useCallback(async (role: 'CUSTOMER' | 'TAILOR' = 'CUSTOMER') => {
-    const idToken = await cognitoAuthService.signInWithGoogle();
-    const result = await authService.loginWithCognito(idToken, role);
-    if (!result?.accessToken || !result?.user) {
-      throw new Error('Cognito login response did not include an API token and user.');
-    }
-    await saveSession(result.accessToken, result.user);
-  }, [saveSession]);
+  const signInWithGoogle = useCallback(
+    async (role: 'CUSTOMER' | 'TAILOR' = 'CUSTOMER') => {
+      const idToken = await cognitoAuthService.signInWithGoogle();
+      const result = await authService.loginWithCognito(idToken, role);
+      if (!result?.accessToken || !result?.user) {
+        throw new Error('Cognito login response did not include an API token and user.');
+      }
+      await saveSession(result.accessToken, result.user);
+    },
+    [saveSession],
+  );
 
-  const signUp = useCallback(async (payload: SignupPayload) => {
-    const result = await authService.signup({
-      ...payload,
-      email: payload.email.trim().toLowerCase(),
-    });
-    if (!result?.accessToken || !result?.user) {
-      throw new Error('Signup response did not include token and user.');
-    }
-    await saveSession(result.accessToken, result.user);
-  }, [saveSession]);
+  const signUp = useCallback(
+    async (payload: SignupPayload) => {
+      const result = await authService.signup({
+        ...payload,
+        email: payload.email.trim().toLowerCase(),
+      });
+      if (!result?.accessToken || !result?.user) {
+        throw new Error('Signup response did not include token and user.');
+      }
+      await saveSession(result.accessToken, result.user);
+    },
+    [saveSession],
+  );
 
   const refreshUser = useCallback(async () => {
     if (!user || !accessToken) throw new Error('You are not signed in.');
@@ -126,14 +127,26 @@ export function AuthProvider({ children }: React.PropsWithChildren) {
   }, [user, accessToken, saveSession]);
 
   const signOut = useCallback(async () => {
+    if (accessToken)
+      void apiRequest('/notifications/push', { method: 'DELETE', token: accessToken }).catch(() => undefined);
     await clearStoredSession();
     setAccessToken(null);
     setUser(null);
-  }, [clearStoredSession]);
+  }, [clearStoredSession, accessToken]);
 
-  const value = useMemo(() => ({
-    user, accessToken, isLoading, signIn, signInWithGoogle, signUp, refreshUser, signOut,
-  }), [user, accessToken, isLoading, signIn, signInWithGoogle, signUp, refreshUser, signOut]);
+  const value = useMemo(
+    () => ({
+      user,
+      accessToken,
+      isLoading,
+      signIn,
+      signInWithGoogle,
+      signUp,
+      refreshUser,
+      signOut,
+    }),
+    [user, accessToken, isLoading, signIn, signInWithGoogle, signUp, refreshUser, signOut],
+  );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

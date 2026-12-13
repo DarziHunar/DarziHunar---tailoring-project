@@ -46,9 +46,26 @@ export const tailorService = {
   getById(id: number) {
     return apiRequest<TailorProfile>(`/tailors/${id}`);
   },
-  findNearby(latitude: number, longitude: number, radiusMeters = 4000, audience?: 'WOMEN' | 'MEN' | 'TEENAGERS' | 'CHILDREN') {
-    const query = new URLSearchParams({ lat: String(latitude), lng: String(longitude), radius: String(Math.min(radiusMeters, 4000)), acceptingOrders: 'true', limit: '50', sort: 'nearest', ...(audience ? { category: audience } : {}) });
-    return apiRequest<{ data: TailorProfile[]; pagination: { total: number; limit: number; offset: number; hasMore: boolean } }>(`/tailors/nearby?${query.toString()}`);
+  findNearby(
+    latitude: number,
+    longitude: number,
+    radiusMeters = 4000,
+    audience?: 'WOMEN' | 'MEN' | 'TEENAGERS' | 'CHILDREN',
+  ) {
+    const query = new URLSearchParams({
+      lat: String(latitude),
+      lng: String(longitude),
+      radius: String(Math.min(radiusMeters, 4000)),
+      acceptingOrders: 'true',
+      verified: 'true',
+      limit: '50',
+      sort: 'nearest',
+      ...(audience ? { category: audience } : {}),
+    });
+    return apiRequest<{
+      data: TailorProfile[];
+      pagination: { total: number; limit: number; offset: number; hasMore: boolean };
+    }>(`/tailors/nearby?${query.toString()}`);
   },
   getMine(token: string) {
     return apiRequest<TailorProfile>('/tailors/me', { token });

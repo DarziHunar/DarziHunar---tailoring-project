@@ -110,7 +110,7 @@ export default function TailorBusinessProfilePage({ onBack, onSaved }: Props) {
     }
   }, [accessToken]);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => { const task=requestAnimationFrame(()=>{void load()});return ()=>cancelAnimationFrame(task) }, [load]);
 
   const handleSave = async () => {
     if (!accessToken) return;

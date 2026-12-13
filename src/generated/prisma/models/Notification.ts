@@ -43,6 +43,7 @@ export type NotificationMinAggregateOutputType = {
   body: string | null
   type: string | null
   readAt: Date | null
+  pushHandled: boolean | null
   createdAt: Date | null
 }
 
@@ -53,6 +54,7 @@ export type NotificationMaxAggregateOutputType = {
   body: string | null
   type: string | null
   readAt: Date | null
+  pushHandled: boolean | null
   createdAt: Date | null
 }
 
@@ -64,6 +66,7 @@ export type NotificationCountAggregateOutputType = {
   type: number
   data: number
   readAt: number
+  pushHandled: number
   createdAt: number
   _all: number
 }
@@ -86,6 +89,7 @@ export type NotificationMinAggregateInputType = {
   body?: true
   type?: true
   readAt?: true
+  pushHandled?: true
   createdAt?: true
 }
 
@@ -96,6 +100,7 @@ export type NotificationMaxAggregateInputType = {
   body?: true
   type?: true
   readAt?: true
+  pushHandled?: true
   createdAt?: true
 }
 
@@ -107,6 +112,7 @@ export type NotificationCountAggregateInputType = {
   type?: true
   data?: true
   readAt?: true
+  pushHandled?: true
   createdAt?: true
   _all?: true
 }
@@ -205,6 +211,7 @@ export type NotificationGroupByOutputType = {
   type: string
   data: runtime.JsonValue | null
   readAt: Date | null
+  pushHandled: boolean
   createdAt: Date
   _count: NotificationCountAggregateOutputType | null
   _avg: NotificationAvgAggregateOutputType | null
@@ -239,6 +246,7 @@ export type NotificationWhereInput = {
   type?: Prisma.StringFilter<"Notification"> | string
   data?: Prisma.JsonNullableFilter<"Notification">
   readAt?: Prisma.DateTimeNullableFilter<"Notification"> | Date | string | null
+  pushHandled?: Prisma.BoolFilter<"Notification"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Notification"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
 }
@@ -251,6 +259,7 @@ export type NotificationOrderByWithRelationInput = {
   type?: Prisma.SortOrder
   data?: Prisma.SortOrderInput | Prisma.SortOrder
   readAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  pushHandled?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
 }
@@ -266,6 +275,7 @@ export type NotificationWhereUniqueInput = Prisma.AtLeast<{
   type?: Prisma.StringFilter<"Notification"> | string
   data?: Prisma.JsonNullableFilter<"Notification">
   readAt?: Prisma.DateTimeNullableFilter<"Notification"> | Date | string | null
+  pushHandled?: Prisma.BoolFilter<"Notification"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Notification"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
 }, "id">
@@ -278,6 +288,7 @@ export type NotificationOrderByWithAggregationInput = {
   type?: Prisma.SortOrder
   data?: Prisma.SortOrderInput | Prisma.SortOrder
   readAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  pushHandled?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.NotificationCountOrderByAggregateInput
   _avg?: Prisma.NotificationAvgOrderByAggregateInput
@@ -297,6 +308,7 @@ export type NotificationScalarWhereWithAggregatesInput = {
   type?: Prisma.StringWithAggregatesFilter<"Notification"> | string
   data?: Prisma.JsonNullableWithAggregatesFilter<"Notification">
   readAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Notification"> | Date | string | null
+  pushHandled?: Prisma.BoolWithAggregatesFilter<"Notification"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Notification"> | Date | string
 }
 
@@ -306,6 +318,7 @@ export type NotificationCreateInput = {
   type?: string
   data?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   readAt?: Date | string | null
+  pushHandled?: boolean
   createdAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutNotificationsInput
 }
@@ -318,6 +331,7 @@ export type NotificationUncheckedCreateInput = {
   type?: string
   data?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   readAt?: Date | string | null
+  pushHandled?: boolean
   createdAt?: Date | string
 }
 
@@ -327,6 +341,7 @@ export type NotificationUpdateInput = {
   type?: Prisma.StringFieldUpdateOperationsInput | string
   data?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   readAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  pushHandled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutNotificationsNestedInput
 }
@@ -339,6 +354,7 @@ export type NotificationUncheckedUpdateInput = {
   type?: Prisma.StringFieldUpdateOperationsInput | string
   data?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   readAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  pushHandled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -350,6 +366,7 @@ export type NotificationCreateManyInput = {
   type?: string
   data?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   readAt?: Date | string | null
+  pushHandled?: boolean
   createdAt?: Date | string
 }
 
@@ -359,6 +376,7 @@ export type NotificationUpdateManyMutationInput = {
   type?: Prisma.StringFieldUpdateOperationsInput | string
   data?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   readAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  pushHandled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -370,6 +388,7 @@ export type NotificationUncheckedUpdateManyInput = {
   type?: Prisma.StringFieldUpdateOperationsInput | string
   data?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   readAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  pushHandled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -391,6 +410,7 @@ export type NotificationCountOrderByAggregateInput = {
   type?: Prisma.SortOrder
   data?: Prisma.SortOrder
   readAt?: Prisma.SortOrder
+  pushHandled?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -406,6 +426,7 @@ export type NotificationMaxOrderByAggregateInput = {
   body?: Prisma.SortOrder
   type?: Prisma.SortOrder
   readAt?: Prisma.SortOrder
+  pushHandled?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -416,6 +437,7 @@ export type NotificationMinOrderByAggregateInput = {
   body?: Prisma.SortOrder
   type?: Prisma.SortOrder
   readAt?: Prisma.SortOrder
+  pushHandled?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -466,16 +488,13 @@ export type NotificationUncheckedUpdateManyWithoutUserNestedInput = {
   deleteMany?: Prisma.NotificationScalarWhereInput | Prisma.NotificationScalarWhereInput[]
 }
 
-export type NullableDateTimeFieldUpdateOperationsInput = {
-  set?: Date | string | null
-}
-
 export type NotificationCreateWithoutUserInput = {
   title: string
   body: string
   type?: string
   data?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   readAt?: Date | string | null
+  pushHandled?: boolean
   createdAt?: Date | string
 }
 
@@ -486,6 +505,7 @@ export type NotificationUncheckedCreateWithoutUserInput = {
   type?: string
   data?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   readAt?: Date | string | null
+  pushHandled?: boolean
   createdAt?: Date | string
 }
 
@@ -526,6 +546,7 @@ export type NotificationScalarWhereInput = {
   type?: Prisma.StringFilter<"Notification"> | string
   data?: Prisma.JsonNullableFilter<"Notification">
   readAt?: Prisma.DateTimeNullableFilter<"Notification"> | Date | string | null
+  pushHandled?: Prisma.BoolFilter<"Notification"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Notification"> | Date | string
 }
 
@@ -536,6 +557,7 @@ export type NotificationCreateManyUserInput = {
   type?: string
   data?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   readAt?: Date | string | null
+  pushHandled?: boolean
   createdAt?: Date | string
 }
 
@@ -545,6 +567,7 @@ export type NotificationUpdateWithoutUserInput = {
   type?: Prisma.StringFieldUpdateOperationsInput | string
   data?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   readAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  pushHandled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -555,6 +578,7 @@ export type NotificationUncheckedUpdateWithoutUserInput = {
   type?: Prisma.StringFieldUpdateOperationsInput | string
   data?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   readAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  pushHandled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -565,6 +589,7 @@ export type NotificationUncheckedUpdateManyWithoutUserInput = {
   type?: Prisma.StringFieldUpdateOperationsInput | string
   data?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   readAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  pushHandled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -578,6 +603,7 @@ export type NotificationSelect<ExtArgs extends runtime.Types.Extensions.Internal
   type?: boolean
   data?: boolean
   readAt?: boolean
+  pushHandled?: boolean
   createdAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["notification"]>
@@ -590,6 +616,7 @@ export type NotificationSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   type?: boolean
   data?: boolean
   readAt?: boolean
+  pushHandled?: boolean
   createdAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["notification"]>
@@ -602,6 +629,7 @@ export type NotificationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   type?: boolean
   data?: boolean
   readAt?: boolean
+  pushHandled?: boolean
   createdAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["notification"]>
@@ -614,10 +642,11 @@ export type NotificationSelectScalar = {
   type?: boolean
   data?: boolean
   readAt?: boolean
+  pushHandled?: boolean
   createdAt?: boolean
 }
 
-export type NotificationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "title" | "body" | "type" | "data" | "readAt" | "createdAt", ExtArgs["result"]["notification"]>
+export type NotificationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "title" | "body" | "type" | "data" | "readAt" | "pushHandled" | "createdAt", ExtArgs["result"]["notification"]>
 export type NotificationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
@@ -641,6 +670,7 @@ export type $NotificationPayload<ExtArgs extends runtime.Types.Extensions.Intern
     type: string
     data: runtime.JsonValue | null
     readAt: Date | null
+    pushHandled: boolean
     createdAt: Date
   }, ExtArgs["result"]["notification"]>
   composites: {}
@@ -1073,6 +1103,7 @@ export interface NotificationFieldRefs {
   readonly type: Prisma.FieldRef<"Notification", 'String'>
   readonly data: Prisma.FieldRef<"Notification", 'Json'>
   readonly readAt: Prisma.FieldRef<"Notification", 'DateTime'>
+  readonly pushHandled: Prisma.FieldRef<"Notification", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"Notification", 'DateTime'>
 }
     
