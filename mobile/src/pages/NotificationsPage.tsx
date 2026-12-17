@@ -1,3 +1,4 @@
+import {addNotificationReceivedListener} from 'expo-notifications';
 import {PushOptions} from '../components/PushOptions';
 import React, { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
@@ -28,6 +29,7 @@ export default function NotificationsPage({ onBack }: Props) {
 
     useEffect(() => { const task=requestAnimationFrame(()=>{void load()});return ()=>cancelAnimationFrame(task) }, [load]);
 
+    useEffect(()=>{const subscription=addNotificationReceivedListener(()=>{void load()});return ()=>subscription.remove()},[load]);
     const markRead = async (item: AppNotification) => {
         if (!accessToken || item.readAt) return;
         try {

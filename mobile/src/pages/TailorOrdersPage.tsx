@@ -143,7 +143,11 @@ export default function TailorOrdersPage({ onBack }: Props) {
                 <Text style={{ color: C.wine, fontWeight: '900', fontSize: 13 }}>{item.garmentType} × {item.quantity}</Text>
                 <Text style={{ color: C.text, fontSize: 12, marginTop: 5 }}>Fabric: {item.fabric || 'Not specified'}</Text>
                 <Text style={{ color: C.text, fontSize: 12, marginTop: 3 }}>Design: {item.designType || 'Not specified'} · Fit: {item.sizeLabel || 'Made to measure'}</Text>
-                {!!item.measurements && <Text style={{ color: C.muted, fontSize: 11, lineHeight: 17, marginTop: 5 }}>Measurements ({item.measurementUnit || 'cm'}): {Object.entries(item.measurements).map(([key, value]) => `${key}: ${value}`).join(' · ')}</Text>}
+                {!!item.measurements && <View style={{flexDirection:'row',flexWrap:'wrap',gap:6,marginVertical:9}}>
+                  {Object.entries(item.measurements).map(([key,value])=><Text key={key} style={{fontSize:12,color:C.text,padding:7,backgroundColor:C.card,borderRadius:8}}>
+                    {key.replace(/([A-Z])/g,' $1')} · {String(value)} {item.measurementUnit||'cm'}
+                  </Text>)}
+                </View>}
                 {item.measurements&&<Studio readonly draft={{garmentType:garmentFor(item.garmentType),measurements:item.measurements,unit:item.measurementUnit==='in'?'in':'cm'}}/>}
                 {!!item.referenceImages?.length&&<Portfolio reference id={item.id}/>}{!!item.notes && <Text style={{ color: C.text, fontSize: 12, lineHeight: 18, marginTop: 6 }}>Notes: {item.notes}</Text>}
               </View>

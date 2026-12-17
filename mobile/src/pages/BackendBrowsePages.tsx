@@ -117,8 +117,8 @@ export function BackendTailorsPage({ category, onBack, onSelect, onNavigate }: {
 
 export function BackendTailorDetailPage({ tailor, onBack, onNavigate,onOrder }: { onOrder:(s:GarmentStyle)=>void;tailor: TailorProfile; onBack: () => void; onNavigate: (tab: MainTab) => void }) {
   const [styles,set]=useState<GarmentStyle[]>([])
-  useEffect(()=>{let active=true;Promise.all((tailor.audiences??[]).map(a=>stylesService.list(a))).then(groups=>{if(active)set(groups.flat())}).catch(()=>undefined);return()=>{active=false}},[tailor.audiences])
   const [details, setDetails] = useState<TailorProfile>(tailor);
+  useEffect(()=>{let active=true;Promise.all((details.audiences??[]).map(a=>stylesService.list(a))).then(groups=>{if(active)set(groups.flat())}).catch(()=>undefined);return()=>{active=false}},[details.audiences])
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   useEffect(() => {
@@ -139,7 +139,7 @@ export function BackendTailorDetailPage({ tailor, onBack, onNavigate,onOrder }: 
       {!!error && <Text style={{ color: '#B42318', marginTop: 10 }}>{error}</Text>}
     </View>
     <Portfolio id={tailor.id}/>
-    {details.acceptingOrders&&details.verified&&styles.length>0&&<><Text style={{color:C.wine,fontWeight:'800'}}>Request a quote</Text>{styles.map(style=><Button key={style.id} title={style.audience+' · '+style.name} run={()=>onOrder(style)}/>)}</>}<Reviews id={tailor.id}/>{!!details.bio && <><Text style={{ color: C.text, fontSize: 18, fontWeight: '900', marginTop: 19, marginBottom: 8 }}>About</Text><Text style={{ color: C.muted, lineHeight: 21 }}>{details.bio}</Text></>}
+    {details.acceptingOrders&&details.verified&&!loading&&!error&&styles.length>0&&<><Text style={{color:C.wine,fontWeight:'800'}}>Request a quote</Text>{styles.filter(style=>details.audiences?.includes(style.audience)).map(style=><Button key={style.id} title={style.audience+' · '+style.name} run={()=>onOrder(style)}/>)}</>}<Reviews id={tailor.id}/>{!!details.bio && <><Text style={{ color: C.text, fontSize: 18, fontWeight: '900', marginTop: 19, marginBottom: 8 }}>About</Text><Text style={{ color: C.muted, lineHeight: 21 }}>{details.bio}</Text></>}
     <Text style={{ color: C.text, fontSize: 18, fontWeight: '900', marginTop: 20, marginBottom: 9 }}>Services</Text>
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{(details.categories || []).map((item) => <View key={item} style={{ backgroundColor: C.cream, borderRadius: 20, paddingVertical: 8, paddingHorizontal: 12 }}><Text style={{ color: C.wine, fontSize: 12, fontWeight: '700' }}>{item}</Text></View>)}</View>
     <View style={{ backgroundColor: C.card, borderColor: C.border, borderWidth: 1, borderRadius: 16, padding: 16, marginTop: 18 }}>

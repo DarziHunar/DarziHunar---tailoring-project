@@ -273,7 +273,7 @@ export class TailorsService {
                 "shopName",
                 bio,
                 categories,
-                audiences,
+                to_json(audiences) AS audiences,
                 ST_Y(location::geometry) AS latitude,
                 ST_X(location::geometry) AS longitude,
                 "experienceYears",
@@ -318,7 +318,7 @@ export class TailorsService {
     // These are garment/service categories, not Women/Men/Teenagers/Children.
     async findCategories() {
         const rows = await this.prisma.tailor.findMany({
-            where: { acceptingOrders: true },
+            where: { acceptingOrders: true, audiences: { isEmpty: false } },
             select: { categories: true },
         });
 
@@ -331,7 +331,7 @@ export class TailorsService {
 
     async findAll() {
         return this.prisma.tailor.findMany({
-            where: { acceptingOrders: true },
+            where: { acceptingOrders: true, audiences: { isEmpty: false } },
             select: {
                 id: true,
                 userId: true,
@@ -504,7 +504,7 @@ export class TailorsService {
                     t."shopName",
                     t.bio,
                     t.categories,
-                    t.audiences,
+                    to_json(t.audiences) AS audiences,
                     ST_Y(t.location::geometry) AS latitude,
                     ST_X(t.location::geometry) AS longitude,
                     u."fullName" AS "fullName",
@@ -525,7 +525,7 @@ export class TailorsService {
                 FROM "Tailor" t
                 INNER JOIN "User" u ON u.id = t."userId"
                 WHERE t.location IS NOT NULL
-                    AND t."acceptingOrders" = TRUE
+                    AND t."acceptingOrders" = TRUE AND cardinality(t.audiences) > 0
                     AND ST_DWithin(
                         t.location,
                         ST_SetSRID(
@@ -606,7 +606,7 @@ export class TailorsService {
                 t."shopName",
                 t.bio,
                 t.categories,
-                t.audiences,
+                to_json(t.audiences) AS audiences,
                 t."experienceYears",
                 t.specialization,
                 ST_Y(t.location::geometry) AS latitude,

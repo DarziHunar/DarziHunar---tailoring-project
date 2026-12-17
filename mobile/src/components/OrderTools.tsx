@@ -107,10 +107,18 @@ export function OrderTools({ order: o, reload }: { order: Summary; reload: () =>
     if (Platform.OS !== 'web' && !requireOptionalNativeModule('FileSystem')) {
       throw Error('Invoice downloads require an updated DarziHunar build. Please install the latest app.');
     }
-    if (share && Platform.OS !== 'web' && !requireOptionalNativeModule('ExpoSharing')) {
-      throw Error('This build can save invoices. Choose Download PDF invoice or install the updated app to share.');
+    if (
+      (share || Platform.OS === 'ios') &&
+      Platform.OS !== 'web' &&
+      !requireOptionalNativeModule('ExpoSharing')
+    ) {
+      if (Platform.OS === 'ios') throw Error('Install the updated app to use Save to Files.');
+      throw Error(
+        'This build can save invoices. Choose Download PDF invoice or install the updated app to share.',
+      );
     }
     const { pdf } = await apiRequest<{ pdf: string }>(path + '/invoice', { token });
+    if (!pdf?.startsWith('JVBERi0') || pdf.length < 64) throw Error('Invalid invoice. Please try again.');
     const name = 'DarziHunar-' + o.id + '.pdf';
     if (Platform.OS === 'web') {
       const a = document.createElement('a');
@@ -119,23 +127,38 @@ export function OrderTools({ order: o, reload }: { order: Summary; reload: () =>
       a.click();
       return;
     }
+    if (!share && Platform.OS === 'android') {
+      const { StorageAccessFramework: saf, EncodingType } = await import('expo-file-system/legacy');
+      const folder = await saf.requestDirectoryPermissionsAsync();
+      if (!folder.granted) return;
+      let uri: string | undefined;
+      try {
+        uri = await saf.createFileAsync(folder.directoryUri, name.slice(0, -4), 'application/pdf');
+        const options = { encoding: EncodingType.Base64 };
+        await saf.writeAsStringAsync(uri, pdf, options);
+        const saved = await saf.readAsStringAsync(uri, options);
+        if (saved.replace(/\s/g, '') !== pdf) throw Error('Incomplete download');
+      } catch {
+        if (uri) await saf.deleteAsync(uri, { idempotent: true }).catch(() => undefined);
+        throw Error(
+          'Could not verify the PDF. Choose a writable folder in internal storage and check free space.',
+        );
+      }
+      const location = decodeURIComponent(uri.split('/document/').pop()!).replace(
+        /^primary:/,
+        'Internal storage / ',
+      );
+      Alert.alert('Invoice saved', location);
+      return;
+    }
     const { File, Paths } = await import('expo-file-system');
     const file = new File(Paths.cache, name);
     file.create({ overwrite: true });
     file.write(pdf, { encoding: 'base64' });
-    if (share) {
-      const Sharing = await import('expo-sharing');
-      if (!(await Sharing.isAvailableAsync())) throw Error('Sharing unavailable on this device');
-      await Sharing.shareAsync(file.uri, { mimeType: 'application/pdf', UTI: 'com.adobe.pdf' });
-      return;
-    }
-    const copy = new File(Paths.document, name);
-    if (copy.exists) copy.delete();
-    file.copy(copy);
-    Alert.alert(
-      'Invoice saved',
-      'Saved ' + name + ' in app documents.',
-    );
+    if (!file.exists || !file.size) throw Error('Could not prepare the invoice.');
+    const Sharing = await import('expo-sharing');
+    if (!(await Sharing.isAvailableAsync())) throw Error('Sharing unavailable on this device');
+    await Sharing.shareAsync(file.uri, { mimeType: 'application/pdf', UTI: 'com.adobe.pdf' });
   }
   return (
     <View style={{ gap: 3, marginTop: 8 }}>
@@ -233,8 +256,17 @@ export function OrderTools({ order: o, reload }: { order: Summary; reload: () =>
         ))}
       {customer && o.payments?.some((p) => ['SUCCESS', 'REFUNDED'].includes(p.status)) && (
         <>
-          <Button title="Download PDF invoice" run={() => invoice(false)} />
-          {Platform.OS !== 'web' && <Button title="Open or share invoice" run={() => invoice(true)} />}
+          {Platform.OS === 'android' && (
+            <Text style={{ color: C.muted }}>
+              Choose a folder such as Download/DarziHunar. Create a subfolder if Android disables the main
+              folder.
+            </Text>
+          )}
+          <Button
+            title={Platform.OS === 'ios' ? 'Save to Files or share PDF' : 'Download PDF invoice'}
+            run={() => invoice(false)}
+          />
+          {Platform.OS === 'android' && <Button title="Open or share invoice" run={() => invoice(true)} />}
         </>
       )}
       {(['PENDING', 'ACCEPTED'].includes(o.status) || (admin && o.status === 'IN_PROGRESS')) && (

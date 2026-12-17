@@ -6,9 +6,9 @@ describe('profile geometry', () => {
   it('normalizes inch values and changes actual waist radius', () => {
     const metric = bodyModel({ waist: 76.2 }, 'cm', 'SHIRT');
     const imperial = bodyModel({ waist: 30 }, 'in', 'SHIRT');
-    expect(imperial.parts[0].rings[2][1]).toBeCloseTo(metric.parts[0].rings[2][1]);
-    expect(bodyModel({ waist: 111 }, 'cm', 'SHIRT').parts[0].rings[2][1]).toBeGreaterThan(
-      metric.parts[0].rings[2][1],
+    expect(imperial.parts[0].rings[4][1]).toBeCloseTo(metric.parts[0].rings[4][1]);
+    expect(bodyModel({ waist: 111 }, 'cm', 'SHIRT').parts[0].rings[4][1]).toBeGreaterThan(
+      metric.parts[0].rings[4][1],
     );
   });
   it('keeps dimensions finite with missing measurements', () => {
@@ -22,9 +22,9 @@ describe('profile geometry', () => {
     const a = bodyModel({}, 'cm', 'SHIRT'),
       b = bodyModel({ armLength: 48, thigh: 67, shoulder: 49 }, 'cm', 'SHIRT');
     for (const [part, ring, col] of [
-      [2, 2, 0],
-      [3, 6, 1],
-      [0, 4, 1],
+      [2, 4, 0],
+      [4, 12, 1],
+      [0, 8, 1],
     ])
       expect(a.parts[part].rings[ring][col]).not.toEqual(b.parts[part].rings[ring][col]);
   });

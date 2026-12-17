@@ -455,7 +455,10 @@ export function MeasurementsPage({ onBack, onNavigate }: { onBack: () => void; o
     {loading ? <ActivityIndicator color={C.wine} style={{ marginTop: 25 }} /> : error ? <EmptyState title="Could not load measurements" body={error} /> : profiles.length === 0 ? <EmptyState title="No saved measurements" body="Add a profile above to reuse your measurements on future orders." /> : profiles.map((profile) => <View key={profile.id} style={{ backgroundColor: C.card, borderColor: C.border, borderWidth: 1, borderRadius: 16, padding: 15, marginBottom: 11 }}>
       <Text style={{ color: C.wine, fontSize: 16, fontWeight: '900' }}>{profile.name}</Text>
       <Text style={{ color: C.muted, fontSize: 11, marginTop: 4 }}>{profile.garmentType} · {profile.unit}</Text><Studio profiles={profiles} initial={profile} edit={openEdit}/>
-      <Text style={{ color: C.text, lineHeight: 20, fontSize: 12, marginTop: 9 }}>{Object.entries(profile.measurements).map(([key, value]) => `${key.replace(/([A-Z])/g, ' $1')}: ${value} ${profile.unit}`).join('  ·  ')}</Text>
+      <View style={{flexDirection:'row',flexWrap:'wrap',gap:6,marginVertical:10}}>
+      {Object.entries(profile.measurements).map(([key,value])=><View key={key} style={{backgroundColor:C.bg,padding:9,borderRadius:10,minWidth:'30%',flexGrow:1}}>
+        <Text style={{color:C.muted,fontSize:12,textTransform:'capitalize'}}>{key.replace(/([A-Z])/g,' $1')}</Text>
+        <Text style={{color:C.wine,fontWeight:'700'}}>{value} {profile.unit}</Text></View>)}</View>
       <View style={{ flexDirection: 'row', gap: 18, marginTop: 12 }}><Pressable onPress={() => openEdit(profile)}><Text style={{ color: C.wine, fontWeight: '900' }}>Edit</Text></Pressable><Pressable onPress={() => deleteProfile(profile)}><Text style={{ color: '#B42318', fontWeight: '900' }}>Delete</Text></Pressable></View>
     </View>)}
   </PageFrame>;

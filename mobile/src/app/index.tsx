@@ -152,7 +152,7 @@ function AppNavigator() {
 
   if (route.name === 'admin')
     return (
-      <AdminDashboardPage
+      <AdminDashboardPage onProfile={()=>push({name:'profile'})}
         onNotifications={() => push({ name: 'notifications' })}
         onSignOut={() => {
           void signOut();
@@ -177,7 +177,7 @@ function AppNavigator() {
   if (route.name === 'tailor-orders') return <TailorOrdersPage onBack={goBack} />;
   if (route.name === 'profile')
     return (
-      <ProfilePage
+      <ProfilePage onNotifications={()=>push({name:'notifications'})}
         onBack={goBack}
         onEditBusiness={() => push({ name: 'tailor-business' })}
         onNavigate={navigateTab}

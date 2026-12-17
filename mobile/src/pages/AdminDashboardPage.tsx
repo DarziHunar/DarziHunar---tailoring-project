@@ -8,7 +8,7 @@ import { adminService, type AdminRole, type AdminSection } from '../services/adm
 import { Alert } from '../utils/appAlert';
 import { C } from '../theme/colors';
 
-type Props = { onSignOut: () => void; onNotifications: () => void };
+type Props = { onProfile:()=>void; onSignOut: () => void; onNotifications: () => void };
 type AdminData = { users: any[]; orders: any[]; tailors: any[]; reviews: any[]; measurements: any[] };
 const EMPTY: AdminData = { users: [], orders: [], tailors: [], reviews: [], measurements: [] };
 const sections: { key: AdminSection; label: string }[] = [
@@ -34,7 +34,7 @@ function Stat({ label, value }: { label: string; value: number | string }) {
     return <View style={{ backgroundColor: C.card, borderWidth: 1, borderColor: C.border, borderRadius: 14, padding: 13, flexBasis: '47%', flexGrow: 1 }}><Text style={{ color: C.muted, fontSize: 11 }}>{label}</Text><Text style={{ color: C.wine, fontSize: 24, fontWeight: '900', marginTop: 4 }}>{value}</Text></View>;
 }
 
-export default function AdminDashboardPage({ onSignOut, onNotifications }: Props) {
+export default function AdminDashboardPage({ onProfile,onSignOut, onNotifications }: Props) {
     const { accessToken, user } = useAuth();
     const [section, setSection] = useState<AdminSection>('overview');
     const [data, setData] = useState<AdminData>(EMPTY);
@@ -80,6 +80,9 @@ export default function AdminDashboardPage({ onSignOut, onNotifications }: Props
         customers: data.users.filter((item) => item.role === 'CUSTOMER').length,
         tailors: data.tailors.length,
         pending: data.orders.filter((item) => item.status === 'PENDING').length,
+        pendingShops:data.tailors.filter(t=>!t.verified).length,
+        openRefunds:data.orders.filter(o=>o.payments?.some((p:any)=>p.refundState&&p.refundState!=='PROCESSED')).length,
+        refunded:data.orders.flatMap(o=>o.payments??[]).reduce((sum,p)=>sum+(p.status==='REFUNDED'?Number(p.amount):0),0),
         grossPaid: data.orders.reduce((sum, order) => sum + (Array.isArray(order.payments) ? order.payments.filter((payment: any) => payment.status === 'SUCCESS').reduce((v: number, payment: any) => v + Number(payment.amount || 0), 0) : 0), 0),
     }), [data]);
 
@@ -88,6 +91,14 @@ export default function AdminDashboardPage({ onSignOut, onNotifications }: Props
             <Stat label="All users" value={data.users.length} /><Stat label="Tailor profiles" value={stats.tailors} />
             <Stat label="All orders" value={data.orders.length} /><Stat label="Pending requests" value={stats.pending} />
         </View>
+        <Panel>
+          <Text style={{color:C.wine,fontWeight:'800',fontSize:16}}>Needs attention</Text>
+          <View style={{flexDirection:'row',gap:8,flexWrap:'wrap',marginVertical:12}}>
+            <Action label={'Unverified shops · '+stats.pendingShops} onPress={()=>setSection('tailors')}/>
+            <Action label={'Open refunds · '+stats.openRefunds} onPress={()=>setSection('orders')}/>
+          </View>
+          <Text style={{color:C.text}}>Confirmed refunds · ₹{stats.refunded.toLocaleString('en-IN')}</Text>
+        </Panel>
         <Panel><Text style={{ color: C.wine, fontWeight: '900', fontSize: 15 }}>Platform snapshot</Text>
             <Text style={{ color: C.text, fontSize: 12, marginTop: 8 }}>Customers: {stats.customers}</Text>
             <Text style={{ color: C.text, fontSize: 12, marginTop: 5 }}>Reviews: {data.reviews.length}</Text>
@@ -149,7 +160,8 @@ export default function AdminDashboardPage({ onSignOut, onNotifications }: Props
         <View style={{ paddingHorizontal: 17, paddingTop: 12, paddingBottom: 13, borderBottomWidth: 1, borderColor: C.border }}>
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                 <View style={{ flex: 1 }}><Text style={{ color: C.wine, fontSize: 23, fontWeight: '900' }}>DarziHunar Admin</Text><Text style={{ color: C.muted, fontSize: 10, marginTop: 2 }}>CONTROL CENTRE · {user.fullName || user.email}</Text></View>
-                <Pressable onPress={onNotifications} style={{ padding: 9, marginRight: 5 }}><Text style={{ color: C.wine, fontSize: 22 }}>♧</Text></Pressable>
+                <Pressable onPress={onProfile} style={{padding:8}}><Text style={{color:C.wine}}>Profile</Text></Pressable>
+                <Pressable accessibilityLabel="Notifications" onPress={onNotifications} style={{ padding: 9, marginRight: 5 }}><Text style={{ color: C.wine, fontSize: 22 }}>♧</Text></Pressable>
                 <Pressable onPress={onSignOut} style={{ padding: 9 }}><Text style={{ color: '#A32D36', fontSize: 12, fontWeight: '900' }}>Sign out</Text></Pressable>
             </View>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 13 }} contentContainerStyle={{ gap: 7 }}>

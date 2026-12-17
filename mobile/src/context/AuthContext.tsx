@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import * as SecureStore from 'expo-secure-store';
-import { ApiError, apiRequest } from '../services/api';
+import {watchPush, disablePush} from '../services/devicePush';
+import { ApiError } from '../services/api';
 import { authService } from '../services/authService';
 import { cognitoAuthService } from '../services/cognitoAuthService';
 import type { SignupPayload } from '../services/authService';
@@ -126,9 +127,11 @@ export function AuthProvider({ children }: React.PropsWithChildren) {
     return currentUser;
   }, [user, accessToken, saveSession]);
 
+  useEffect(()=>accessToken ? watchPush(accessToken) : undefined,[accessToken]);
+
   const signOut = useCallback(async () => {
     if (accessToken)
-      void apiRequest('/notifications/push', { method: 'DELETE', token: accessToken }).catch(() => undefined);
+      void disablePush(accessToken,true).catch(() => undefined);
     await clearStoredSession();
     setAccessToken(null);
     setUser(null);

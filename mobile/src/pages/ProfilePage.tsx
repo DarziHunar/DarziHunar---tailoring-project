@@ -14,6 +14,7 @@ import { C } from '../theme/colors';
 
 type Props = {
   onBack: () => void;
+  onNotifications:()=>void;
   onEditBusiness?: () => void;
   onNavigate?: (tab: MainTab) => void;
 };
@@ -30,7 +31,7 @@ const inputStyle = {
   marginTop: 7,
 };
 
-export default function ProfilePage({ onBack, onEditBusiness, onNavigate }: Props) {
+export default function ProfilePage({ onNotifications,onBack, onEditBusiness, onNavigate }: Props) {
   const { user, accessToken, refreshUser, signOut } = useAuth();
   const [editing, setEditing] = useState(false);
   const [fullName, setFullName] = useState(user?.fullName ?? '');
@@ -182,6 +183,14 @@ export default function ProfilePage({ onBack, onEditBusiness, onNavigate }: Prop
           )}
         </View>
 
+        <View style={{backgroundColor:C.card,borderRadius:16,marginTop:14,padding:16}}>
+          <Text style={{color:C.wine,fontWeight:'800',fontSize:17}}>Quick access</Text>
+          <Pressable onPress={onNotifications} style={{paddingVertical:14}}><Text style={{color:C.text}}>Notifications and push settings →</Text></Pressable>
+          {user?.role==='CUSTOMER'&&onNavigate&&<>
+            <Pressable onPress={()=>onNavigate('measurements')} style={{paddingVertical:14}}><Text style={{color:C.text}}>Saved measurements and 360° preview →</Text></Pressable>
+            <Pressable onPress={()=>onNavigate('orders')} style={{paddingVertical:14}}><Text style={{color:C.text}}>Orders, invoices, reviews and help →</Text></Pressable>
+          </>}
+        </View>
         {user?.role === 'TAILOR' && onEditBusiness && (
           <Pressable onPress={onEditBusiness} style={{ backgroundColor: C.card, borderWidth: 1, borderColor: C.border, borderRadius: 16, padding: 17, marginTop: 14 }}>
             <Text style={{ color: C.wine, fontSize: 16, fontWeight: '800' }}>Business profile</Text>
@@ -201,7 +210,7 @@ export default function ProfilePage({ onBack, onEditBusiness, onNavigate }: Prop
           Account deletion is permanent. Accounts with linked orders or reviews may need support assistance.
         </Text>
       </ScrollView>
-      {user?.role !== 'TAILOR' && onNavigate && <BottomNavigation activeTab="profile" onNavigate={onNavigate} />}
+      {user?.role === 'CUSTOMER' && onNavigate && <BottomNavigation activeTab="profile" onNavigate={onNavigate} />}
     </SafeAreaView>
   );
 }

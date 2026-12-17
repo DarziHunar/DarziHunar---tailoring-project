@@ -75,22 +75,30 @@ export function Offers({ token }: { token: string }) {
         <Button
           key={o.code}
           title={o.code + ' · ' + (o.active ? 'Active' : 'Paused') + ' · Edit'}
-          run={() => edit(o)}
+          run={() => edit({ ...o, starts: o.starts.slice(0, 10), ends: o.ends.slice(0, 10) })}
         />
       ))}
+      <Text style={{ color: C.muted, marginVertical: 8 }}>
+        Save with an existing code to update that offer. A new code creates a separate offer.
+      </Text>
       <Button title="New coupon" run={() => edit(empty)} />
       <Button
         title={form.percent ? 'Percentage · switch to fixed' : 'Fixed INR · switch to percentage'}
         run={() => edit({ ...form, percent: !form.percent })}
       />
       {(Object.keys(fields) as (keyof typeof fields)[]).map((k) => (
-        <Field key={k} label={fields[k]} value={String(form[k])} set={(v) => edit({ ...form, [k]: v })} />
+        <Field
+          key={k}
+          label={k === 'value' ? (form.percent ? 'Percentage off (1–100)' : 'Fixed saving (INR)') : fields[k]}
+          value={String(form[k])}
+          set={(v) => edit({ ...form, [k]: v })}
+        />
       ))}
       <Button
         title={form.active ? 'Active · tap to pause' : 'Paused · tap to activate'}
         run={() => edit({ ...form, active: !form.active })}
       />
-      <Button title="Save coupon" run={save} />
+      <Button title="Save coupon" disabled={!form.code.trim() || !form.starts || !form.ends} run={save} />
       <Text style={{ marginTop: 20, fontWeight: '800', color: C.wine }}>Catalogue availability</Text>
       {categories.map((c) => (
         <Button
@@ -111,9 +119,13 @@ export function Offers({ token }: { token: string }) {
         title="Send announcement to everyone"
         disabled={!body.trim()}
         run={async () => {
-          await apiRequest('/notifications/announcement', { method: 'POST', token, body: { body } });
+          const result = await apiRequest<{ count: number }>('/notifications/announcement', {
+            method: 'POST',
+            token,
+            body: { body },
+          });
           set('');
-          Alert.alert('Sent');
+          Alert.alert('Announcement added', result.count + ' inboxes updated.');
         }}
       />
     </View>

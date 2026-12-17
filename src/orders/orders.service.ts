@@ -59,7 +59,10 @@ export class OrdersService {
       );
       if (hidden.some((c) => c.key === style?.garmentType || c.key === item.garmentType.toUpperCase()))
         throw new BadRequestException('This category is paused');
-      if (style && tailor.audiences.length && !tailor.audiences.includes(style.audience))
+      if (item.audience && !style && STYLE_CATALOGUE.some(s=>s.name===item.garmentType.trim()))
+        throw new BadRequestException('Garment does not match the selected customer group');
+      const group = item.audience || style?.audience;
+      if (!tailor.audiences.length || (group && !tailor.audiences.some(a=>a===group)))
         throw new BadRequestException('Choose an audience served by this tailor');
       if (style && style.measurementFields.some((f) => typeof item.measurements?.[f.key] !== 'number'))
         throw new BadRequestException('Missing garment measurements');

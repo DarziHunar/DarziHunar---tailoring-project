@@ -163,7 +163,7 @@ export class CheckoutController {
     doc
       .fillColor('#713B4B')
       .fontSize(15)
-      .text('Order #' + id + '     /     ' + payment.createdAt.toISOString().slice(0, 10), 44, 140);
+      .text('Order #' + id + '     /     Payment created (UTC)    ' + payment.createdAt.toISOString().slice(0, 10), 44, 140);
     doc
       .font('Helvetica')
       .fontSize(11)
@@ -200,6 +200,9 @@ export class CheckoutController {
       .moveDown()
       .fontSize(11)
       .text(payment.method + '   /   ' + payment.status + '   /   Payment #' + payment.id);
+    doc.font('Helvetica').fontSize(10).fillColor('#392B30');
+    if (payment.providerPaymentId) doc.text('Payment reference    ' + clean(payment.providerPaymentId));
+    if (payment.refundState) doc.text('Refund    ' + payment.refundState + '    ' + (payment.refundId || ''));
     doc.end();
     return { pdf: await pdf };
   }

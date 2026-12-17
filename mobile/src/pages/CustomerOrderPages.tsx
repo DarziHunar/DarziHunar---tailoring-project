@@ -4,7 +4,7 @@ import { Studio, convert } from '../components/Studio';
 import { showLocalNotification } from '../utils/localNotification';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  ActivityIndicator, Modal, Pressable, ScrollView, Text, TextInput, View,
+  ActivityIndicator, Image, Modal, Pressable, ScrollView, Text, TextInput, View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as ImagePicker from 'expo-image-picker';
@@ -48,6 +48,14 @@ const audienceLabel: Record<Audience, string> = {
   WOMEN: 'Women', MEN: 'Men', TEENAGERS: 'Teenagers', CHILDREN: 'Children',
 };
 
+const options:Record<string,string[]>={
+ SHIRT:['Mandarin collar','French cuffs','Camp collar','Concealed placket'],
+ TROUSERS:['Flat front','Double pleat','Tapered leg','Wide leg'],
+ KURTA:['Angrakha','Side slit','Band collar','Asymmetric hem'],
+ DRESS:['Wrap bodice','Empire waist','Fit and flare','Panelled skirt'],
+ BLOUSE:['Princess seam','Boat neck','Tie back','Puff sleeves'],
+ SHERWANI:['Achkan','Bandhgala','Asymmetric buttons']
+};
 const designTypes = [
   'Classic', 'Modern', 'Traditional', 'Contemporary', 'Minimal', 'Embroidered',
   'Printed', 'Floral', 'A-line', 'Straight cut', 'Anarkali', 'Fusion',
@@ -312,21 +320,21 @@ export function CustomerOrderDetailsPage({ audience, style:initialStyle, tailor,
     setUnit('cm');
   };
 
-  const captureReferencePhoto = async () => {
-    if (!accessToken) return;
-    const permission = await ImagePicker.requestCameraPermissionsAsync();
-    if (!permission.granted) {
-      setDialog({ kind: 'error', title: 'Camera permission required', message: 'Allow camera access to take a reference photo for your tailor, or continue with manual measurements.' });
-      return;
-    }
-    const result = await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], quality: 0.75, allowsEditing: false });
-    if (result.canceled || !result.assets[0]) return;
+  const [previews,preview]=useState<Record<string,string>>({});
+  const addPhoto = async (camera=false,replace?:number) => {
+    if (!accessToken || uploadingPhoto || (replace===undefined && referenceImages.length>=10)) return;
     setUploadingPhoto(true);
     try {
-      const key = await mediaService.uploadOrderReference(result.assets[0], accessToken);
-      setReferenceImages((current) => [...current, key]);
-      setMethod('CAMERA_ASSISTED');
-      setDialog({ kind: 'info', title: 'Reference photo saved', message: 'The photo will be attached to your request. Please still enter and verify your body measurements manually.' });
+      if(camera && !(await ImagePicker.requestCameraPermissionsAsync()).granted)throw Error('Allow camera access or choose a photo from your gallery.');
+      const pick=camera?ImagePicker.launchCameraAsync:ImagePicker.launchImageLibraryAsync;
+      const result=await pick({mediaTypes:['images'],quality:.8});
+      if(result.canceled)return;
+      const asset=result.assets[0];
+      if((asset.fileSize??0)>10000000 || (asset.mimeType && !['image/png','image/jpeg','image/webp'].includes(asset.mimeType)))throw Error('Choose a JPEG, PNG or WebP up to 10 MB.');
+      const key=await mediaService.uploadOrderReference(asset,accessToken);
+      preview(old=>({...old,[key]:asset.uri}));
+      setReferenceImages(old=>replace===undefined?[...old,key]:old.map((k,i)=>i===replace?key:k));
+      if(camera)setMethod('CAMERA_ASSISTED');
     } catch (error) {
       setDialog({ kind: 'error', title: 'Photo upload failed', message: error instanceof Error ? error.message : 'Please try again.' });
     } finally {
@@ -396,10 +404,19 @@ export function CustomerOrderDetailsPage({ audience, style:initialStyle, tailor,
       <Text style={{ color: C.wine, fontWeight: '900', fontSize: 16 }}>Choose design type</Text>
       <Text style={{ color: C.muted, fontSize: 12, marginTop: 5 }}>Select the style direction that best matches what you have in mind. You can add more specific instructions below.</Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
-        {designTypes.map((item) => <Pressable key={item} onPress={() => setDesignType(item)} disabled={submitting} style={{ borderWidth: 1, borderColor: designType === item ? C.wine : C.border, backgroundColor: designType === item ? C.cream : '#FFFFFF', paddingHorizontal: 13, paddingVertical: 9, borderRadius: 22 }}>
+        {[...(options[style.garmentType]??[]),...designTypes].map((item) => <Pressable key={item} onPress={() => setDesignType(item)} disabled={submitting} style={{ borderWidth: 1, borderColor: designType === item ? C.wine : C.border, backgroundColor: designType === item ? C.cream : '#FFFFFF', paddingHorizontal: 13, paddingVertical: 9, borderRadius: 22 }}>
           <Text style={{ color: C.wine, fontWeight: '800', fontSize: 12 }}>{item}</Text>
         </Pressable>)}
       </View>
+      <Button title={uploadingPhoto?'Uploading…':'Choose design photo · '+referenceImages.length+'/10'} disabled={uploadingPhoto||submitting||referenceImages.length>=10} run={()=>addPhoto()}/>
+      <Text style={{color:C.muted,marginTop:8}}>Attach only photos you want to share with the tailor. Removing a photo detaches it from this draft.</Text>
+      {referenceImages.map((ref,i)=><View key={ref} style={{marginTop:12}}>
+        <Image accessibilityLabel={'Reference '+(i+1)} source={{uri:previews[ref]}} style={{width:'100%',height:190,borderRadius:14,backgroundColor:C.bg}} resizeMode="contain"/>
+        <View style={{flexDirection:'row',justifyContent:'space-evenly'}}>
+          <Button title="Replace" disabled={uploadingPhoto||submitting} run={()=>addPhoto(false,i)}/>
+          <Button title="Remove" disabled={uploadingPhoto||submitting} run={()=>setReferenceImages(referenceImages.filter(k=>k!==ref))}/>
+        </View>
+      </View>)}
     </Card>
     <Card><Text style={{ color: C.wine, fontWeight: '900', fontSize: 16 }}>Delivery details</Text>
       <Text style={{ color: C.muted, fontSize: 12, marginTop: 10 }}>FULL NAME</Text><TextInput value={delivery.fullName} onChangeText={(v) => updateDelivery('fullName', v)} editable={!submitting} placeholder="Recipient full name" placeholderTextColor={C.muted} style={fieldStyle} />
@@ -424,7 +441,7 @@ export function CustomerOrderDetailsPage({ audience, style:initialStyle, tailor,
       <View style={{ flexDirection: 'row', gap: 8, marginTop: 13 }}>
         {([{ value: 'MANUAL', label: 'Enter manually' }, { value: 'CAMERA_ASSISTED', label: 'Use camera' }] as const).map((item) => <Pressable key={item.value} onPress={() => { setMethod(item.value); }} disabled={submitting} style={{ flex: 1, borderWidth: 1, borderColor: method === item.value ? C.wine : C.border, backgroundColor: method === item.value ? C.cream : '#FFFFFF', borderRadius: 12, padding: 12, alignItems: 'center' }}><Text style={{ color: C.wine, fontWeight: '800', fontSize: 12 }}>{item.label}</Text></Pressable>)}
       </View>
-      {method === 'CAMERA_ASSISTED' && <View style={{ backgroundColor: '#FFF7E8', borderRadius: 12, padding: 12, marginTop: 12 }}><Text style={{ color: C.text, fontWeight: '800' }}>Camera-assisted reference</Text><Text style={{ color: C.muted, fontSize: 12, lineHeight: 18, marginTop: 5 }}>Capture a reference photo for your tailor. This camera flow does not calculate body dimensions yet; enter and verify every measurement manually with a measuring tape. Do not rely on a photo as a measurement.</Text><Pressable onPress={captureReferencePhoto} disabled={uploadingPhoto || submitting} style={{ backgroundColor: C.wine, borderRadius: 10, padding: 12, alignItems: 'center', marginTop: 10, opacity: uploadingPhoto ? 0.6 : 1 }}><Text style={{ color: '#FFFFFF', fontWeight: '800' }}>{uploadingPhoto ? 'Uploading…' : 'Open camera & add reference photo'}</Text></Pressable><Text style={{ color: C.muted, fontSize: 11, marginTop: 7 }}>{referenceImages.length} reference photo(s) added</Text></View>}
+      {method === 'CAMERA_ASSISTED' && <View style={{ backgroundColor: '#FFF7E8', borderRadius: 12, padding: 12, marginTop: 12 }}><Text style={{ color: C.text, fontWeight: '800' }}>Camera-assisted reference</Text><Text style={{ color: C.muted, fontSize: 12, lineHeight: 18, marginTop: 5 }}>Capture a reference photo for your tailor. This camera flow does not calculate body dimensions yet; enter and verify every measurement manually with a measuring tape. Do not rely on a photo as a measurement.</Text><Pressable onPress={()=>void addPhoto(true)} disabled={uploadingPhoto || submitting || referenceImages.length>=10} style={{ backgroundColor: C.wine, borderRadius: 10, padding: 12, alignItems: 'center', marginTop: 10, opacity: uploadingPhoto ? 0.6 : 1 }}><Text style={{ color: '#FFFFFF', fontWeight: '800' }}>{uploadingPhoto ? 'Uploading…' : 'Open camera & add reference photo'}</Text></Pressable><Text style={{ color: C.muted, fontSize: 11, marginTop: 7 }}>{referenceImages.length} reference photo(s) added</Text></View>}
       {matchingMeasurementProfiles.length > 0 && <View style={{ marginTop: 16, padding: 12, borderRadius: 12, backgroundColor: C.cream }}>
         <Text style={{ color: C.wine, fontWeight: '900' }}>Use a saved measurement profile</Text>
         <Text style={{ color: C.muted, fontSize: 11, marginTop: 4 }}>Only profiles for {style.garmentType} are shown. Review each value before confirming.</Text>
@@ -448,10 +465,11 @@ export function CustomerOrderDetailsPage({ audience, style:initialStyle, tailor,
       <Text style={{marginTop:6,color:C.muted}}>Only items below will be sent. Leaving this screen clears the cart.</Text>
       {cart.map((item,i)=><View key={i} style={{borderBottomWidth:1,borderColor:C.border,paddingVertical:10}}>
         <Text>{item.quantity} × {item.garmentType} · {item.fabric} · {item.designType} · {item.sizeLabel}</Text>
+        <ScrollView horizontal>{item.referenceImages?.map(k=><Image key={k} source={{uri:previews[k]}} style={{width:72,height:72,borderRadius:9,margin:5}}/>)}</ScrollView>
         <Pressable disabled={submitting} onPress={()=>setCart(cart.filter((_,j)=>i!==j))} style={{paddingVertical:9}}><Text style={{color:C.wine}}>Remove</Text></Pressable>
       </View>)}
       <Text style={{marginVertical:10,color:C.muted}}>Choose another style to customise above</Text>
-      <ScrollView horizontal>{catalogue.map(next=><Pressable key={next.id} disabled={submitting||uploadingPhoto} style={{padding:12,marginRight:5,backgroundColor:next.id===style.id?C.cream:C.bg,borderRadius:14}} onPress={()=>{if(next.id!==style.id){dirty.current=false;choose(next);setUnit('cm');setMeasurementValues({});setSelectedMeasurementProfileId(null);setNotes('');setReferenceImages([]);setMethod('MANUAL');setQuantity(1)}}}><Text>{next.name}</Text></Pressable>)}</ScrollView>
+      <ScrollView horizontal>{catalogue.map(next=><Pressable key={next.id} disabled={submitting||uploadingPhoto} style={{padding:12,marginRight:5,backgroundColor:next.id===style.id?C.cream:C.bg,borderRadius:14}} onPress={()=>{if(next.id!==style.id){dirty.current=false;choose(next);setDesignType('Classic');setUnit('cm');setMeasurementValues({});setSelectedMeasurementProfileId(null);setNotes('');setReferenceImages([]);setMethod('MANUAL');setQuantity(1)}}}><Text>{next.name}</Text></Pressable>)}</ScrollView>
     <ActionButton title={submitting ? 'Sending request…' : 'Review cart & request quote'} onPress={submitOrder} disabled={submitting || uploadingPhoto} />
     </Card>}
   </PageFrame>

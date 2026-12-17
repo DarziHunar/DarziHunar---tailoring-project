@@ -218,7 +218,7 @@ export default function TailorDashboardPage({ onProfile, onBusinessProfile, onOr
 
             <View style={{ backgroundColor: C.card, borderColor: C.border, borderWidth: 1, borderRadius: 16, padding: 15, marginBottom: 17 }}>
               <Text style={{ color: C.wine, fontWeight: '900' }}>Customer visibility</Text>
-              <Text style={{ color: C.muted, fontSize: 11, marginTop: 5 }}>Your profile is shown only for the customer groups selected in your business profile.</Text>
+              <Text style={{ color: C.muted, fontSize: 11, marginTop: 5 }}>{visibleAudiences.length===0?'Hidden from discovery until you choose a group.':!profile.acceptingOrders?'Your shop is paused. Your saved groups are shown below.':!profile.verified?'Verification is pending. New orders require approval.':'Customers can find this shop under any selected group.'}</Text>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 10 }}>
                 {visibleAudiences.length > 0 ? visibleAudiences.map((audience) => (
                   <View key={audience} style={{ backgroundColor: C.cream, borderRadius: 15, paddingHorizontal: 10, paddingVertical: 6 }}>

@@ -46,7 +46,9 @@ export function Studio({
   const p = draft ?? saved;
   if (!p) return null;
   const valid = Object.values(p.measurements).some((v) => v > 0 && Number.isFinite(v));
-  const html = open ? studioHtml(bodyModel(p.measurements, p.unit, p.garmentType)) : '';
+  const model = open ? bodyModel(p.measurements, p.unit, p.garmentType) : null;
+  const html = model ? studioHtml(model) : '';
+  const revision = key + ':' + p.garmentType + ':' + p.unit + ':' + JSON.stringify(p.measurements);
   return (
     <>
       <Pressable
@@ -97,11 +99,11 @@ export function Studio({
               </View>
             )}
             <Text style={{ padding: 10, textAlign: 'center', color: C.muted }}>
-              {p.garmentType} · Drag to rotate or move up and down
+              {p.garmentType} · Drag to turn or pan · Pinch to zoom
             </Text>
             {Platform.OS === 'web' ? (
               <iframe
-                key={key}
+                key={revision}
                 sandbox="allow-scripts"
                 title="3D proportions"
                 srcDoc={html}
@@ -109,7 +111,7 @@ export function Studio({
               />
             ) : (
               <WebView
-                key={key}
+                key={revision}
                 originWhitelist={['*']}
                 source={{ html }}
                 scrollEnabled={false}
@@ -119,10 +121,25 @@ export function Studio({
               />
             )}
             <View style={{ padding: 16, gap: 12 }}>
-              <Text style={{ color: C.muted, lineHeight: 18 }}>
-                Measure around the body with the tape level. Missing dimensions are estimated. The outline is
-                approximate. Fabric, ease and construction affect final fit.
-              </Text>
+              <ScrollView style={{ maxHeight: 92 }}>
+                {!!model?.limited.length && (
+                  <Text style={{ fontWeight: '700', color: C.wine }}>
+                    Check units · Preview adjusted {model.limited.join(', ')}. Saved values are unchanged.
+                  </Text>
+                )}
+                {!!model?.estimated.length && (
+                  <Text style={{ color: C.muted }}>
+                    Estimated ·{' '}
+                    {model.estimated
+                      .join(', ')
+                      .replace(/([A-Z])/g, ' $1')
+                      .toLowerCase()}
+                  </Text>
+                )}
+                <Text style={{ color: C.muted }}>
+                  Approximate proportions only. The outline cannot predict fabric drape or final fit.
+                </Text>
+              </ScrollView>
               <View style={{ flexDirection: 'row', justifyContent: 'space-around' }}>
                 <Pressable
                   onPress={() => {

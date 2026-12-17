@@ -1,3 +1,6 @@
+import * as Store from 'expo-secure-store';
+import { requireOptionalNativeModule } from 'expo';
+import { Alert } from '../utils/appAlert';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -29,6 +32,8 @@ type MarkdownBlock =
   | { type: 'divider' };
 
 const QUICK_PROMPTS = [
+  'How do I download my invoice?',
+  'Where can I apply a coupon?',
   'How do I find a tailor near me?',
   'How can I save my measurements?',
   'Which fabrics can I choose?',
@@ -67,7 +72,10 @@ function isStructuralLine(lines: string[], index: number): boolean {
 function parseMarkdown(source: string): MarkdownBlock[] {
   // Groq may occasionally return HTML line breaks inside an otherwise valid Markdown table.
   // Keep those breaks inside table cells; outside tables, treat them as ordinary new lines.
-  const lines = source.replace(/\r\n?/g, '\n').replace(/\u00a0/g, ' ').split('\n');
+  const lines = source
+    .replace(/\r\n?/g, '\n')
+    .replace(/\u00a0/g, ' ')
+    .split('\n');
   const blocks: MarkdownBlock[] = [];
   let index = 0;
 
@@ -155,23 +163,54 @@ function parseMarkdown(source: string): MarkdownBlock[] {
 }
 
 function renderInlineMarkdown(text: string, baseColor: string): React.ReactNode[] {
-  return text.split(INLINE_MARKDOWN).filter(Boolean).map((part, index) => {
-    const key = `${index}-${part.slice(0, 12)}`;
-    if ((part.startsWith('**') && part.endsWith('**')) || (part.startsWith('__') && part.endsWith('__'))) {
-      return <Text key={key} style={{ fontWeight: '900', color: baseColor }}>{part.slice(2, -2)}</Text>;
-    }
-    if ((part.startsWith('*') && part.endsWith('*')) || (part.startsWith('_') && part.endsWith('_'))) {
-      return <Text key={key} style={{ fontStyle: 'italic', color: baseColor }}>{part.slice(1, -1)}</Text>;
-    }
-    if (part.startsWith('`') && part.endsWith('`')) {
-      return <Text key={key} style={{ fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace', backgroundColor: '#F0E8E2', color: C.wine }}>{part.slice(1, -1)}</Text>;
-    }
-    if (part.startsWith('[')) {
-      const linkLabel = part.match(/^\[([^\]]+)\]\([^)]+\)$/)?.[1];
-      if (linkLabel) return <Text key={key} style={{ color: C.wine, textDecorationLine: 'underline', fontWeight: '700' }}>{linkLabel}</Text>;
-    }
-    return <Text key={key} style={{ color: baseColor }}>{part.replace(HTML_BREAK, '\n')}</Text>;
-  });
+  return text
+    .split(INLINE_MARKDOWN)
+    .filter(Boolean)
+    .map((part, index) => {
+      const key = `${index}-${part.slice(0, 12)}`;
+      if ((part.startsWith('**') && part.endsWith('**')) || (part.startsWith('__') && part.endsWith('__'))) {
+        return (
+          <Text key={key} style={{ fontWeight: '900', color: baseColor }}>
+            {part.slice(2, -2)}
+          </Text>
+        );
+      }
+      if ((part.startsWith('*') && part.endsWith('*')) || (part.startsWith('_') && part.endsWith('_'))) {
+        return (
+          <Text key={key} style={{ fontStyle: 'italic', color: baseColor }}>
+            {part.slice(1, -1)}
+          </Text>
+        );
+      }
+      if (part.startsWith('`') && part.endsWith('`')) {
+        return (
+          <Text
+            key={key}
+            style={{
+              fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace',
+              backgroundColor: '#F0E8E2',
+              color: C.wine,
+            }}
+          >
+            {part.slice(1, -1)}
+          </Text>
+        );
+      }
+      if (part.startsWith('[')) {
+        const linkLabel = part.match(/^\[([^\]]+)\]\([^)]+\)$/)?.[1];
+        if (linkLabel)
+          return (
+            <Text key={key} style={{ color: C.wine, textDecorationLine: 'underline', fontWeight: '700' }}>
+              {linkLabel}
+            </Text>
+          );
+      }
+      return (
+        <Text key={key} style={{ color: baseColor }}>
+          {part.replace(HTML_BREAK, '\n')}
+        </Text>
+      );
+    });
 }
 
 function MarkdownContent({ content }: { content: string }) {
@@ -184,7 +223,17 @@ function MarkdownContent({ content }: { content: string }) {
         if (block.type === 'heading') {
           const size = block.level === 1 ? 17 : block.level === 2 ? 15 : 13;
           return (
-            <Text key={key} selectable style={{ color: C.wine, fontSize: size, lineHeight: size + 6, fontWeight: '900', marginTop: block.level === 1 ? 3 : 1 }}>
+            <Text
+              key={key}
+              selectable
+              style={{
+                color: C.wine,
+                fontSize: size,
+                lineHeight: size + 6,
+                fontWeight: '900',
+                marginTop: block.level === 1 ? 3 : 1,
+              }}
+            >
               {renderInlineMarkdown(block.text, C.wine)}
             </Text>
           );
@@ -217,7 +266,17 @@ function MarkdownContent({ content }: { content: string }) {
 
         if (block.type === 'quote') {
           return (
-            <View key={key} style={{ borderLeftWidth: 3, borderLeftColor: C.wine, backgroundColor: '#F0E8E2', paddingHorizontal: 10, paddingVertical: 8, borderRadius: 8 }}>
+            <View
+              key={key}
+              style={{
+                borderLeftWidth: 3,
+                borderLeftColor: C.wine,
+                backgroundColor: '#F0E8E2',
+                paddingHorizontal: 10,
+                paddingVertical: 8,
+                borderRadius: 8,
+              }}
+            >
               <Text selectable style={{ color: C.text, fontSize: 12, lineHeight: 19, fontStyle: 'italic' }}>
                 {renderInlineMarkdown(block.text, C.text)}
               </Text>
@@ -227,8 +286,24 @@ function MarkdownContent({ content }: { content: string }) {
 
         if (block.type === 'code') {
           return (
-            <ScrollView key={key} horizontal nestedScrollEnabled style={{ backgroundColor: '#2D2528', borderRadius: 10 }} contentContainerStyle={{ padding: 11 }}>
-              <Text selectable style={{ color: '#FFF7EF', fontSize: 11, lineHeight: 18, fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace' }}>{block.text}</Text>
+            <ScrollView
+              key={key}
+              horizontal
+              nestedScrollEnabled
+              style={{ backgroundColor: '#2D2528', borderRadius: 10 }}
+              contentContainerStyle={{ padding: 11 }}
+            >
+              <Text
+                selectable
+                style={{
+                  color: '#FFF7EF',
+                  fontSize: 11,
+                  lineHeight: 18,
+                  fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace',
+                }}
+              >
+                {block.text}
+              </Text>
             </ScrollView>
           );
         }
@@ -252,22 +327,48 @@ function MarkdownContent({ content }: { content: string }) {
               borderRightColor: C.border,
             }}
           >
-            <Text selectable style={{ color: isHeader ? '#FFFFFF' : C.text, fontSize: 10.5, lineHeight: 16, fontWeight: isHeader ? '900' : '400' }}>
+            <Text
+              selectable
+              style={{
+                color: isHeader ? '#FFFFFF' : C.text,
+                fontSize: 10.5,
+                lineHeight: 16,
+                fontWeight: isHeader ? '900' : '400',
+              }}
+            >
               {renderInlineMarkdown(cell, isHeader ? '#FFFFFF' : C.text)}
             </Text>
           </View>
         );
 
         return (
-          <View key={key} style={{ borderWidth: 1, borderColor: C.border, borderRadius: 10, overflow: 'hidden' }}>
-            <ScrollView horizontal nestedScrollEnabled showsHorizontalScrollIndicator style={{ maxWidth: '100%' }}>
+          <View
+            key={key}
+            style={{ borderWidth: 1, borderColor: C.border, borderRadius: 10, overflow: 'hidden' }}
+          >
+            <ScrollView
+              horizontal
+              nestedScrollEnabled
+              showsHorizontalScrollIndicator
+              style={{ maxWidth: '100%' }}
+            >
               <View style={{ width: tableWidth }}>
                 <View style={{ flexDirection: 'row', backgroundColor: C.wine }}>
                   {block.headers.map((header, cellIndex) => renderCell(header, -1, cellIndex, true))}
                 </View>
                 {block.rows.map((row, rowIndex) => (
-                  <View key={`${key}-row-${rowIndex}`} style={{ flexDirection: 'row', backgroundColor: rowIndex % 2 === 0 ? C.card : '#F7F0EA', borderTopWidth: 1, borderTopColor: C.border }}>
-                    {block.headers.map((_, cellIndex) => renderCell(row[cellIndex] ?? '', rowIndex, cellIndex, false))}
+                  <View
+                    key={`${key}-row-${rowIndex}`}
+                    style={{
+                      flexDirection: 'row',
+                      backgroundColor: rowIndex % 2 === 0 ? C.card : '#F7F0EA',
+                      borderTopWidth: 1,
+                      borderTopColor: C.border,
+                    }}
+                  >
+                    {block.headers.map((_, cellIndex) =>
+                      renderCell(row[cellIndex] ?? '', rowIndex, cellIndex, false),
+                    )}
                   </View>
                 ))}
               </View>
@@ -279,22 +380,64 @@ function MarkdownContent({ content }: { content: string }) {
   );
 }
 
-export default function ChatAssistant({ visible, onClose }: Props) {
+export default function ChatAssistant(props: Props) {
+  const { user } = useAuth();
+  return user ? <Conversation key={user.id} {...props} historyKey={'dh.chat.' + user.id} /> : null;
+}
+function Conversation({ visible, onClose, historyKey }: Props & { historyKey: string }) {
+  const [failed, fail] = useState('');
+  const [ready, loaded] = useState(Platform.OS === 'web');
+  const [warning, warn] = useState('');
+  const [copied, copy] = useState(-1);
   const { accessToken } = useAuth();
   const insets = useSafeAreaInsets();
   const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
-  const dragY = useRef(new Animated.Value(0)).current;
+  const [dragY] = useState(() => new Animated.Value(0));
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [sheetMode, setSheetMode] = useState<SheetMode>('expanded');
   const [messages, setMessages] = useState<AssistantMessage[]>([
     {
       role: 'assistant',
-      content: 'Hello! I’m the DarziHunar AI assistant. Ask me about finding tailors, styles, measurements, orders or payments.',
+      content:
+        'Hello! I’m the DarziHunar AI assistant. Ask me about finding tailors, styles, measurements, orders or payments.',
     },
   ]);
 
-  const dragResponder = useRef(
+  useEffect(() => {
+    if (Platform.OS === 'web') return;
+    let active = true;
+    void Store.getItemAsync(historyKey)
+      .then((raw) => {
+        if (!active || !raw) return;
+        const history = JSON.parse(raw);
+        if (
+          Array.isArray(history) &&
+          history.every((m) => ['assistant', 'user'].includes(m.role) && typeof m.content === 'string')
+        )
+          setMessages((old) => [old[0], ...history]);
+      })
+      .catch(() => warn('Could not load previous messages.'))
+      .finally(() => {
+        if (active) loaded(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, [historyKey]);
+  async function saveHistory(all: AssistantMessage[]) {
+    if (Platform.OS === 'web') return;
+    const recent = all.slice(1).slice(-10);
+    while (recent.length && encodeURIComponent(JSON.stringify(recent)).length > 1900) recent.shift();
+    try {
+      if (recent.length) await Store.setItemAsync(historyKey, JSON.stringify(recent));
+      else await Store.deleteItemAsync(historyKey);
+    } catch {
+      warn('History could not be saved on this device.');
+    }
+  }
+
+  const [dragResponder] = useState(() =>
     PanResponder.create({
       onMoveShouldSetPanResponder: (_event, gesture) =>
         Math.abs(gesture.dy) > 8 && Math.abs(gesture.dy) > Math.abs(gesture.dx),
@@ -311,7 +454,7 @@ export default function ChatAssistant({ visible, onClose }: Props) {
         Animated.spring(dragY, { toValue: 0, useNativeDriver: true }).start();
       },
     }),
-  ).current;
+  );
 
   useEffect(() => {
     if (!visible) return;
@@ -321,7 +464,8 @@ export default function ChatAssistant({ visible, onClose }: Props) {
 
   const sendQuestion = async (question: string) => {
     const value = question.trim();
-    if (!value || loading) return;
+    if (!ready || !value || loading) return;
+    fail('');
 
     if (!accessToken) {
       setMessages((current) => [
@@ -340,15 +484,13 @@ export default function ChatAssistant({ visible, onClose }: Props) {
 
     try {
       const response = await aiService.chat(next, accessToken);
-      setMessages((current) => [...current, { role: 'assistant', content: response.answer }]);
-    } catch (error) {
-      setMessages((current) => [
-        ...current,
-        {
-          role: 'assistant',
-          content: error instanceof Error ? error.message : 'The assistant could not respond. Please try again.',
-        },
-      ]);
+      if (!response.answer?.trim()) throw Error('No response');
+      const complete: AssistantMessage[] = [...next, { role: 'assistant', content: response.answer }];
+      setMessages(complete);
+      await saveHistory(complete);
+    } catch {
+      setMessages(messages);
+      fail(value);
     } finally {
       setLoading(false);
     }
@@ -410,18 +552,39 @@ export default function ChatAssistant({ visible, onClose }: Props) {
           >
             <View style={{ flex: 1, paddingRight: 12 }}>
               <Text style={{ color: C.wine, fontSize: 18, fontWeight: '900' }}>DarziHunar AI</Text>
-              <Text style={{ color: C.muted, fontSize: 10, marginTop: 3 }}>Groq-powered assistant · Ask about the app</Text>
+              <Text style={{ color: C.muted, fontSize: 10, marginTop: 3 }}>
+                Groq-powered assistant · Ask about the app
+              </Text>
             </View>
             <Pressable
-              onPress={() => setSheetMode((current) => current === 'expanded' ? 'compact' : 'expanded')}
+              disabled={loading || !ready}
+              onPress={() => {
+                setMessages(messages.slice(0, 1));
+                fail('');
+                copy(-1);
+                void saveHistory([]);
+              }}
+              style={{ padding: 10 }}
+            >
+              <Text style={{ color: C.wine }}>Clear</Text>
+            </Pressable>
+            <Pressable
+              onPress={() => setSheetMode((current) => (current === 'expanded' ? 'compact' : 'expanded'))}
               hitSlop={10}
               accessibilityRole="button"
               accessibilityLabel={sheetMode === 'expanded' ? 'Minimize chat' : 'Expand chat'}
               style={{ paddingHorizontal: 9, paddingVertical: 5 }}
             >
-              <Text style={{ color: C.wine, fontSize: 20, fontWeight: '800' }}>{sheetMode === 'expanded' ? '⌄' : '⌃'}</Text>
+              <Text style={{ color: C.wine, fontSize: 20, fontWeight: '800' }}>
+                {sheetMode === 'expanded' ? '⌄' : '⌃'}
+              </Text>
             </Pressable>
-            <Pressable onPress={onClose} hitSlop={12} accessibilityRole="button" accessibilityLabel="Close assistant">
+            <Pressable
+              onPress={onClose}
+              hitSlop={12}
+              accessibilityRole="button"
+              accessibilityLabel="Close assistant"
+            >
               <Text style={{ color: C.wine, fontSize: 27 }}>×</Text>
             </Pressable>
           </View>
@@ -443,14 +606,38 @@ export default function ChatAssistant({ visible, onClose }: Props) {
                   backgroundColor: message.role === 'user' ? C.wine : C.card,
                   borderWidth: message.role === 'assistant' ? 1 : 0,
                   borderColor: C.border,
-                  borderRadius: 15,
-                  padding: 12,
-                  maxWidth: '96%',
+                  borderRadius: 18,
+                  borderBottomLeftRadius: message.role === 'assistant' ? 4 : 18,
+                  borderBottomRightRadius: message.role === 'user' ? 4 : 18,
+                  padding: 14,
+                  maxWidth: '92%',
                   marginBottom: 9,
                 }}
               >
                 {message.role === 'assistant' ? (
-                  <MarkdownContent content={message.content} />
+                  <>
+                    <MarkdownContent content={message.content} />
+                    {index > 0 && (
+                      <Pressable
+                        style={{ paddingVertical: 9 }}
+                        onPress={async () => {
+                          try {
+                            if (Platform.OS !== 'web' && !requireOptionalNativeModule('ExpoClipboard'))
+                              throw Error();
+                            if (!(await (await import('expo-clipboard')).setStringAsync(message.content)))
+                              throw Error();
+                            copy(index);
+                          } catch {
+                            Alert.alert('Copy unavailable', 'Hold the reply to select and copy text.');
+                          }
+                        }}
+                      >
+                        <Text style={{ color: C.wine, fontWeight: '700' }}>
+                          {copied === index ? 'Copied ✓' : 'Copy reply'}
+                        </Text>
+                      </Pressable>
+                    )}
+                  </>
                 ) : (
                   <Text selectable style={{ color: '#FFFFFF', fontSize: 13, lineHeight: 20 }}>
                     {message.content}
@@ -459,22 +646,45 @@ export default function ChatAssistant({ visible, onClose }: Props) {
               </View>
             ))}
 
+            {!!warning && <Text style={{ color: C.muted }}>{warning}</Text>}
+            {!!failed && (
+              <View style={{ padding: 14, backgroundColor: C.cream, borderRadius: 12 }}>
+                <Text style={{ color: C.text }}>{failed}</Text>
+                <Text style={{ color: C.wine }}>
+                  No reply received. Check your connection or sign in again.
+                </Text>
+                <Pressable style={{ padding: 12 }} onPress={() => void sendQuestion(failed)}>
+                  <Text style={{ color: C.wine, fontWeight: '800' }}>Retry question</Text>
+                </Pressable>
+              </View>
+            )}
             {loading && (
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, padding: 10 }}>
                 <ActivityIndicator size="small" color={C.wine} />
-                <Text style={{ color: C.muted, fontSize: 12 }}>Thinking…</Text>
+                <Text style={{ color: C.muted, fontSize: 12 }}>DarziHunar is typing…</Text>
               </View>
             )}
 
             {messages.length === 1 && (
               <View style={{ marginTop: 4, marginBottom: 10 }}>
-                <Text style={{ color: C.muted, fontSize: 11, fontWeight: '800', marginBottom: 8 }}>QUICK QUESTIONS</Text>
+                <Text style={{ color: C.muted, fontSize: 11, fontWeight: '800', marginBottom: 8 }}>
+                  QUICK QUESTIONS
+                </Text>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
                   {QUICK_PROMPTS.map((question) => (
                     <Pressable
                       key={question}
-                      onPress={() => { void sendQuestion(question); }}
-                      style={{ backgroundColor: C.card, borderWidth: 1, borderColor: C.border, borderRadius: 18, paddingHorizontal: 11, paddingVertical: 9 }}
+                      onPress={() => {
+                        void sendQuestion(question);
+                      }}
+                      style={{
+                        backgroundColor: C.card,
+                        borderWidth: 1,
+                        borderColor: C.border,
+                        borderRadius: 18,
+                        paddingHorizontal: 11,
+                        paddingVertical: 9,
+                      }}
                     >
                       <Text style={{ color: C.wine, fontSize: 11, fontWeight: '700' }}>{question}</Text>
                     </Pressable>
@@ -499,24 +709,48 @@ export default function ChatAssistant({ visible, onClose }: Props) {
             <TextInput
               value={input}
               onChangeText={setInput}
-              editable={!loading}
+              editable={ready && !loading}
               placeholder="Ask about styles, tailors, measurements…"
               placeholderTextColor={C.muted}
               onFocus={() => setSheetMode('expanded')}
-              onSubmitEditing={() => { void sendQuestion(input); }}
+              onSubmitEditing={() => {
+                void sendQuestion(input);
+              }}
               returnKeyType="send"
               blurOnSubmit={false}
               multiline
               maxLength={2000}
               textAlignVertical="top"
-              style={{ flex: 1, minHeight: 50, maxHeight: 100, backgroundColor: C.card, borderWidth: 1, borderColor: C.border, borderRadius: 13, paddingHorizontal: 13, paddingVertical: 12, color: C.text, fontSize: 14 }}
+              style={{
+                flex: 1,
+                minHeight: 50,
+                maxHeight: 100,
+                backgroundColor: C.card,
+                borderWidth: 1,
+                borderColor: C.border,
+                borderRadius: 13,
+                paddingHorizontal: 13,
+                paddingVertical: 12,
+                color: C.text,
+                fontSize: 14,
+              }}
             />
             <Pressable
-              disabled={loading || !input.trim()}
-              onPress={() => { void sendQuestion(input); }}
+              disabled={!ready || loading || !input.trim()}
+              onPress={() => {
+                void sendQuestion(input);
+              }}
               accessibilityRole="button"
               accessibilityLabel="Send message"
-              style={{ minHeight: 50, justifyContent: 'center', alignItems: 'center', backgroundColor: C.wine, borderRadius: 12, paddingHorizontal: 16, opacity: loading || !input.trim() ? 0.5 : 1 }}
+              style={{
+                minHeight: 50,
+                justifyContent: 'center',
+                alignItems: 'center',
+                backgroundColor: C.wine,
+                borderRadius: 12,
+                paddingHorizontal: 16,
+                opacity: loading || !input.trim() ? 0.5 : 1,
+              }}
             >
               <Text style={{ color: '#FFFFFF', fontWeight: '900' }}>Send</Text>
             </Pressable>

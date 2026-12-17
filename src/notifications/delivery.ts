@@ -12,10 +12,14 @@ import {
   Req,
   UseGuards,
 } from '@nestjs/common';
-import { Matches, MaxLength, IsString } from 'class-validator';
+import { IsOptional, Matches, MaxLength, IsString } from 'class-validator';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuthGuard } from '../auth/guards/auth.guard';
+class RemoveDto {
+  @IsOptional() @IsString() @MaxLength(180) token?: string;
+}
 class RegisterDto {
+  @IsOptional() @IsString() @MaxLength(180) previous?: string;
   @Matches(/^(Exponent|Expo)PushToken\[[a-zA-Z0-9_-]+\]$/) @MaxLength(180) token: string;
 }
 class AnnouncementDto {
@@ -35,20 +39,33 @@ export class DeliveryController {
   }
   @Get('push')
   async get(@Req() req: any) {
-    return { enabled: !!(await this.db.pushPreference.findUnique({ where: { userId: req.user.sub } })) };
+    return {
+      available: process.env.EXPO_PUSH_ENABLED === 'true',
+      enabled: !!(await this.db.pushPreference.findUnique({ where: { userId: req.user.sub } })),
+    };
   }
   @Post('push')
   async register(@Body() dto: RegisterDto, @Req() req: any) {
     const userId = req.user.sub;
+    const available = process.env.EXPO_PUSH_ENABLED === 'true';
+    if (dto.previous) {
+      const updated = await this.db.pushPreference.updateMany({
+        where: { userId, token: dto.previous },
+        data: { token: dto.token },
+      });
+      return { available, enabled: updated.count === 1 };
+    }
     await this.db.$transaction(async (tx) => {
       await tx.pushPreference.deleteMany({ where: { OR: [{ token: dto.token }, { userId }] } });
       await tx.pushPreference.create({ data: { userId, token: dto.token } });
     });
-    return { enabled: true };
+    return { available, enabled: true };
   }
   @Delete('push')
-  async remove(@Req() req: any) {
-    await this.db.pushPreference.deleteMany({ where: { userId: req.user.sub } });
+  async remove(@Req() req: any, @Body() dto?: RemoveDto) {
+    await this.db.pushPreference.deleteMany({
+      where: { userId: req.user.sub, ...(dto?.token && { token: dto.token }) },
+    });
     return { enabled: false };
   }
 }
@@ -90,6 +107,13 @@ export class DeliveryWorker implements OnModuleInit, OnModuleDestroy {
       body: JSON.stringify(batch),
       signal: AbortSignal.timeout(8000),
     });
-    if (!response.ok) Logger.warn('Expo rejected push batch');
+    if (!response.ok) return Logger.warn('Expo rejected push batch');
+    const result = (await response.json()) as { data?: { status: string; details?: { error?: string } }[] };
+    for (const [i, ticket] of (result.data ?? []).entries()) {
+      if (ticket.status !== 'error' || !batch[i]) continue;
+      Logger.warn('Expo rejected a push notification');
+      if (ticket.details?.error === 'DeviceNotRegistered')
+        await this.db.pushPreference.deleteMany({ where: { token: batch[i].to } });
+    }
   }
 }

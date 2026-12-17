@@ -53,16 +53,6 @@ function normalizeAudiences(value: unknown): Audience[] {
   return Array.from(new Set(normalized));
 }
 
-/** Backward compatibility for profiles where audiences were typed into specialization. */
-function inferAudiencesFromSpecialization(value: string): Audience[] {
-  const text = value.toUpperCase();
-  const inferred: Audience[] = [];
-  if (/\bWOMEN\b|\bWOMAN\b|\bLADIES\b/.test(text)) inferred.push('WOMEN');
-  if (/\bMEN\b|\bMAN\b|\bGENTS\b/.test(text)) inferred.push('MEN');
-  if (/\bTEEN(?:AGER)?S?\b/.test(text)) inferred.push('TEENAGERS');
-  if (/\bCHILD(?:REN)?\b|\bKIDS?\b/.test(text)) inferred.push('CHILDREN');
-  return inferred;
-}
 const fieldStyle = { backgroundColor: C.card, borderColor: C.border, borderWidth: 1, borderRadius: 13, paddingHorizontal: 14, paddingVertical: 12, color: C.text, fontSize: 14, marginTop: 7 } as const;
 
 export default function TailorBusinessProfilePage({ onBack, onSaved }: Props) {
@@ -93,7 +83,7 @@ export default function TailorBusinessProfilePage({ onBack, onSaved }: Props) {
       setBio(result.bio ?? '');
       setCategoriesText((result.categories ?? []).join(', '));
       const savedAudiences = normalizeAudiences(result.audiences);
-      setAudiences(savedAudiences.length ? savedAudiences : inferAudiencesFromSpecialization(result.specialization ?? ''));
+      setAudiences(savedAudiences);
       setExperienceYears(result.experienceYears == null ? '' : String(result.experienceYears));
       setSpecialization(result.specialization ?? '');
       setAcceptingOrders(result.acceptingOrders ?? true);
@@ -123,11 +113,7 @@ export default function TailorBusinessProfilePage({ onBack, onSaved }: Props) {
       Alert.alert('Add at least one service', 'Enter categories separated by commas, such as Saree Blouse, Kurta, Shirts.');
       return;
     }
-    // Use explicit chip selections first. For older profiles that stored audience
-    // words in the specialization field, infer them once so the profile can be saved.
-    const audiencesToSave = normalizeAudiences(audiences).length
-      ? normalizeAudiences(audiences)
-      : inferAudiencesFromSpecialization(specialization);
+    const audiencesToSave = normalizeAudiences(audiences);
     if (audiencesToSave.length === 0) {
       Alert.alert('Choose your customers', 'Tap at least one audience chip (Women, Men, Teenagers or Children). Do not enter these values in Specialization.');
       return;
