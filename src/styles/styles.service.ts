@@ -25,12 +25,33 @@ export const STYLE_CATALOGUE: GarmentStyle[] = [
   { id: 'child-shirt', audience: 'CHILDREN', name: 'Kids Shirt & Shorts', description: 'Custom casual sets for children', garmentType: 'SHIRT', measurementFields: [{key:'chest',label:'Chest'},{key:'waist',label:'Waist'},{key:'shoulder',label:'Shoulder'},{key:'sleeveLength',label:'Sleeve length'},{key:'shirtLength',label:'Shirt length'}] },
 ];
 
+
+// Reuse field definitions without adding garment enums or duplicating records.
+function service(audience:StyleAudience,id:string,name:string,description:string,template:string,keys?:string[]){
+ const base=STYLE_CATALOGUE.find(s=>s.id===template)!;
+ STYLE_CATALOGUE.push({...base,audience,id,name,description,measurementFields:base.measurementFields.filter(f=>!keys||keys.includes(f.key)).map(f=>({...f,label:f.key==='dressLength'?'Garment length':f.label}))});
+}
+service('WOMEN','women-dress','Dress','Wrap, midi and day dresses','women-suit');
+service('WOMEN','women-gown','Gown','Full length occasion wear','women-suit');
+service('WOMEN','women-skirt','Skirt','Pleated or flared','women-suit',['waist','hip','dressLength']);
+service('WOMEN','women-trousers','Women’s Trousers','Wide leg and tailored fits','men-trousers');
+service('WOMEN','women-shirt','Women’s Shirt','Everyday and office shirts','men-shirt');
+service('MEN','men-jeans','Jeans alterations','Hem, waist and taper adjustments','men-trousers');
+service('MEN','men-suit','Suit jacket','Pair with trousers in the same cart','men-blazer');
+service('MEN','men-traditional','Traditional jacket','Nehru and festive jackets','men-blazer');
+service('TEENAGERS','teen-trousers','Teen Trousers','School and everyday trousers','men-trousers');
+service('TEENAGERS','teen-dress','Teen Dress','Everyday and occasion dresses','child-frock');
+service('TEENAGERS','teen-uniform','School uniform shirt','Add uniform trousers separately','men-shirt');
+service('TEENAGERS','teen-kurta','Teen Kurta','Festive ethnic wear','men-kurta');
+service('CHILDREN','child-trousers','Kids Trousers','Play and school trousers','men-trousers');
+service('CHILDREN','child-school','Kids uniform shirt','Add school trousers separately','child-shirt');
+service('CHILDREN','child-toddler','Toddler tunic','Loose everyday tunic','child-kurta');
 @Injectable()
 export class StylesService {
   constructor(private db:PrismaService){}
   async findAll(audience?: string) {
     const hidden=await this.db.garmentCategory.findMany({where:{active:false}})
-    const options=STYLE_CATALOGUE.filter(s=>!hidden.some(h=>h.key===s.garmentType))
+    const options=STYLE_CATALOGUE.filter(s=>!hidden.some(h=>h.key===s.garmentType||h.key===s.id))
     if (!audience) return options;
     const normalized = audience.toUpperCase();
     if (!['WOMEN', 'MEN', 'TEENAGERS', 'CHILDREN'].includes(normalized)) return [];

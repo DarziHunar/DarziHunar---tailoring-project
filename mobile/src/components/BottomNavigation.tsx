@@ -1,52 +1,77 @@
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
+import Icon from '@expo/vector-icons/MaterialCommunityIcons';
+import Animated, { ZoomIn, ReduceMotion } from 'react-native-reanimated';
 import { C } from '../theme/colors';
 import type { MainTab } from '../types/navigation';
-
-type Props = {
+const tabs = [
+  ['home', 'Home', 'home-outline'],
+  ['explore', 'Explore', 'compass-outline'],
+  ['orders', 'Orders', 'shopping-outline'],
+  ['measurements', 'My fit', 'tape-measure'],
+  ['profile', 'Profile', 'account-outline'],
+] as const;
+export default function BottomNavigation({
+  activeTab,
+  onNavigate,
+}: {
   activeTab: MainTab;
-  onNavigate: (tab: MainTab) => void;
-};
-
-const tabs: { key: MainTab; label: string; icon: string }[] = [
-  { key: 'home', label: 'Home', icon: '⌂' },
-  { key: 'explore', label: 'Explore', icon: '◇' },
-  { key: 'orders', label: 'My Orders', icon: '▤' },
-  { key: 'measurements', label: 'Measurements', icon: '↔' },
-  { key: 'profile', label: 'My Profile', icon: '♙' },
-];
-
-export default function BottomNavigation({ activeTab, onNavigate }: Props) {
+  onNavigate: (t: MainTab) => void;
+}) {
   return (
-    <View style={{ backgroundColor: C.bg, borderTopWidth: 1, borderTopColor: '#E9E0D9' }}>
-      <View style={{ flexDirection: 'row', paddingTop: 9, paddingBottom: 5 }}>
-        {tabs.map((tab) => {
-          const active = activeTab === tab.key;
-          return (
-            <Pressable
-              key={tab.key}
-              accessibilityRole="button"
-              accessibilityState={{ selected: active }}
-              accessibilityLabel={`Open ${tab.label}`}
-              onPress={() => onNavigate(tab.key)}
-              style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 4 }}
+    <View
+      style={{
+        flexDirection: 'row',
+        paddingVertical: 7,
+        backgroundColor: C.card,
+        borderTopColor: C.border,
+        borderTopWidth: 1,
+      }}
+    >
+      {tabs.map(([tab, label, icon]) => {
+        const selected = activeTab === tab;
+        return (
+          <Pressable
+            key={tab}
+            accessibilityRole="tab"
+            accessibilityState={{ selected }}
+            accessibilityLabel={tab}
+            onPress={() => onNavigate(tab)}
+            style={({ pressed }) => ({
+              flex: 1,
+              alignItems: 'center',
+              paddingVertical: 3,
+              transform: [{ scale: pressed ? 0.92 : 1 }],
+            })}
+          >
+            <View style={{ alignItems: 'center', justifyContent: 'center', width: 48, height: 32 }}>
+              {selected && (
+                <Animated.View
+                  entering={ZoomIn.duration(260).reduceMotion(ReduceMotion.System)}
+                  style={{
+                    position: 'absolute',
+                    backgroundColor: C.cream,
+                    borderRadius: 16,
+                    width: 48,
+                    height: 32,
+                  }}
+                />
+              )}
+              <Icon name={icon} size={22} color={selected ? C.wine : C.muted} />
+            </View>
+            <Text
+              style={{
+                fontSize: 11,
+                color: selected ? C.wine : C.muted,
+                fontWeight: selected ? '800' : '500',
+                marginTop: 3,
+              }}
             >
-              <Text style={{ fontSize: 25, lineHeight: 29, color: active ? C.wine : '#8D8580' }}>
-                {tab.icon}
-              </Text>
-              <Text
-                numberOfLines={1}
-                style={{ fontSize: 11, marginTop: 3, color: active ? C.wine : '#8D8580', fontWeight: active ? '700' : '400' }}
-              >
-                {tab.label}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </View>
-      <Text style={{ textAlign: 'center', color: '#8D8580', fontSize: 10, letterSpacing: 0.4, paddingBottom: 4 }}>
-        CRAFTED WITH CARE · STITCHED WITH LOVE
-      </Text>
+              {label}
+            </Text>
+          </Pressable>
+        );
+      })}
     </View>
   );
 }

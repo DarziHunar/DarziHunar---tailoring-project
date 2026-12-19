@@ -13,6 +13,7 @@ export type DeliveryDetails = {
 };
 
 export type CreateCustomerOrderPayload = {
+  schedule?: import('../components/Dispatch').Schedule;
   tailorId: number;
   deliveryDetails: DeliveryDetails;
   items: {
@@ -21,6 +22,7 @@ export type CreateCustomerOrderPayload = {
     audience: Audience;
     fabric: string;
     sizeLabel: string;
+    garmentColor?: string;
     designType?: string;
     measurementMethod: 'MANUAL' | 'CAMERA_ASSISTED';
     measurementUnit: 'cm' | 'in';
@@ -31,7 +33,7 @@ export type CreateCustomerOrderPayload = {
   }[];
 };
 
-export type CustomerOrder = {
+export type CustomerOrder = import('../components/Dispatch').DispatchInfo & {
   id: number;
   status: string;
   totalAmount: number;
@@ -40,9 +42,11 @@ export type CustomerOrder = {
   items: {
     id: number;
     garmentType: string;
-    measurements: Record<string, unknown>;
+    audience?: Audience;
+    measurements: Record<string, number>;
     fabric?: string | null;
     sizeLabel?: string | null;
+    garmentColor?: string;
     designType?: string | null;
     measurementUnit?: string;
     notes?: string | null;

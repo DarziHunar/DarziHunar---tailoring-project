@@ -11,6 +11,7 @@ enum Role {
   CUSTOMER
   TAILOR
   ADMIN
+  DELIVERY_PARTNER
 }
 
 enum OrderStatus {
@@ -67,6 +68,9 @@ model User {
   reviewsGiven        Review[]             @relation("CustomerReviews")
   notifications       Notification[]
   pushPreference PushPreference?
+  partnerApplied Boolean @default(false)
+  partnerAvailable Boolean @default(false)
+  assignedJobs DeliveryJob[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -136,6 +140,8 @@ model Order {
   @@index([couponCode,customerId])
   // Immutable delivery details captured when the customer confirms the order.
   deliveryDetails Json?
+  deliveryPlan Json?
+  deliveryJobs DeliveryJob[]
 
   customer User   @relation(fields: [customerId], references: [id], onDelete: Restrict)
   tailor   Tailor @relation(fields: [tailorId], references: [id], onDelete: Restrict)
@@ -185,6 +191,7 @@ model OrderItem {
 }
 
 model MeasurementProfile {
+  audience StyleAudience?
   id           Int    @id @default(autoincrement())
   userId       Int
   modelVersion Int @default(1)
@@ -203,6 +210,7 @@ model MeasurementProfile {
 }
 
 model Payment {
+  confirmedAt DateTime?
   id       Int           @id @default(autoincrement())
   orderId  Int
   amount   Int
@@ -252,6 +260,10 @@ model Review {
 
 
 model Notification {
+  pushAttempts Int @default(0)
+  pushNext DateTime?
+  pushTicket String?
+  pushError String?
   id        Int      @id @default(autoincrement())
   userId    Int
   title     String
@@ -295,4 +307,39 @@ model GarmentCategory {
   key String @id
   active Boolean @default(true)
   updatedAt DateTime @updatedAt
+}
+
+
+enum JobStage {
+  REQUESTED
+  ASSIGNED
+  ACCEPTED
+  PICKED_UP
+  IN_TRANSIT
+  DELIVERED
+  FAILED
+  CANCELLED
+}
+
+enum DeliveryLeg {
+  PICKUP
+  DROP
+  RETURN
+}
+
+model DeliveryJob {
+  id Int @id @default(autoincrement())
+  orderId Int
+  order Order @relation(fields:[orderId], references:[id], onDelete:Restrict)
+  leg DeliveryLeg
+  stage JobStage @default(REQUESTED)
+  partnerId Int?
+  partner User? @relation(fields:[partnerId], references:[id], onDelete:Restrict)
+  day String
+  slot String
+  reason String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([partnerId,stage])
+  @@index([orderId,leg])
 }

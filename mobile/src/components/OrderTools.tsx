@@ -1,3 +1,4 @@
+import { useKeepDraft } from './SwipeTabs';
 import React, { useEffect, useState } from 'react';
 import { Text, Pressable, View, TextInput, Platform, ActivityIndicator } from 'react-native';
 import { requireOptionalNativeModule } from 'expo';
@@ -33,6 +34,9 @@ export function Button({
       style={({ pressed }) => ({
         backgroundColor: C.cream,
         opacity: disabled || pressed ? 0.6 : 1,
+        transform: [{ scale: pressed ? 0.98 : 1 }],
+        minHeight: 44,
+        justifyContent: 'center',
         alignItems: 'center',
         padding: 12,
         borderRadius: 12,
@@ -69,7 +73,7 @@ export function Field({ label, value, set }: { label: string; value: string; set
   );
 }
 
-type Summary = {
+type Summary = import('./Dispatch').DispatchInfo & {
   supportRequest?: string | null;
   supportReply?: string | null;
   id: number;
@@ -90,6 +94,7 @@ export function OrderTools({ order: o, reload }: { order: Summary; reload: () =>
     [rating, rate] = useState(0),
     [comment, write] = useState(''),
     [cancel, toggle] = useState(false);
+  useKeepDraft(help || cancel || !!message || !!comment || !!code);
   if (!accessToken) return null;
   const token = accessToken;
   const customer = user?.role === 'CUSTOMER',
@@ -207,7 +212,8 @@ export function OrderTools({ order: o, reload }: { order: Summary; reload: () =>
       )}
       {!!o.discount && (
         <Text style={{ color: C.wine }}>
-          ₹{o.totalAmount + o.discount} − ₹{o.discount} ({o.couponCode}) = ₹{o.totalAmount}
+          Coupon {o.couponCode} · Saved ₹{o.discount.toLocaleString('en-IN')}
+          {'\n'}After discount ₹{o.totalAmount.toLocaleString('en-IN')}
         </Text>
       )}
       {customer &&
@@ -225,9 +231,12 @@ export function OrderTools({ order: o, reload }: { order: Summary; reload: () =>
             />
           </>
         ))}
-      {customer && o.status === 'READY' && (
-        <Button title="Confirm delivery" run={() => submit(path + '/status', { status: 'COMPLETED' })} />
-      )}
+      {customer &&
+        o.status === 'READY' &&
+        (!o.deliveryPlan?.requested.drop ||
+          o.deliveryJobs?.some((j) => j.leg === 'DROP' && j.stage === 'DELIVERED')) && (
+          <Button title="Confirm delivery" run={() => submit(path + '/status', { status: 'COMPLETED' })} />
+        )}
       {customer &&
         o.status === 'COMPLETED' &&
         (o.review ? (
@@ -304,6 +313,7 @@ export function Reviews({ id }: { id: number }) {
     if (accessToken)
       apiRequest<NonNullable<typeof result>>('/reviews/tailor/' + id, { token: accessToken })
         .then((r) => {
+          if (!Array.isArray(r?.reviews)) throw Error('Invalid review list');
           if (active) set(r);
         })
         .catch(() => {

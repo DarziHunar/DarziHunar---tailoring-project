@@ -28,7 +28,8 @@ export class SupportController {
   async categories(@Req() req: any) {
     if (req.user.role !== 'ADMIN') throw new ForbiddenException();
     const disabled = await this.db.garmentCategory.findMany({ where: { active: false } });
-    return [...new Set(STYLE_CATALOGUE.map((s) => s.garmentType))].map((key) => ({
+    return [...new Set(STYLE_CATALOGUE.map(s=>s.garmentType)),...STYLE_CATALOGUE.map(s=>s.id)].map((key) => ({
+      label:STYLE_CATALOGUE.find(s=>s.id===key)?.name,
       key,
       active: !disabled.some((d) => d.key === key),
     }));
@@ -36,7 +37,7 @@ export class SupportController {
   @Patch('admin/categories/:key')
   save(@Req() req: any, @Param('key') key: string, @Body() dto: CategoryDto) {
     if (req.user.role !== 'ADMIN') throw new ForbiddenException();
-    if (!STYLE_CATALOGUE.some((s) => s.garmentType === key))
+    if (!STYLE_CATALOGUE.some((s) => s.garmentType === key || s.id===key))
       throw new BadRequestException('Unsupported garment');
     return this.db.garmentCategory.upsert({
       where: { key },

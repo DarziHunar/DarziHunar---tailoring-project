@@ -43,6 +43,8 @@ export type UserMinAggregateOutputType = {
   role: $Enums.Role | null
   cognitoSub: string | null
   profileImageKey: string | null
+  partnerApplied: boolean | null
+  partnerAvailable: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -56,6 +58,8 @@ export type UserMaxAggregateOutputType = {
   role: $Enums.Role | null
   cognitoSub: string | null
   profileImageKey: string | null
+  partnerApplied: boolean | null
+  partnerAvailable: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -69,6 +73,8 @@ export type UserCountAggregateOutputType = {
   role: number
   cognitoSub: number
   profileImageKey: number
+  partnerApplied: number
+  partnerAvailable: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -92,6 +98,8 @@ export type UserMinAggregateInputType = {
   role?: true
   cognitoSub?: true
   profileImageKey?: true
+  partnerApplied?: true
+  partnerAvailable?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -105,6 +113,8 @@ export type UserMaxAggregateInputType = {
   role?: true
   cognitoSub?: true
   profileImageKey?: true
+  partnerApplied?: true
+  partnerAvailable?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -118,6 +128,8 @@ export type UserCountAggregateInputType = {
   role?: true
   cognitoSub?: true
   profileImageKey?: true
+  partnerApplied?: true
+  partnerAvailable?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -218,6 +230,8 @@ export type UserGroupByOutputType = {
   role: $Enums.Role
   cognitoSub: string | null
   profileImageKey: string | null
+  partnerApplied: boolean
+  partnerAvailable: boolean
   createdAt: Date
   updatedAt: Date
   _count: UserCountAggregateOutputType | null
@@ -254,6 +268,8 @@ export type UserWhereInput = {
   role?: Prisma.EnumRoleFilter<"User"> | $Enums.Role
   cognitoSub?: Prisma.StringNullableFilter<"User"> | string | null
   profileImageKey?: Prisma.StringNullableFilter<"User"> | string | null
+  partnerApplied?: Prisma.BoolFilter<"User"> | boolean
+  partnerAvailable?: Prisma.BoolFilter<"User"> | boolean
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
   tailor?: Prisma.XOR<Prisma.TailorNullableScalarRelationFilter, Prisma.TailorWhereInput> | null
@@ -262,6 +278,7 @@ export type UserWhereInput = {
   reviewsGiven?: Prisma.ReviewListRelationFilter
   notifications?: Prisma.NotificationListRelationFilter
   pushPreference?: Prisma.XOR<Prisma.PushPreferenceNullableScalarRelationFilter, Prisma.PushPreferenceWhereInput> | null
+  assignedJobs?: Prisma.DeliveryJobListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -273,6 +290,8 @@ export type UserOrderByWithRelationInput = {
   role?: Prisma.SortOrder
   cognitoSub?: Prisma.SortOrderInput | Prisma.SortOrder
   profileImageKey?: Prisma.SortOrderInput | Prisma.SortOrder
+  partnerApplied?: Prisma.SortOrder
+  partnerAvailable?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   tailor?: Prisma.TailorOrderByWithRelationInput
@@ -281,6 +300,7 @@ export type UserOrderByWithRelationInput = {
   reviewsGiven?: Prisma.ReviewOrderByRelationAggregateInput
   notifications?: Prisma.NotificationOrderByRelationAggregateInput
   pushPreference?: Prisma.PushPreferenceOrderByWithRelationInput
+  assignedJobs?: Prisma.DeliveryJobOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -295,6 +315,8 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   passwordHash?: Prisma.StringNullableFilter<"User"> | string | null
   role?: Prisma.EnumRoleFilter<"User"> | $Enums.Role
   profileImageKey?: Prisma.StringNullableFilter<"User"> | string | null
+  partnerApplied?: Prisma.BoolFilter<"User"> | boolean
+  partnerAvailable?: Prisma.BoolFilter<"User"> | boolean
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
   tailor?: Prisma.XOR<Prisma.TailorNullableScalarRelationFilter, Prisma.TailorWhereInput> | null
@@ -303,6 +325,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   reviewsGiven?: Prisma.ReviewListRelationFilter
   notifications?: Prisma.NotificationListRelationFilter
   pushPreference?: Prisma.XOR<Prisma.PushPreferenceNullableScalarRelationFilter, Prisma.PushPreferenceWhereInput> | null
+  assignedJobs?: Prisma.DeliveryJobListRelationFilter
 }, "id" | "email" | "phoneNumber" | "cognitoSub">
 
 export type UserOrderByWithAggregationInput = {
@@ -314,6 +337,8 @@ export type UserOrderByWithAggregationInput = {
   role?: Prisma.SortOrder
   cognitoSub?: Prisma.SortOrderInput | Prisma.SortOrder
   profileImageKey?: Prisma.SortOrderInput | Prisma.SortOrder
+  partnerApplied?: Prisma.SortOrder
+  partnerAvailable?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.UserCountOrderByAggregateInput
@@ -335,6 +360,8 @@ export type UserScalarWhereWithAggregatesInput = {
   role?: Prisma.EnumRoleWithAggregatesFilter<"User"> | $Enums.Role
   cognitoSub?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   profileImageKey?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
+  partnerApplied?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
+  partnerAvailable?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
 }
@@ -347,6 +374,8 @@ export type UserCreateInput = {
   role?: $Enums.Role
   cognitoSub?: string | null
   profileImageKey?: string | null
+  partnerApplied?: boolean
+  partnerAvailable?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   tailor?: Prisma.TailorCreateNestedOneWithoutUserInput
@@ -355,6 +384,7 @@ export type UserCreateInput = {
   reviewsGiven?: Prisma.ReviewCreateNestedManyWithoutCustomerInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   pushPreference?: Prisma.PushPreferenceCreateNestedOneWithoutUserInput
+  assignedJobs?: Prisma.DeliveryJobCreateNestedManyWithoutPartnerInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -366,6 +396,8 @@ export type UserUncheckedCreateInput = {
   role?: $Enums.Role
   cognitoSub?: string | null
   profileImageKey?: string | null
+  partnerApplied?: boolean
+  partnerAvailable?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   tailor?: Prisma.TailorUncheckedCreateNestedOneWithoutUserInput
@@ -374,6 +406,7 @@ export type UserUncheckedCreateInput = {
   reviewsGiven?: Prisma.ReviewUncheckedCreateNestedManyWithoutCustomerInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   pushPreference?: Prisma.PushPreferenceUncheckedCreateNestedOneWithoutUserInput
+  assignedJobs?: Prisma.DeliveryJobUncheckedCreateNestedManyWithoutPartnerInput
 }
 
 export type UserUpdateInput = {
@@ -384,6 +417,8 @@ export type UserUpdateInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   cognitoSub?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   profileImageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  partnerApplied?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  partnerAvailable?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tailor?: Prisma.TailorUpdateOneWithoutUserNestedInput
@@ -392,6 +427,7 @@ export type UserUpdateInput = {
   reviewsGiven?: Prisma.ReviewUpdateManyWithoutCustomerNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   pushPreference?: Prisma.PushPreferenceUpdateOneWithoutUserNestedInput
+  assignedJobs?: Prisma.DeliveryJobUpdateManyWithoutPartnerNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -403,6 +439,8 @@ export type UserUncheckedUpdateInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   cognitoSub?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   profileImageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  partnerApplied?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  partnerAvailable?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tailor?: Prisma.TailorUncheckedUpdateOneWithoutUserNestedInput
@@ -411,6 +449,7 @@ export type UserUncheckedUpdateInput = {
   reviewsGiven?: Prisma.ReviewUncheckedUpdateManyWithoutCustomerNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   pushPreference?: Prisma.PushPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  assignedJobs?: Prisma.DeliveryJobUncheckedUpdateManyWithoutPartnerNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -422,6 +461,8 @@ export type UserCreateManyInput = {
   role?: $Enums.Role
   cognitoSub?: string | null
   profileImageKey?: string | null
+  partnerApplied?: boolean
+  partnerAvailable?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -434,6 +475,8 @@ export type UserUpdateManyMutationInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   cognitoSub?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   profileImageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  partnerApplied?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  partnerAvailable?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -447,6 +490,8 @@ export type UserUncheckedUpdateManyInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   cognitoSub?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   profileImageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  partnerApplied?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  partnerAvailable?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -460,6 +505,8 @@ export type UserCountOrderByAggregateInput = {
   role?: Prisma.SortOrder
   cognitoSub?: Prisma.SortOrder
   profileImageKey?: Prisma.SortOrder
+  partnerApplied?: Prisma.SortOrder
+  partnerAvailable?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -477,6 +524,8 @@ export type UserMaxOrderByAggregateInput = {
   role?: Prisma.SortOrder
   cognitoSub?: Prisma.SortOrder
   profileImageKey?: Prisma.SortOrder
+  partnerApplied?: Prisma.SortOrder
+  partnerAvailable?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -490,6 +539,8 @@ export type UserMinOrderByAggregateInput = {
   role?: Prisma.SortOrder
   cognitoSub?: Prisma.SortOrder
   profileImageKey?: Prisma.SortOrder
+  partnerApplied?: Prisma.SortOrder
+  partnerAvailable?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -503,6 +554,11 @@ export type UserScalarRelationFilter = {
   isNot?: Prisma.UserWhereInput
 }
 
+export type UserNullableScalarRelationFilter = {
+  is?: Prisma.UserWhereInput | null
+  isNot?: Prisma.UserWhereInput | null
+}
+
 export type NullableStringFieldUpdateOperationsInput = {
   set?: string | null
 }
@@ -513,6 +569,10 @@ export type StringFieldUpdateOperationsInput = {
 
 export type EnumRoleFieldUpdateOperationsInput = {
   set?: $Enums.Role
+}
+
+export type BoolFieldUpdateOperationsInput = {
+  set?: boolean
 }
 
 export type DateTimeFieldUpdateOperationsInput = {
@@ -611,6 +671,22 @@ export type UserUpdateOneRequiredWithoutPushPreferenceNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutPushPreferenceInput, Prisma.UserUpdateWithoutPushPreferenceInput>, Prisma.UserUncheckedUpdateWithoutPushPreferenceInput>
 }
 
+export type UserCreateNestedOneWithoutAssignedJobsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAssignedJobsInput, Prisma.UserUncheckedCreateWithoutAssignedJobsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAssignedJobsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneWithoutAssignedJobsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAssignedJobsInput, Prisma.UserUncheckedCreateWithoutAssignedJobsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAssignedJobsInput
+  upsert?: Prisma.UserUpsertWithoutAssignedJobsInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAssignedJobsInput, Prisma.UserUpdateWithoutAssignedJobsInput>, Prisma.UserUncheckedUpdateWithoutAssignedJobsInput>
+}
+
 export type UserCreateWithoutTailorInput = {
   fullName?: string | null
   email: string
@@ -619,6 +695,8 @@ export type UserCreateWithoutTailorInput = {
   role?: $Enums.Role
   cognitoSub?: string | null
   profileImageKey?: string | null
+  partnerApplied?: boolean
+  partnerAvailable?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   orders?: Prisma.OrderCreateNestedManyWithoutCustomerInput
@@ -626,6 +704,7 @@ export type UserCreateWithoutTailorInput = {
   reviewsGiven?: Prisma.ReviewCreateNestedManyWithoutCustomerInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   pushPreference?: Prisma.PushPreferenceCreateNestedOneWithoutUserInput
+  assignedJobs?: Prisma.DeliveryJobCreateNestedManyWithoutPartnerInput
 }
 
 export type UserUncheckedCreateWithoutTailorInput = {
@@ -637,6 +716,8 @@ export type UserUncheckedCreateWithoutTailorInput = {
   role?: $Enums.Role
   cognitoSub?: string | null
   profileImageKey?: string | null
+  partnerApplied?: boolean
+  partnerAvailable?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutCustomerInput
@@ -644,6 +725,7 @@ export type UserUncheckedCreateWithoutTailorInput = {
   reviewsGiven?: Prisma.ReviewUncheckedCreateNestedManyWithoutCustomerInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   pushPreference?: Prisma.PushPreferenceUncheckedCreateNestedOneWithoutUserInput
+  assignedJobs?: Prisma.DeliveryJobUncheckedCreateNestedManyWithoutPartnerInput
 }
 
 export type UserCreateOrConnectWithoutTailorInput = {
@@ -670,6 +752,8 @@ export type UserUpdateWithoutTailorInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   cognitoSub?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   profileImageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  partnerApplied?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  partnerAvailable?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orders?: Prisma.OrderUpdateManyWithoutCustomerNestedInput
@@ -677,6 +761,7 @@ export type UserUpdateWithoutTailorInput = {
   reviewsGiven?: Prisma.ReviewUpdateManyWithoutCustomerNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   pushPreference?: Prisma.PushPreferenceUpdateOneWithoutUserNestedInput
+  assignedJobs?: Prisma.DeliveryJobUpdateManyWithoutPartnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutTailorInput = {
@@ -688,6 +773,8 @@ export type UserUncheckedUpdateWithoutTailorInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   cognitoSub?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   profileImageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  partnerApplied?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  partnerAvailable?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orders?: Prisma.OrderUncheckedUpdateManyWithoutCustomerNestedInput
@@ -695,6 +782,7 @@ export type UserUncheckedUpdateWithoutTailorInput = {
   reviewsGiven?: Prisma.ReviewUncheckedUpdateManyWithoutCustomerNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   pushPreference?: Prisma.PushPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  assignedJobs?: Prisma.DeliveryJobUncheckedUpdateManyWithoutPartnerNestedInput
 }
 
 export type UserCreateWithoutOrdersInput = {
@@ -705,6 +793,8 @@ export type UserCreateWithoutOrdersInput = {
   role?: $Enums.Role
   cognitoSub?: string | null
   profileImageKey?: string | null
+  partnerApplied?: boolean
+  partnerAvailable?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   tailor?: Prisma.TailorCreateNestedOneWithoutUserInput
@@ -712,6 +802,7 @@ export type UserCreateWithoutOrdersInput = {
   reviewsGiven?: Prisma.ReviewCreateNestedManyWithoutCustomerInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   pushPreference?: Prisma.PushPreferenceCreateNestedOneWithoutUserInput
+  assignedJobs?: Prisma.DeliveryJobCreateNestedManyWithoutPartnerInput
 }
 
 export type UserUncheckedCreateWithoutOrdersInput = {
@@ -723,6 +814,8 @@ export type UserUncheckedCreateWithoutOrdersInput = {
   role?: $Enums.Role
   cognitoSub?: string | null
   profileImageKey?: string | null
+  partnerApplied?: boolean
+  partnerAvailable?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   tailor?: Prisma.TailorUncheckedCreateNestedOneWithoutUserInput
@@ -730,6 +823,7 @@ export type UserUncheckedCreateWithoutOrdersInput = {
   reviewsGiven?: Prisma.ReviewUncheckedCreateNestedManyWithoutCustomerInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   pushPreference?: Prisma.PushPreferenceUncheckedCreateNestedOneWithoutUserInput
+  assignedJobs?: Prisma.DeliveryJobUncheckedCreateNestedManyWithoutPartnerInput
 }
 
 export type UserCreateOrConnectWithoutOrdersInput = {
@@ -756,6 +850,8 @@ export type UserUpdateWithoutOrdersInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   cognitoSub?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   profileImageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  partnerApplied?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  partnerAvailable?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tailor?: Prisma.TailorUpdateOneWithoutUserNestedInput
@@ -763,6 +859,7 @@ export type UserUpdateWithoutOrdersInput = {
   reviewsGiven?: Prisma.ReviewUpdateManyWithoutCustomerNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   pushPreference?: Prisma.PushPreferenceUpdateOneWithoutUserNestedInput
+  assignedJobs?: Prisma.DeliveryJobUpdateManyWithoutPartnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOrdersInput = {
@@ -774,6 +871,8 @@ export type UserUncheckedUpdateWithoutOrdersInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   cognitoSub?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   profileImageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  partnerApplied?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  partnerAvailable?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tailor?: Prisma.TailorUncheckedUpdateOneWithoutUserNestedInput
@@ -781,6 +880,7 @@ export type UserUncheckedUpdateWithoutOrdersInput = {
   reviewsGiven?: Prisma.ReviewUncheckedUpdateManyWithoutCustomerNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   pushPreference?: Prisma.PushPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  assignedJobs?: Prisma.DeliveryJobUncheckedUpdateManyWithoutPartnerNestedInput
 }
 
 export type UserCreateWithoutMeasurementProfilesInput = {
@@ -791,6 +891,8 @@ export type UserCreateWithoutMeasurementProfilesInput = {
   role?: $Enums.Role
   cognitoSub?: string | null
   profileImageKey?: string | null
+  partnerApplied?: boolean
+  partnerAvailable?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   tailor?: Prisma.TailorCreateNestedOneWithoutUserInput
@@ -798,6 +900,7 @@ export type UserCreateWithoutMeasurementProfilesInput = {
   reviewsGiven?: Prisma.ReviewCreateNestedManyWithoutCustomerInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   pushPreference?: Prisma.PushPreferenceCreateNestedOneWithoutUserInput
+  assignedJobs?: Prisma.DeliveryJobCreateNestedManyWithoutPartnerInput
 }
 
 export type UserUncheckedCreateWithoutMeasurementProfilesInput = {
@@ -809,6 +912,8 @@ export type UserUncheckedCreateWithoutMeasurementProfilesInput = {
   role?: $Enums.Role
   cognitoSub?: string | null
   profileImageKey?: string | null
+  partnerApplied?: boolean
+  partnerAvailable?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   tailor?: Prisma.TailorUncheckedCreateNestedOneWithoutUserInput
@@ -816,6 +921,7 @@ export type UserUncheckedCreateWithoutMeasurementProfilesInput = {
   reviewsGiven?: Prisma.ReviewUncheckedCreateNestedManyWithoutCustomerInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   pushPreference?: Prisma.PushPreferenceUncheckedCreateNestedOneWithoutUserInput
+  assignedJobs?: Prisma.DeliveryJobUncheckedCreateNestedManyWithoutPartnerInput
 }
 
 export type UserCreateOrConnectWithoutMeasurementProfilesInput = {
@@ -842,6 +948,8 @@ export type UserUpdateWithoutMeasurementProfilesInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   cognitoSub?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   profileImageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  partnerApplied?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  partnerAvailable?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tailor?: Prisma.TailorUpdateOneWithoutUserNestedInput
@@ -849,6 +957,7 @@ export type UserUpdateWithoutMeasurementProfilesInput = {
   reviewsGiven?: Prisma.ReviewUpdateManyWithoutCustomerNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   pushPreference?: Prisma.PushPreferenceUpdateOneWithoutUserNestedInput
+  assignedJobs?: Prisma.DeliveryJobUpdateManyWithoutPartnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutMeasurementProfilesInput = {
@@ -860,6 +969,8 @@ export type UserUncheckedUpdateWithoutMeasurementProfilesInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   cognitoSub?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   profileImageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  partnerApplied?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  partnerAvailable?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tailor?: Prisma.TailorUncheckedUpdateOneWithoutUserNestedInput
@@ -867,6 +978,7 @@ export type UserUncheckedUpdateWithoutMeasurementProfilesInput = {
   reviewsGiven?: Prisma.ReviewUncheckedUpdateManyWithoutCustomerNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   pushPreference?: Prisma.PushPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  assignedJobs?: Prisma.DeliveryJobUncheckedUpdateManyWithoutPartnerNestedInput
 }
 
 export type UserCreateWithoutReviewsGivenInput = {
@@ -877,6 +989,8 @@ export type UserCreateWithoutReviewsGivenInput = {
   role?: $Enums.Role
   cognitoSub?: string | null
   profileImageKey?: string | null
+  partnerApplied?: boolean
+  partnerAvailable?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   tailor?: Prisma.TailorCreateNestedOneWithoutUserInput
@@ -884,6 +998,7 @@ export type UserCreateWithoutReviewsGivenInput = {
   measurementProfiles?: Prisma.MeasurementProfileCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   pushPreference?: Prisma.PushPreferenceCreateNestedOneWithoutUserInput
+  assignedJobs?: Prisma.DeliveryJobCreateNestedManyWithoutPartnerInput
 }
 
 export type UserUncheckedCreateWithoutReviewsGivenInput = {
@@ -895,6 +1010,8 @@ export type UserUncheckedCreateWithoutReviewsGivenInput = {
   role?: $Enums.Role
   cognitoSub?: string | null
   profileImageKey?: string | null
+  partnerApplied?: boolean
+  partnerAvailable?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   tailor?: Prisma.TailorUncheckedCreateNestedOneWithoutUserInput
@@ -902,6 +1019,7 @@ export type UserUncheckedCreateWithoutReviewsGivenInput = {
   measurementProfiles?: Prisma.MeasurementProfileUncheckedCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   pushPreference?: Prisma.PushPreferenceUncheckedCreateNestedOneWithoutUserInput
+  assignedJobs?: Prisma.DeliveryJobUncheckedCreateNestedManyWithoutPartnerInput
 }
 
 export type UserCreateOrConnectWithoutReviewsGivenInput = {
@@ -928,6 +1046,8 @@ export type UserUpdateWithoutReviewsGivenInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   cognitoSub?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   profileImageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  partnerApplied?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  partnerAvailable?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tailor?: Prisma.TailorUpdateOneWithoutUserNestedInput
@@ -935,6 +1055,7 @@ export type UserUpdateWithoutReviewsGivenInput = {
   measurementProfiles?: Prisma.MeasurementProfileUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   pushPreference?: Prisma.PushPreferenceUpdateOneWithoutUserNestedInput
+  assignedJobs?: Prisma.DeliveryJobUpdateManyWithoutPartnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReviewsGivenInput = {
@@ -946,6 +1067,8 @@ export type UserUncheckedUpdateWithoutReviewsGivenInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   cognitoSub?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   profileImageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  partnerApplied?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  partnerAvailable?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tailor?: Prisma.TailorUncheckedUpdateOneWithoutUserNestedInput
@@ -953,6 +1076,7 @@ export type UserUncheckedUpdateWithoutReviewsGivenInput = {
   measurementProfiles?: Prisma.MeasurementProfileUncheckedUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   pushPreference?: Prisma.PushPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  assignedJobs?: Prisma.DeliveryJobUncheckedUpdateManyWithoutPartnerNestedInput
 }
 
 export type UserCreateWithoutNotificationsInput = {
@@ -963,6 +1087,8 @@ export type UserCreateWithoutNotificationsInput = {
   role?: $Enums.Role
   cognitoSub?: string | null
   profileImageKey?: string | null
+  partnerApplied?: boolean
+  partnerAvailable?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   tailor?: Prisma.TailorCreateNestedOneWithoutUserInput
@@ -970,6 +1096,7 @@ export type UserCreateWithoutNotificationsInput = {
   measurementProfiles?: Prisma.MeasurementProfileCreateNestedManyWithoutUserInput
   reviewsGiven?: Prisma.ReviewCreateNestedManyWithoutCustomerInput
   pushPreference?: Prisma.PushPreferenceCreateNestedOneWithoutUserInput
+  assignedJobs?: Prisma.DeliveryJobCreateNestedManyWithoutPartnerInput
 }
 
 export type UserUncheckedCreateWithoutNotificationsInput = {
@@ -981,6 +1108,8 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   role?: $Enums.Role
   cognitoSub?: string | null
   profileImageKey?: string | null
+  partnerApplied?: boolean
+  partnerAvailable?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   tailor?: Prisma.TailorUncheckedCreateNestedOneWithoutUserInput
@@ -988,6 +1117,7 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   measurementProfiles?: Prisma.MeasurementProfileUncheckedCreateNestedManyWithoutUserInput
   reviewsGiven?: Prisma.ReviewUncheckedCreateNestedManyWithoutCustomerInput
   pushPreference?: Prisma.PushPreferenceUncheckedCreateNestedOneWithoutUserInput
+  assignedJobs?: Prisma.DeliveryJobUncheckedCreateNestedManyWithoutPartnerInput
 }
 
 export type UserCreateOrConnectWithoutNotificationsInput = {
@@ -1014,6 +1144,8 @@ export type UserUpdateWithoutNotificationsInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   cognitoSub?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   profileImageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  partnerApplied?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  partnerAvailable?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tailor?: Prisma.TailorUpdateOneWithoutUserNestedInput
@@ -1021,6 +1153,7 @@ export type UserUpdateWithoutNotificationsInput = {
   measurementProfiles?: Prisma.MeasurementProfileUpdateManyWithoutUserNestedInput
   reviewsGiven?: Prisma.ReviewUpdateManyWithoutCustomerNestedInput
   pushPreference?: Prisma.PushPreferenceUpdateOneWithoutUserNestedInput
+  assignedJobs?: Prisma.DeliveryJobUpdateManyWithoutPartnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutNotificationsInput = {
@@ -1032,6 +1165,8 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   cognitoSub?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   profileImageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  partnerApplied?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  partnerAvailable?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tailor?: Prisma.TailorUncheckedUpdateOneWithoutUserNestedInput
@@ -1039,6 +1174,7 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   measurementProfiles?: Prisma.MeasurementProfileUncheckedUpdateManyWithoutUserNestedInput
   reviewsGiven?: Prisma.ReviewUncheckedUpdateManyWithoutCustomerNestedInput
   pushPreference?: Prisma.PushPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  assignedJobs?: Prisma.DeliveryJobUncheckedUpdateManyWithoutPartnerNestedInput
 }
 
 export type UserCreateWithoutPushPreferenceInput = {
@@ -1049,6 +1185,8 @@ export type UserCreateWithoutPushPreferenceInput = {
   role?: $Enums.Role
   cognitoSub?: string | null
   profileImageKey?: string | null
+  partnerApplied?: boolean
+  partnerAvailable?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   tailor?: Prisma.TailorCreateNestedOneWithoutUserInput
@@ -1056,6 +1194,7 @@ export type UserCreateWithoutPushPreferenceInput = {
   measurementProfiles?: Prisma.MeasurementProfileCreateNestedManyWithoutUserInput
   reviewsGiven?: Prisma.ReviewCreateNestedManyWithoutCustomerInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  assignedJobs?: Prisma.DeliveryJobCreateNestedManyWithoutPartnerInput
 }
 
 export type UserUncheckedCreateWithoutPushPreferenceInput = {
@@ -1067,6 +1206,8 @@ export type UserUncheckedCreateWithoutPushPreferenceInput = {
   role?: $Enums.Role
   cognitoSub?: string | null
   profileImageKey?: string | null
+  partnerApplied?: boolean
+  partnerAvailable?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   tailor?: Prisma.TailorUncheckedCreateNestedOneWithoutUserInput
@@ -1074,6 +1215,7 @@ export type UserUncheckedCreateWithoutPushPreferenceInput = {
   measurementProfiles?: Prisma.MeasurementProfileUncheckedCreateNestedManyWithoutUserInput
   reviewsGiven?: Prisma.ReviewUncheckedCreateNestedManyWithoutCustomerInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  assignedJobs?: Prisma.DeliveryJobUncheckedCreateNestedManyWithoutPartnerInput
 }
 
 export type UserCreateOrConnectWithoutPushPreferenceInput = {
@@ -1100,6 +1242,8 @@ export type UserUpdateWithoutPushPreferenceInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   cognitoSub?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   profileImageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  partnerApplied?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  partnerAvailable?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tailor?: Prisma.TailorUpdateOneWithoutUserNestedInput
@@ -1107,6 +1251,7 @@ export type UserUpdateWithoutPushPreferenceInput = {
   measurementProfiles?: Prisma.MeasurementProfileUpdateManyWithoutUserNestedInput
   reviewsGiven?: Prisma.ReviewUpdateManyWithoutCustomerNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  assignedJobs?: Prisma.DeliveryJobUpdateManyWithoutPartnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPushPreferenceInput = {
@@ -1118,6 +1263,8 @@ export type UserUncheckedUpdateWithoutPushPreferenceInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   cognitoSub?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   profileImageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  partnerApplied?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  partnerAvailable?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tailor?: Prisma.TailorUncheckedUpdateOneWithoutUserNestedInput
@@ -1125,6 +1272,105 @@ export type UserUncheckedUpdateWithoutPushPreferenceInput = {
   measurementProfiles?: Prisma.MeasurementProfileUncheckedUpdateManyWithoutUserNestedInput
   reviewsGiven?: Prisma.ReviewUncheckedUpdateManyWithoutCustomerNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  assignedJobs?: Prisma.DeliveryJobUncheckedUpdateManyWithoutPartnerNestedInput
+}
+
+export type UserCreateWithoutAssignedJobsInput = {
+  fullName?: string | null
+  email: string
+  phoneNumber?: string | null
+  passwordHash?: string | null
+  role?: $Enums.Role
+  cognitoSub?: string | null
+  profileImageKey?: string | null
+  partnerApplied?: boolean
+  partnerAvailable?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  tailor?: Prisma.TailorCreateNestedOneWithoutUserInput
+  orders?: Prisma.OrderCreateNestedManyWithoutCustomerInput
+  measurementProfiles?: Prisma.MeasurementProfileCreateNestedManyWithoutUserInput
+  reviewsGiven?: Prisma.ReviewCreateNestedManyWithoutCustomerInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  pushPreference?: Prisma.PushPreferenceCreateNestedOneWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutAssignedJobsInput = {
+  id?: number
+  fullName?: string | null
+  email: string
+  phoneNumber?: string | null
+  passwordHash?: string | null
+  role?: $Enums.Role
+  cognitoSub?: string | null
+  profileImageKey?: string | null
+  partnerApplied?: boolean
+  partnerAvailable?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  tailor?: Prisma.TailorUncheckedCreateNestedOneWithoutUserInput
+  orders?: Prisma.OrderUncheckedCreateNestedManyWithoutCustomerInput
+  measurementProfiles?: Prisma.MeasurementProfileUncheckedCreateNestedManyWithoutUserInput
+  reviewsGiven?: Prisma.ReviewUncheckedCreateNestedManyWithoutCustomerInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  pushPreference?: Prisma.PushPreferenceUncheckedCreateNestedOneWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutAssignedJobsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutAssignedJobsInput, Prisma.UserUncheckedCreateWithoutAssignedJobsInput>
+}
+
+export type UserUpsertWithoutAssignedJobsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutAssignedJobsInput, Prisma.UserUncheckedUpdateWithoutAssignedJobsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutAssignedJobsInput, Prisma.UserUncheckedCreateWithoutAssignedJobsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutAssignedJobsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutAssignedJobsInput, Prisma.UserUncheckedUpdateWithoutAssignedJobsInput>
+}
+
+export type UserUpdateWithoutAssignedJobsInput = {
+  fullName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  cognitoSub?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  profileImageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  partnerApplied?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  partnerAvailable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tailor?: Prisma.TailorUpdateOneWithoutUserNestedInput
+  orders?: Prisma.OrderUpdateManyWithoutCustomerNestedInput
+  measurementProfiles?: Prisma.MeasurementProfileUpdateManyWithoutUserNestedInput
+  reviewsGiven?: Prisma.ReviewUpdateManyWithoutCustomerNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  pushPreference?: Prisma.PushPreferenceUpdateOneWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutAssignedJobsInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  fullName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  cognitoSub?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  profileImageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  partnerApplied?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  partnerAvailable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tailor?: Prisma.TailorUncheckedUpdateOneWithoutUserNestedInput
+  orders?: Prisma.OrderUncheckedUpdateManyWithoutCustomerNestedInput
+  measurementProfiles?: Prisma.MeasurementProfileUncheckedUpdateManyWithoutUserNestedInput
+  reviewsGiven?: Prisma.ReviewUncheckedUpdateManyWithoutCustomerNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  pushPreference?: Prisma.PushPreferenceUncheckedUpdateOneWithoutUserNestedInput
 }
 
 
@@ -1137,6 +1383,7 @@ export type UserCountOutputType = {
   measurementProfiles: number
   reviewsGiven: number
   notifications: number
+  assignedJobs: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1144,6 +1391,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   measurementProfiles?: boolean | UserCountOutputTypeCountMeasurementProfilesArgs
   reviewsGiven?: boolean | UserCountOutputTypeCountReviewsGivenArgs
   notifications?: boolean | UserCountOutputTypeCountNotificationsArgs
+  assignedJobs?: boolean | UserCountOutputTypeCountAssignedJobsArgs
 }
 
 /**
@@ -1184,6 +1432,13 @@ export type UserCountOutputTypeCountNotificationsArgs<ExtArgs extends runtime.Ty
   where?: Prisma.NotificationWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountAssignedJobsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.DeliveryJobWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1194,6 +1449,8 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   role?: boolean
   cognitoSub?: boolean
   profileImageKey?: boolean
+  partnerApplied?: boolean
+  partnerAvailable?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   tailor?: boolean | Prisma.User$tailorArgs<ExtArgs>
@@ -1202,6 +1459,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   reviewsGiven?: boolean | Prisma.User$reviewsGivenArgs<ExtArgs>
   notifications?: boolean | Prisma.User$notificationsArgs<ExtArgs>
   pushPreference?: boolean | Prisma.User$pushPreferenceArgs<ExtArgs>
+  assignedJobs?: boolean | Prisma.User$assignedJobsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -1214,6 +1472,8 @@ export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   role?: boolean
   cognitoSub?: boolean
   profileImageKey?: boolean
+  partnerApplied?: boolean
+  partnerAvailable?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["user"]>
@@ -1227,6 +1487,8 @@ export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   role?: boolean
   cognitoSub?: boolean
   profileImageKey?: boolean
+  partnerApplied?: boolean
+  partnerAvailable?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["user"]>
@@ -1240,11 +1502,13 @@ export type UserSelectScalar = {
   role?: boolean
   cognitoSub?: boolean
   profileImageKey?: boolean
+  partnerApplied?: boolean
+  partnerAvailable?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "fullName" | "email" | "phoneNumber" | "passwordHash" | "role" | "cognitoSub" | "profileImageKey" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "fullName" | "email" | "phoneNumber" | "passwordHash" | "role" | "cognitoSub" | "profileImageKey" | "partnerApplied" | "partnerAvailable" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   tailor?: boolean | Prisma.User$tailorArgs<ExtArgs>
   orders?: boolean | Prisma.User$ordersArgs<ExtArgs>
@@ -1252,6 +1516,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   reviewsGiven?: boolean | Prisma.User$reviewsGivenArgs<ExtArgs>
   notifications?: boolean | Prisma.User$notificationsArgs<ExtArgs>
   pushPreference?: boolean | Prisma.User$pushPreferenceArgs<ExtArgs>
+  assignedJobs?: boolean | Prisma.User$assignedJobsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -1266,6 +1531,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     reviewsGiven: Prisma.$ReviewPayload<ExtArgs>[]
     notifications: Prisma.$NotificationPayload<ExtArgs>[]
     pushPreference: Prisma.$PushPreferencePayload<ExtArgs> | null
+    assignedJobs: Prisma.$DeliveryJobPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
@@ -1276,6 +1542,8 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     role: $Enums.Role
     cognitoSub: string | null
     profileImageKey: string | null
+    partnerApplied: boolean
+    partnerAvailable: boolean
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["user"]>
@@ -1678,6 +1946,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   reviewsGiven<T extends Prisma.User$reviewsGivenArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$reviewsGivenArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReviewPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   notifications<T extends Prisma.User$notificationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$notificationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$NotificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   pushPreference<T extends Prisma.User$pushPreferenceArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$pushPreferenceArgs<ExtArgs>>): Prisma.Prisma__PushPreferenceClient<runtime.Types.Result.GetResult<Prisma.$PushPreferencePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  assignedJobs<T extends Prisma.User$assignedJobsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$assignedJobsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DeliveryJobPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1715,6 +1984,8 @@ export interface UserFieldRefs {
   readonly role: Prisma.FieldRef<"User", 'Role'>
   readonly cognitoSub: Prisma.FieldRef<"User", 'String'>
   readonly profileImageKey: Prisma.FieldRef<"User", 'String'>
+  readonly partnerApplied: Prisma.FieldRef<"User", 'Boolean'>
+  readonly partnerAvailable: Prisma.FieldRef<"User", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"User", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"User", 'DateTime'>
 }
@@ -2241,6 +2512,30 @@ export type User$pushPreferenceArgs<ExtArgs extends runtime.Types.Extensions.Int
    */
   include?: Prisma.PushPreferenceInclude<ExtArgs> | null
   where?: Prisma.PushPreferenceWhereInput
+}
+
+/**
+ * User.assignedJobs
+ */
+export type User$assignedJobsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DeliveryJob
+   */
+  select?: Prisma.DeliveryJobSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the DeliveryJob
+   */
+  omit?: Prisma.DeliveryJobOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DeliveryJobInclude<ExtArgs> | null
+  where?: Prisma.DeliveryJobWhereInput
+  orderBy?: Prisma.DeliveryJobOrderByWithRelationInput | Prisma.DeliveryJobOrderByWithRelationInput[]
+  cursor?: Prisma.DeliveryJobWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.DeliveryJobScalarFieldEnum | Prisma.DeliveryJobScalarFieldEnum[]
 }
 
 /**

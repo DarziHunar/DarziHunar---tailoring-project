@@ -1,5 +1,5 @@
+import {Pressable,Modal, Image, View, Text, ScrollView } from 'react-native';
 import React, { useEffect, useState } from 'react';
-import { Image, View, Text, ScrollView } from 'react-native';
 import { launchImageLibraryAsync } from 'expo-image-picker';
 import { Button } from './OrderTools';
 import { apiRequest } from '../services/api';
@@ -18,6 +18,7 @@ export function Portfolio({
 }) {
   const { accessToken } = useAuth();
   const url = reference ? '/users/me/order-items/' + id + '/references' : '/tailors/' + id + '/portfolio';
+  const [image,preview]=useState('');
   const [items, set] = useState<{ id: number; imageUrl: string }[]>([]),
     [revision, reload] = useState(0),
     [error, fail] = useState('');
@@ -27,6 +28,7 @@ export function Portfolio({
       apiRequest<typeof items>(url, { token: accessToken })
         .then((v) => {
           if (active) {
+            if(!Array.isArray(v))throw Error('Invalid portfolio');
             set(v);
             fail('');
           }
@@ -41,14 +43,15 @@ export function Portfolio({
   if (!accessToken || (!manage && !items.length && !error)) return null;
   return (
     <View style={{ marginVertical: 12 }}>
+    {image&&<Modal visible transparent onRequestClose={()=>preview('')}><View style={{flex:1,backgroundColor:'#20171DEE',justifyContent:'center',padding:22}}><Image source={{uri:image}} style={{width:'100%',height:'78%'}} resizeMode="contain"/><Button title="Close image" run={()=>preview('')}/></View></Modal>}
       <Text style={{ fontSize: 16, fontWeight: '800', color: C.wine }}>
         {reference ? 'Design references' : 'Portfolio'}
       </Text>
       {!!error && <Button title={error + ' · Retry'} run={() => reload(revision + 1)} />}
-      <ScrollView horizontal>
+      <ScrollView horizontal snapToInterval={reference?250:175} decelerationRate="fast" showsHorizontalScrollIndicator={false}>
         {items.map((item) => (
           <View key={item.id} style={{ marginRight: 10, marginTop: 10 }}>
-            <Image
+            <Pressable accessibilityLabel="View larger image" onPress={()=>preview(item.imageUrl)}><Image
               accessibilityLabel={reference ? 'Customer reference' : 'Tailoring sample'}
               source={{ uri: item.imageUrl }}
               resizeMode={reference ? 'contain' : 'cover'}
@@ -59,7 +62,7 @@ export function Portfolio({
                 backgroundColor: C.cream,
               }}
             />
-            {manage && (
+            </Pressable>{manage && (
               <Button
                 title="Remove"
                 run={() =>

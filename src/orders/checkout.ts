@@ -143,66 +143,77 @@ export class CheckoutController {
       throw new ForbiddenException();
     const payment = o.payments[0];
     if (!payment) throw new ConflictException('An invoice is available after payment');
-    const doc = new PDFDocument({ size: 'A4', margin: 44 });
+    const doc = new PDFDocument({ size: 'A4', margin: 32 });
     const chunks: Buffer[] = [];
     const pdf = new Promise<string>((resolve, reject) => {
       doc.on('data', (b) => chunks.push(b));
       doc.on('end', () => resolve(Buffer.concat(chunks).toString('base64')));
       doc.on('error', reject);
     });
-    const clean = (v: string) => v.replace(/[\r\n\t]/g, ' ').slice(0, 78);
-    const name = (o.deliveryDetails as { fullName?: string } | null)?.fullName || o.customer.email;
-    doc
-      .rect(0, 0, 595, 110)
-      .fill('#713B4B')
-      .fillColor('white')
-      .font('Helvetica-Bold')
-      .fontSize(27)
-      .text('DarziHunar', 44, 36);
-    doc.fontSize(11).text('TAILORING    /    INVOICE     DH-' + payment.id, 44, 76);
-    doc
-      .fillColor('#713B4B')
-      .fontSize(15)
-      .text('Order #' + id + '     /     Payment created (UTC)    ' + payment.createdAt.toISOString().slice(0, 10), 44, 140);
-    doc
-      .font('Helvetica')
-      .fontSize(11)
-      .fillColor('#392B30')
-      .moveDown()
-      .text('Customer     ' + clean(name))
-      .text('Atelier          ' + clean(o.tailor.shopName) + '   /   #' + o.tailorId);
-    doc
-      .moveDown(2)
-      .font('Helvetica-Bold')
-      .text('GARMENT                                      QUANTITY                       PRICE (INR)')
-      .moveDown();
-    doc.font('Helvetica');
-    for (const item of o.items) {
-      const y = doc.y;
-      doc.text(clean(item.garmentType), 44, y, { width: 205, height: 31, ellipsis: true });
-      doc.text(String(item.quantity), 261, y);
-      doc.text(o.items.length === 1 ? String(o.totalAmount + o.discount) : 'Bundled', 391, y);
-      doc.y = y + 33;
+    const ink='#33242A',wine='#713B4B',muted='#705F64',line='#EADFE2',rose='#F9F2F3';
+    const cash=(n:number)=>n.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+    const clean=(s:unknown)=>String(s??'').replace(/[\r\n\t]+/g,' ').trim();
+    function label(value:unknown,x:number,y:number,width:number,size=10,color=ink,bold=false,right=false,height=18){
+      doc.font(bold?'Helvetica-Bold':'Helvetica').fontSize(size).fillColor(color)
+        .text(clean(value),x,y,{width,height,ellipsis:true,align:right?'right':'left',lineGap:1});
     }
-    const y = doc.y + 10;
-    doc.moveTo(44, y).lineTo(550, y).strokeColor('#CDBDB4').stroke();
-    doc
-      .text('Quoted subtotal     ' + (o.totalAmount + o.discount) + ' INR', 44, y + 17)
-      .text('Discount                ' + o.discount + ' INR  ' + (o.couponCode || ''))
-      .text('Tax and delivery    No separate charges');
-    doc
-      .moveDown()
-      .fillColor('#713B4B')
-      .font('Helvetica-Bold')
-      .fontSize(18)
-      .text('Total    INR ' + o.totalAmount);
-    doc
-      .moveDown()
-      .fontSize(11)
-      .text(payment.method + '   /   ' + payment.status + '   /   Payment #' + payment.id);
-    doc.font('Helvetica').fontSize(10).fillColor('#392B30');
-    if (payment.providerPaymentId) doc.text('Payment reference    ' + clean(payment.providerPaymentId));
-    if (payment.refundState) doc.text('Refund    ' + payment.refundState + '    ' + (payment.refundId || ''));
+    const rule=(y:number)=>doc.moveTo(40,y).lineTo(555,y).strokeColor(line).lineWidth(.7).stroke();
+    const addr=(o.deliveryDetails??{}) as Record<string,string>;
+    const subtotal=o.totalAmount+o.discount;
+    const date=(d:Date)=>d.toLocaleDateString('en-GB',{timeZone:'Asia/Kolkata',day:'2-digit',month:'short',year:'numeric'});
+    const issued=payment.confirmedAt??payment.createdAt;
+    const totalPages=Math.ceil(o.items.length/6)||1;
+    for(let page=0;page<totalPages;page++){
+      if(page)doc.addPage();
+      doc.rect(0,0,595.28,7).fill(wine);
+      label('DarziHunar.',40,38,280,27,wine,true,false,34);
+      label('C U S T O M    T A I L O R I N G',42,75,240,8,muted,true);
+      label('INVOICE',320,39,235,18,ink,true,true,24);
+      label('DH-'+String(payment.id).padStart(6,'0')+'    /    '+date(issued),300,68,255,11,wine,true,true);
+      rule(103);
+      label('DELIVER TO',40,122,250,9,wine,true);
+      label(addr.fullName||o.customer.email,40,142,253,13,ink,true);
+      label([addr.addressLine1,addr.addressLine2,addr.city,addr.state,addr.postalCode,addr.country].filter(Boolean).join(', '),40,164,244,10,muted,false,false,47);
+      label(addr.phone,40,214,244,10,muted);
+      label('TAILOR',316,122,235,9,wine,true);
+      label(o.tailor.shopName,316,142,238,13,ink,true,false,35);
+      label('Studio #'+o.tailorId,316,182,230,10,muted);
+      label('Order #'+o.id,316,205,230,12,ink,true);
+      doc.roundedRect(40,244,515,32,6).fill(wine);
+      for(const [name,x,w] of [['GARMENT / DETAILS',52,210],['QTY',270,38],['UNIT (INR)',315,105],['AMOUNT (INR)',425,117]] as const)
+        label(name,x,256,w,9,'white',true,x>52);
+      let y=287;
+      for(const item of o.items.slice(page*6,page*6+6)){
+        label(item.garmentType,52,y,212,11,ink,true);
+        label([item.designType,item.fabric,item.sizeLabel].filter(Boolean).join('  /  '),52,y+16,212,9,muted);
+        label(item.quantity,270,y,38,11,ink,false,true);
+        const single=o.items.length===1;
+        label(single&&item.quantity&&subtotal*100%item.quantity===0?cash(subtotal/item.quantity):'—',315,y,105,10,ink,false,true);
+        label(single?cash(subtotal):'Bundled',425,y,117,11,ink,true,true);
+        rule(y+33); y+=42;
+      }
+      if(page===totalPages-1){
+        y+=12;
+        doc.roundedRect(40,y,515,155,10).fill(rose);
+        label('PAYMENT',54,y+15,212,9,wine,true);
+        label(payment.method+'  /  '+payment.status,54,y+36,218,11,ink,true);
+        label(payment.providerPaymentId||'Payment #'+payment.id,54,y+55,220,10,muted);
+        label(payment.confirmedAt?'Confirmed '+date(payment.confirmedAt):'Created '+date(payment.createdAt),54,y+75,222,10,muted);
+        if(payment.refundState)label('Refund '+payment.refundState+' '+(payment.refundId||''),54,y+97,230,9,wine,true,false,30);
+        const summary=[['Subtotal',cash(subtotal)],['Coupon',o.couponCode||'—'],['Discount',o.discount?'- '+cash(o.discount):cash(0)],['Tax','Not itemised'],['Delivery','Not itemised']];
+        summary.forEach(([name,value],i)=>{
+          label(name,300,y+14+i*20,72,10,muted);
+          label(value,365,y+14+i*20,176,name==='Coupon'?9:10,ink,true,true);
+        });
+        label('Total (INR)',300,y+122,95,13,wine,true);
+        label(cash(o.totalAmount),392,y+120,149,16,wine,true,true,23);
+        if(o.items.length>1)label('Your tailor quoted one price for the full order.',40,y+165,510,10,muted);
+      }else label('Garments continue on the next page.',40,y+12,360,10,muted);
+      rule(746);
+      label('Thank you for choosing DarziHunar.',40,761,395,12,wine,true);
+      label('For help, open My Orders and select this order.',40,781,420,9,muted);
+      label((page+1)+' / '+totalPages,485,768,69,10,muted,false,true);
+    }
     doc.end();
     return { pdf: await pdf };
   }

@@ -1,25 +1,18 @@
-import React from "react";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { Text, View } from "react-native";
-import AuthButton from "../components/AuthButton";
-import { C } from "../theme/colors";
-
-type Props = { onLogin: () => void; onSignup: () => void };
-
-export default function WelcomePage({ onLogin, onSignup }: Props) {
-  return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>
-      <View style={{ flex: 1, padding: 24, justifyContent: "center" }}>
-        <View style={{ alignItems: "center", marginBottom: 52 }}>
-          <Text style={{ fontSize: 42, fontWeight: "800", color: C.wine }}>DarziHunar<Text style={{ color: C.gold }}>.</Text></Text>
-          <Text style={{ color: C.muted, fontSize: 10, letterSpacing: 2, marginTop: 8 }}>YOUR STYLE, PERFECTLY STITCHED</Text>
-          <Text style={{ fontSize: 55, marginTop: 48 }}>✂️</Text>
-          <Text style={{ fontSize: 25, fontWeight: "800", color: C.wine, marginTop: 20, textAlign: "center" }}>Welcome to DarziHunar</Text>
-          <Text style={{ color: C.muted, textAlign: "center", marginTop: 10, lineHeight: 22 }}>Find your style, connect with skilled tailors, and get the perfect fit.</Text>
-        </View>
-        <AuthButton title="Login" onPress={onLogin} />
-        <AuthButton title="Create Account" outline onPress={onSignup} />
-      </View>
-    </SafeAreaView>
-  );
+import React from 'react';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { Text,Image,ScrollView } from 'react-native';
+import AuthButton from '../components/AuthButton';
+import {Wordmark} from '../components/Atelier';
+import Reveal from '../components/Reveal';
+import { C } from '../theme/colors';
+export default function WelcomePage({onLogin,onSignup}:{onLogin:()=>void;onSignup:()=>void}){
+ return <SafeAreaView style={{flex:1,backgroundColor:C.bg}}><ScrollView contentContainerStyle={{flexGrow:1,padding:22,width:'100%',maxWidth:540,alignSelf:'center',justifyContent:'center'}}>
+ <Wordmark large/>
+ <Reveal delay={90} style={{marginVertical:22,backgroundColor:'#E8B181',height:305,borderRadius:26,overflow:'hidden'}}>
+ <Image source={require('../../assets/images/atelier.png')} style={{height:'100%',width:'100%'}} resizeMode="cover" accessibilityLabel="Detail of a gold embroidered kurta"/>
+ </Reveal>
+ <Text style={{fontSize:31,fontWeight:'800',letterSpacing:-1,color:C.wine}}>Made to fit you.</Text>
+ <Text style={{fontSize:15,color:C.muted,lineHeight:22,marginTop:7,marginBottom:14}}>Meet local tailors, explore designs and keep your measurements ready for your next piece.</Text>
+ <AuthButton title="Sign in" onPress={onLogin}/><AuthButton title="Create an account" outline onPress={onSignup}/>
+ </ScrollView></SafeAreaView>
 }

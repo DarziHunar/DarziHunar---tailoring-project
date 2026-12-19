@@ -1,3 +1,5 @@
+import Icon from '@expo/vector-icons/MaterialCommunityIcons';
+import { useReducedMotion } from 'react-native-reanimated';
 import * as Store from 'expo-secure-store';
 import { requireOptionalNativeModule } from 'expo';
 import { Alert } from '../utils/appAlert';
@@ -17,7 +19,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../context/AuthContext';
-import { aiService, type AssistantMessage } from '../services/aiService';
+import { streamChat, type AssistantMessage } from '../services/aiService';
 import { C } from '../theme/colors';
 
 type Props = { visible: boolean; onClose: () => void };
@@ -32,11 +34,17 @@ type MarkdownBlock =
   | { type: 'divider' };
 
 const QUICK_PROMPTS = [
+  'How do I take accurate measurements?',
+  'Suggest a shirt design and collar.',
+  'How do I choose a garment and fit?',
+  'What does my payment status mean?',
   'How do I download my invoice?',
   'Where can I apply a coupon?',
   'How do I find a tailor near me?',
   'How can I save my measurements?',
-  'Which fabrics can I choose?',
+  'Which garment suits a summer wedding?',
+  'Suggest breathable fabrics and simple designs.',
+  'Can I cancel and track a refund?',
   'How do I pay for an order?',
   'How do I update my profile photo?',
   'Where can I check my orders?',
@@ -380,6 +388,44 @@ function MarkdownContent({ content }: { content: string }) {
   );
 }
 
+export function Ask({ floating = false }: { floating?: boolean }) {
+  const [open, set] = useState(false);
+  const safe = useSafeAreaInsets();
+  return (
+    <>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Open DarziHunar AI"
+        onPress={() => set(true)}
+        style={({ pressed }) => [
+          {
+            alignItems: 'center',
+            justifyContent: 'center',
+            backgroundColor: C.wine,
+            flexDirection: 'row',
+            gap: 7,
+            borderRadius: 26,
+            minWidth: 42,
+            minHeight: 42,
+            opacity: pressed ? 0.75 : 1,
+          },
+          floating && {
+            position: 'absolute',
+            bottom: 84 + safe.bottom,
+            right: 18,
+            paddingHorizontal: 17,
+            height: 48,
+            elevation: 5,
+          },
+        ]}
+      >
+        <Icon name="creation" size={20} color="#F8D7B6" />
+        {floating && <Text style={{ color: 'white', fontWeight: '700' }}>Ask Darzi</Text>}
+      </Pressable>
+      <ChatAssistant visible={open} onClose={() => set(false)} />
+    </>
+  );
+}
 export default function ChatAssistant(props: Props) {
   const { user } = useAuth();
   return user ? <Conversation key={user.id} {...props} historyKey={'dh.chat.' + user.id} /> : null;
@@ -389,10 +435,34 @@ function Conversation({ visible, onClose, historyKey }: Props & { historyKey: st
   const [ready, loaded] = useState(Platform.OS === 'web');
   const [warning, warn] = useState('');
   const [copied, copy] = useState(-1);
-  const { accessToken } = useAuth();
+  const { accessToken, user } = useAuth();
+  const motion = useReducedMotion();
+  const follow = useRef(true),
+    request = useRef<AbortController | null>(null);
+  const [jump, jumpSet] = useState(false);
+  const [partial, display] = useState('');
+  const [problem, describe] = useState('');
+  const prompts =
+    user?.role === 'ADMIN'
+      ? [
+          'How do I verify a tailor?',
+          'How do I review a refund?',
+          'How do I moderate reviews?',
+          'How can I send an announcement?',
+        ]
+      : user?.role === 'TAILOR'
+        ? [
+            'How do I quote an order?',
+            'How can customers discover my shop?',
+            'How do I check a design reference?',
+            'What do I do when a garment is ready?',
+          ]
+        : QUICK_PROMPTS;
+  useEffect(() => () => request.current?.abort(), []);
   const insets = useSafeAreaInsets();
   const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const [dragY] = useState(() => new Animated.Value(0));
+  const [confirmClear, confirm] = useState(false);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [sheetMode, setSheetMode] = useState<SheetMode>('expanded');
@@ -400,7 +470,11 @@ function Conversation({ visible, onClose, historyKey }: Props & { historyKey: st
     {
       role: 'assistant',
       content:
-        'Hello! I’m the DarziHunar AI assistant. Ask me about finding tailors, styles, measurements, orders or payments.',
+        user?.role === 'ADMIN'
+          ? 'Which part of the marketplace are you managing?'
+          : user?.role === 'TAILOR'
+            ? 'Need help with a quote, a design or your shop?'
+            : 'What are you making? Tell me the occasion, style or fabric you have in mind.',
     },
   ]);
 
@@ -448,23 +522,35 @@ function Conversation({ visible, onClose, historyKey }: Props & { historyKey: st
       onPanResponderRelease: (_event, gesture) => {
         if (gesture.dy < -45) setSheetMode('expanded');
         if (gesture.dy > 45) setSheetMode('compact');
+        if (motion) {
+          dragY.setValue(0);
+          return;
+        }
         Animated.spring(dragY, { toValue: 0, useNativeDriver: true, bounciness: 4 }).start();
       },
       onPanResponderTerminate: () => {
+        if (motion) {
+          dragY.setValue(0);
+          return;
+        }
         Animated.spring(dragY, { toValue: 0, useNativeDriver: true }).start();
       },
     }),
   );
 
-  useEffect(() => {
-    if (!visible) return;
-    const timer = setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 150);
-    return () => clearTimeout(timer);
-  }, [visible, messages, loading, sheetMode]);
-
+  const latest = (animated = false) => {
+    follow.current = true;
+    jumpSet(false);
+    scrollRef.current?.scrollToEnd({ animated: animated && !motion });
+  };
+  const [more, moreSet] = useState(false);
   const sendQuestion = async (question: string) => {
     const value = question.trim();
-    if (!ready || !value || loading) return;
+    if (!ready || !value || loading || request.current) return;
+    latest();
+    confirm(false);
+    copy(-1);
+    describe('');
     fail('');
 
     if (!accessToken) {
@@ -481,30 +567,58 @@ function Conversation({ visible, onClose, historyKey }: Props & { historyKey: st
     setMessages(next);
     setInput('');
     setLoading(true);
-
+    const controller = new AbortController();
+    request.current = controller;
+    const timeout = setTimeout(() => controller.abort(), 40000);
     try {
-      const response = await aiService.chat(next, accessToken);
-      if (!response.answer?.trim()) throw Error('No response');
-      const complete: AssistantMessage[] = [...next, { role: 'assistant', content: response.answer }];
+      const answer = await streamChat(next.slice(1), accessToken, controller.signal, display);
+      if (controller.signal.aborted) throw Error();
+      const complete: AssistantMessage[] = [...next, { role: 'assistant', content: answer }];
       setMessages(complete);
       await saveHistory(complete);
-    } catch {
+    } catch (error) {
       setMessages(messages);
       fail(value);
+      describe(
+        error instanceof Error && error.message === '429'
+          ? 'The assistant is busy. Wait a moment before retrying.'
+          : error instanceof Error && error.message === '401'
+            ? 'Please sign in again.'
+            : 'Reply interrupted. Check your connection and try again.',
+      );
     } finally {
+      clearTimeout(timeout);
+      request.current = null;
+      display('');
       setLoading(false);
     }
   };
-
+  const [rise] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    if (!visible || motion) return;
+    rise.setValue(0);
+    const enter = Animated.spring(rise, {
+      toValue: 1,
+      stiffness: 205,
+      damping: 23,
+      mass: 0.86,
+      useNativeDriver: true,
+    });
+    enter.start();
+    return () => enter.stop();
+  }, [visible, motion, rise]);
   const bottomSafePadding = Math.max(insets.bottom, Platform.OS === 'android' ? 14 : 10);
-  const panelHeight = sheetMode === 'expanded' ? '88%' : '54%';
+  const panelHeight = sheetMode === 'expanded' ? '90%' : '60%';
 
   return (
     <Modal
       visible={visible}
       transparent
-      animationType="slide"
-      onRequestClose={onClose}
+      animationType={motion ? 'none' : 'fade'}
+      onRequestClose={() => {
+        confirm(false);
+        onClose();
+      }}
       statusBarTranslucent={false}
       navigationBarTranslucent={false}
     >
@@ -526,7 +640,13 @@ function Conversation({ visible, onClose, historyKey }: Props & { historyKey: st
             paddingHorizontal: 16,
             paddingBottom: bottomSafePadding,
             overflow: 'hidden',
-            transform: [{ translateY: dragY }],
+            width: '100%',
+            maxWidth: 680,
+            alignSelf: 'center',
+            transform: [
+              { translateY: dragY },
+              { translateY: motion ? 0 : rise.interpolate({ inputRange: [0, 1], outputRange: [150, 0] }) },
+            ],
           }}
         >
           {/* Drag this handle down to compact the sheet or up to expand it. */}
@@ -550,15 +670,37 @@ function Conversation({ visible, onClose, historyKey }: Props & { historyKey: st
               flexShrink: 0,
             }}
           >
-            <View style={{ flex: 1, paddingRight: 12 }}>
+            <View
+              style={{
+                width: 38,
+                height: 38,
+                borderRadius: 14,
+                backgroundColor: C.wine,
+                alignItems: 'center',
+                justifyContent: 'center',
+                marginRight: 10,
+              }}
+            >
+              <Icon name="creation" size={22} color="#F8D7B6" />
+            </View>
+            <View style={{ flex: 1, paddingRight: 4 }}>
               <Text style={{ color: C.wine, fontSize: 18, fontWeight: '900' }}>DarziHunar AI</Text>
               <Text style={{ color: C.muted, fontSize: 10, marginTop: 3 }}>
-                Groq-powered assistant · Ask about the app
+                {user?.role === 'ADMIN'
+                  ? 'Marketplace support'
+                  : user?.role === 'TAILOR'
+                    ? 'Workshop assistant'
+                    : 'Style & fitting guide'}
               </Text>
             </View>
             <Pressable
               disabled={loading || !ready}
               onPress={() => {
+                if (!confirmClear) {
+                  confirm(true);
+                  return;
+                }
+                confirm(false);
                 setMessages(messages.slice(0, 1));
                 fail('');
                 copy(-1);
@@ -566,7 +708,7 @@ function Conversation({ visible, onClose, historyKey }: Props & { historyKey: st
               }}
               style={{ padding: 10 }}
             >
-              <Text style={{ color: C.wine }}>Clear</Text>
+              <Text style={{ color: C.wine }}>{confirmClear ? 'Confirm' : 'Clear'}</Text>
             </Pressable>
             <Pressable
               onPress={() => setSheetMode((current) => (current === 'expanded' ? 'compact' : 'expanded'))}
@@ -580,7 +722,10 @@ function Conversation({ visible, onClose, historyKey }: Props & { historyKey: st
               </Text>
             </Pressable>
             <Pressable
-              onPress={onClose}
+              onPress={() => {
+                confirm(false);
+                onClose();
+              }}
               hitSlop={12}
               accessibilityRole="button"
               accessibilityLabel="Close assistant"
@@ -589,29 +734,55 @@ function Conversation({ visible, onClose, historyKey }: Props & { historyKey: st
             </Pressable>
           </View>
 
+          {confirmClear && (
+            <View
+              style={{
+                backgroundColor: C.cream,
+                padding: 12,
+                borderRadius: 12,
+                flexDirection: 'row',
+                alignItems: 'center',
+              }}
+            >
+              <Text style={{ flex: 1, color: C.text }}>Clear this conversation from this device?</Text>
+              <Pressable onPress={() => confirm(false)} style={{ padding: 10 }}>
+                <Text style={{ color: C.wine, fontWeight: '700' }}>Keep chat</Text>
+              </Pressable>
+            </View>
+          )}
           <ScrollView
+            onLayout={() => {
+              if (visible && follow.current) scrollRef.current?.scrollToEnd({ animated: false });
+            }}
             ref={scrollRef}
             style={{ flex: 1, minHeight: 0 }}
-            contentContainerStyle={{ paddingTop: 12, paddingBottom: 10, gap: 2 }}
+            contentContainerStyle={{ paddingTop: 12, paddingBottom: 10, gap: 10 }}
             keyboardShouldPersistTaps="handled"
             keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
             showsVerticalScrollIndicator={false}
-            onContentSizeChange={() => scrollRef.current?.scrollToEnd({ animated: true })}
+            onScroll={({ nativeEvent: e }) => {
+              const close = e.contentSize.height - e.contentOffset.y - e.layoutMeasurement.height < 60;
+              follow.current = close;
+              jumpSet(!close);
+            }}
+            scrollEventThrottle={80}
+            onContentSizeChange={() => {
+              if (follow.current) scrollRef.current?.scrollToEnd({ animated: false });
+            }}
           >
             {messages.map((message, index) => (
               <View
-                key={`${index}-${message.role}`}
+                key={index}
                 style={{
                   alignSelf: message.role === 'user' ? 'flex-end' : 'flex-start',
-                  backgroundColor: message.role === 'user' ? C.wine : C.card,
-                  borderWidth: message.role === 'assistant' ? 1 : 0,
-                  borderColor: C.border,
-                  borderRadius: 18,
-                  borderBottomLeftRadius: message.role === 'assistant' ? 4 : 18,
-                  borderBottomRightRadius: message.role === 'user' ? 4 : 18,
-                  padding: 14,
                   maxWidth: '92%',
-                  marginBottom: 9,
+                  borderRadius: 21,
+                  borderBottomLeftRadius: message.role === 'assistant' ? 4 : 21,
+                  borderBottomRightRadius: message.role === 'user' ? 4 : 21,
+                  padding: 15,
+                  backgroundColor: message.role === 'user' ? C.wine : 'white',
+                  borderWidth: 1,
+                  borderColor: message.role === 'user' ? C.wine : C.border,
                 }}
               >
                 {message.role === 'assistant' ? (
@@ -639,122 +810,134 @@ function Conversation({ visible, onClose, historyKey }: Props & { historyKey: st
                     )}
                   </>
                 ) : (
-                  <Text selectable style={{ color: '#FFFFFF', fontSize: 13, lineHeight: 20 }}>
+                  <Text selectable style={{ fontSize: 15, lineHeight: 22, color: 'white' }}>
                     {message.content}
                   </Text>
                 )}
               </View>
             ))}
-
-            {!!warning && <Text style={{ color: C.muted }}>{warning}</Text>}
+            {loading && (
+              <View
+                accessibilityLiveRegion="polite"
+                style={{ backgroundColor: C.card, borderRadius: 18, padding: 14, marginRight: 12 }}
+              >
+                {partial ? (
+                  <Text style={{ color: C.text, fontSize: 15, lineHeight: 23 }}>{partial}</Text>
+                ) : (
+                  <View style={{ flexDirection: 'row', gap: 10 }}>
+                    <ActivityIndicator color={C.wine} />
+                    <Text style={{ color: C.muted }}>Writing a reply…</Text>
+                  </View>
+                )}
+              </View>
+            )}
             {!!failed && (
-              <View style={{ padding: 14, backgroundColor: C.cream, borderRadius: 12 }}>
-                <Text style={{ color: C.text }}>{failed}</Text>
-                <Text style={{ color: C.wine }}>
-                  No reply received. Check your connection or sign in again.
+              <View style={{ padding: 14, backgroundColor: C.cream, borderRadius: 16 }}>
+                <Text selectable style={{ fontWeight: '600', color: C.wine }}>
+                  {failed}
                 </Text>
-                <Pressable style={{ padding: 12 }} onPress={() => void sendQuestion(failed)}>
-                  <Text style={{ color: C.wine, fontWeight: '800' }}>Retry question</Text>
+                <Text style={{ marginVertical: 9, color: C.text }}>{problem}</Text>
+                <Pressable onPress={() => void sendQuestion(failed)}>
+                  <Text style={{ color: C.wine, fontWeight: '800' }}>Retry question ↗</Text>
                 </Pressable>
               </View>
             )}
-            {loading && (
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, padding: 10 }}>
-                <ActivityIndicator size="small" color={C.wine} />
-                <Text style={{ color: C.muted, fontSize: 12 }}>DarziHunar is typing…</Text>
-              </View>
-            )}
-
-            {messages.length === 1 && (
-              <View style={{ marginTop: 4, marginBottom: 10 }}>
-                <Text style={{ color: C.muted, fontSize: 11, fontWeight: '800', marginBottom: 8 }}>
-                  QUICK QUESTIONS
-                </Text>
-                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-                  {QUICK_PROMPTS.map((question) => (
-                    <Pressable
-                      key={question}
-                      onPress={() => {
-                        void sendQuestion(question);
-                      }}
-                      style={{
-                        backgroundColor: C.card,
-                        borderWidth: 1,
-                        borderColor: C.border,
-                        borderRadius: 18,
-                        paddingHorizontal: 11,
-                        paddingVertical: 9,
-                      }}
-                    >
-                      <Text style={{ color: C.wine, fontSize: 11, fontWeight: '700' }}>{question}</Text>
-                    </Pressable>
-                  ))}
-                </View>
+            {!loading && (
+              <View style={{ marginVertical: 8 }}>
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => moreSet(!more)}
+                  style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 12 }}
+                >
+                  <Text style={{ color: C.muted, fontWeight: '700', fontSize: 12, letterSpacing: 1 }}>
+                    SUGGESTIONS
+                  </Text>
+                  <Text style={{ color: C.wine }}>{more ? 'Show less' : 'View all'}</Text>
+                </Pressable>
+                {prompts.slice(0, more ? prompts.length : messages.length === 1 ? 4 : 0).map((q, i) => (
+                  <Pressable
+                    key={q}
+                    disabled={!ready}
+                    onPress={() => void sendQuestion(q)}
+                    style={({ pressed }) => ({
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      gap: 10,
+                      marginBottom: 7,
+                      borderRadius: 15,
+                      borderWidth: 1,
+                      borderColor: C.border,
+                      padding: 13,
+                      backgroundColor: pressed ? C.cream : C.card,
+                    })}
+                  >
+                    <Icon
+                      name={(['tape-measure', 'hanger', 'palette-outline', 'wallet-outline'] as const)[i % 4]}
+                      color={C.gold}
+                      size={19}
+                    />
+                    <Text style={{ color: C.wine, fontWeight: '600', flex: 1 }}>{q}</Text>
+                    <Icon name="arrow-top-right" size={16} color={C.wine} />
+                  </Pressable>
+                ))}
               </View>
             )}
           </ScrollView>
-
+          {jump && (
+            <Pressable
+              onPress={() => latest(true)}
+              style={{ alignSelf: 'center', backgroundColor: C.cream, padding: 8, borderRadius: 20 }}
+            >
+              <Text style={{ color: C.wine }}>↓ Latest reply</Text>
+            </Pressable>
+          )}
+          {!!warning && <Text style={{ color: C.muted }}>{warning}</Text>}
           <View
             style={{
               flexDirection: 'row',
+              backgroundColor: C.card,
+              borderColor: C.border,
+              borderWidth: 1,
+              borderRadius: 24,
+              padding: 6,
               alignItems: 'flex-end',
-              gap: 8,
-              paddingTop: 10,
-              paddingBottom: 2,
-              minHeight: 62,
-              flexShrink: 0,
-              backgroundColor: C.bg,
+              gap: 6,
             }}
           >
             <TextInput
               value={input}
               onChangeText={setInput}
-              editable={ready && !loading}
-              placeholder="Ask about styles, tailors, measurements…"
-              placeholderTextColor={C.muted}
-              onFocus={() => setSheetMode('expanded')}
-              onSubmitEditing={() => {
-                void sendQuestion(input);
-              }}
-              returnKeyType="send"
-              blurOnSubmit={false}
+              accessibilityLabel="Your question"
               multiline
-              maxLength={2000}
-              textAlignVertical="top"
+              maxLength={1200}
+              placeholder="Ask about fit, styles or orders…"
+              placeholderTextColor={C.muted}
               style={{
                 flex: 1,
-                minHeight: 50,
-                maxHeight: 100,
-                backgroundColor: C.card,
-                borderWidth: 1,
-                borderColor: C.border,
-                borderRadius: 13,
-                paddingHorizontal: 13,
-                paddingVertical: 12,
+                minHeight: 44,
+                maxHeight: 110,
+                paddingHorizontal: 11,
+                paddingVertical: 11,
                 color: C.text,
-                fontSize: 14,
+                fontSize: 15,
               }}
             />
             <Pressable
-              disabled={!ready || loading || !input.trim()}
-              onPress={() => {
-                void sendQuestion(input);
-              }}
-              accessibilityRole="button"
+              disabled={!ready || !input.trim() || loading}
+              onPress={() => void sendQuestion(input)}
               accessibilityLabel="Send message"
               style={{
-                minHeight: 50,
-                justifyContent: 'center',
-                alignItems: 'center',
-                backgroundColor: C.wine,
-                borderRadius: 12,
-                paddingHorizontal: 16,
-                opacity: loading || !input.trim() ? 0.5 : 1,
+                padding: 11,
+                borderRadius: 24,
+                backgroundColor: input.trim() && !loading ? C.wine : C.cream,
               }}
             >
-              <Text style={{ color: '#FFFFFF', fontWeight: '900' }}>Send</Text>
+              <Icon name="arrow-up" size={22} color={input.trim() && !loading ? 'white' : C.wine} />
             </Pressable>
           </View>
+          <Text style={{ color: C.muted, fontSize: 11, textAlign: 'center', marginTop: 6 }}>
+            AI guidance only · Never share passwords or payment details
+          </Text>
         </Animated.View>
       </KeyboardAvoidingView>
     </Modal>

@@ -20,6 +20,7 @@ export class NotificationsService {
 
   findForUser(userId: number) {
     return this.prisma.notification.findMany({
+      omit:{pushNext:true,pushTicket:true,pushError:true,pushAttempts:true},
       where: { userId }, orderBy: { createdAt: 'desc' }, take: 100,
     });
   }

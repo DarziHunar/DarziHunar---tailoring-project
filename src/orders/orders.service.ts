@@ -1,3 +1,4 @@
+import { gateDispatch, requestPlan, jobSummary } from './schedule';
 import { STYLE_CATALOGUE } from '../styles/styles.service';
 import { lockOrder, queueRefund } from '../payments/refunds';
 import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
@@ -57,21 +58,30 @@ export class OrdersService {
       const style = STYLE_CATALOGUE.find(
         (s) => s.name === item.garmentType.trim() && (!item.audience || s.audience === item.audience),
       );
-      if (hidden.some((c) => c.key === style?.garmentType || c.key === item.garmentType.toUpperCase()))
+      if (
+        hidden.some(
+          (c) =>
+            c.key === style?.id || c.key === style?.garmentType || c.key === item.garmentType.toUpperCase(),
+        )
+      )
         throw new BadRequestException('This category is paused');
-      if (item.audience && !style && STYLE_CATALOGUE.some(s=>s.name===item.garmentType.trim()))
+      if (item.audience && !style && STYLE_CATALOGUE.some((s) => s.name === item.garmentType.trim()))
         throw new BadRequestException('Garment does not match the selected customer group');
       const group = item.audience || style?.audience;
-      if (!tailor.audiences.length || (group && !tailor.audiences.some(a=>a===group)))
+      if (!tailor.audiences.length || (group && !tailor.audiences.some((a) => a === group)))
         throw new BadRequestException('Choose an audience served by this tailor');
       if (style && style.measurementFields.some((f) => typeof item.measurements?.[f.key] !== 'number'))
         throw new BadRequestException('Missing garment measurements');
       if (item.measurementProfileId) {
         const profile = await this.prisma.measurementProfile.findFirst({
           where: { id: item.measurementProfileId, userId: customer.sub },
-          select: { garmentType: true },
+          select: { garmentType: true, audience: true },
         });
-        if (!profile || (style && style.garmentType !== profile.garmentType))
+        if (
+          !profile ||
+          (profile.audience && profile.audience !== group) ||
+          (style && style.garmentType !== profile.garmentType)
+        )
           throw new BadRequestException('Choose a matching measurement profile');
       }
       const entries = Object.entries(item.measurements ?? {});
@@ -125,6 +135,9 @@ export class OrdersService {
         customerId: customer.sub,
         tailorId: tailor.id,
         totalAmount,
+        ...(dto.schedule
+          ? { deliveryPlan: requestPlan(dto.schedule) as unknown as Prisma.InputJsonObject }
+          : {}),
         deliveryDetails: {
           fullName: dto.deliveryDetails.fullName,
           phone: dto.deliveryDetails.phone,
@@ -167,6 +180,14 @@ export class OrdersService {
         { orderId: createdOrder.id },
       ),
     ]);
+    if (dto.schedule)
+      await this.notifications.createSafely(
+        tailor.userId,
+        'Schedule requested',
+        'Review the requested handoff times before quoting.',
+        'DELIVERY_REQUESTED',
+        { orderId: createdOrder.id },
+      );
     return createdOrder;
   }
 
@@ -191,14 +212,20 @@ export class OrdersService {
       throw new BadRequestException('This order has already been paid');
     }
 
-    const updatedOrder = await this.prisma.order.update({
-      where: { id, status: OrderStatus.PENDING },
-      data: {
-        totalAmount: dto.amount,
-        status: OrderStatus.ACCEPTED,
-      },
-      omit: { supportRequest: true, supportReply: true },
-      include: this.orderInclude(),
+    const updatedOrder = await this.prisma.$transaction(async (tx) => {
+      await lockOrder(tx, id);
+      await gateDispatch(tx, id, 'ACCEPTED');
+      const latest = await tx.order.findUniqueOrThrow({ where: { id }, select: { status: true } });
+      if (latest.status !== 'PENDING') throw new BadRequestException('Order already reviewed.');
+      return tx.order.update({
+        where: { id, status: OrderStatus.PENDING },
+        data: {
+          totalAmount: dto.amount,
+          status: OrderStatus.ACCEPTED,
+        },
+        omit: { supportRequest: true, supportReply: true },
+        include: this.orderInclude(),
+      });
     });
     await this.notifications.createSafely(
       order.customerId,
@@ -311,6 +338,7 @@ export class OrdersService {
       throw new BadRequestException('Provide a cancellation or rejection reason');
     return this.prisma.$transaction(async (tx) => {
       await lockOrder(tx, id);
+      await gateDispatch(tx, id, newStatus);
       const changed = await tx.order.updateMany({
         where: { id, status: order.status },
         data: {
@@ -399,6 +427,7 @@ export class OrdersService {
 
   private orderInclude() {
     return {
+      deliveryJobs: { select: jobSummary },
       items: true,
       tailor: {
         select: {

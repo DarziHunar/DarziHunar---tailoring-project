@@ -202,6 +202,7 @@ export class PaymentsService {
         where: { id, orderId, amount: order.totalAmount, status: { in: ['PENDING', 'FAILED'] } },
         data: {
           status: 'SUCCESS',
+          confirmedAt: new Date(),
           providerReference: providerPaymentId,
           providerPaymentId,
           providerSignature,

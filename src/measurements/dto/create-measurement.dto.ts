@@ -3,6 +3,8 @@ import { IsIn, IsObject, IsOptional, IsString, MaxLength, MinLength } from 'clas
 export const GARMENT_TYPES = ['SHIRT', 'TROUSERS', 'KURTA', 'SHERWANI', 'DRESS', 'BLOUSE'] as const;
 
 export class CreateMeasurementDto {
+  @IsOptional() @IsIn(['WOMEN','MEN','TEENAGERS','CHILDREN'])
+  audience?: 'WOMEN'|'MEN'|'TEENAGERS'|'CHILDREN'|null;
   @IsString()
   @MinLength(1)
   @MaxLength(100)

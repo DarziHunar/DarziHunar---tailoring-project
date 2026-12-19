@@ -37,8 +37,8 @@ export default function LoginPage({ onBack, onSignup }: Props) {
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
       <ScrollView contentContainerStyle={{ padding: 24, paddingBottom: 48, flexGrow: 1 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" automaticallyAdjustKeyboardInsets>
         <AuthHeader title="Login" onBack={onBack} />
-        <Text style={{ fontSize: 25, fontWeight: "800", color: C.wine }}>Welcome Back!</Text>
-        <Text style={{ color: C.muted, marginTop: 8, marginBottom: 25 }}>Login to continue with DarziHunar.</Text>
+        <Text style={{ fontSize: 25, fontWeight: "800", color: C.wine }}>Welcome back</Text>
+        <Text style={{ color: C.muted, marginTop: 8, marginBottom: 25 }}>Pick up where you left off.</Text>
         <AuthInput placeholder="Email Address" value={email} onChangeText={setEmail} keyboardType="email-address" autoComplete="email" />
         <AuthInput placeholder="Password" value={password} onChangeText={setPassword} secure autoComplete="password" />
         <AuthButton title="Login" onPress={handleLogin} loading={submitting} disabled={submitting} />

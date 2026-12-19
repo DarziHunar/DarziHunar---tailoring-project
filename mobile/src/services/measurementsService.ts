@@ -4,6 +4,7 @@ export type MeasurementGarmentType = 'SHIRT' | 'TROUSERS' | 'KURTA' | 'SHERWANI'
 export type MeasurementProfile = {
   id: number;
   userId: number;
+  audience?:import('./stylesService').Audience|null;
   name: string;
   garmentType: MeasurementGarmentType;
   measurements: Record<string, number>;
@@ -12,6 +13,7 @@ export type MeasurementProfile = {
   updatedAt: string;
 };
 export type MeasurementProfilePayload = {
+  audience?:import('./stylesService').Audience|null;
   name: string;
   garmentType: MeasurementGarmentType;
   measurements: Record<string, number>;

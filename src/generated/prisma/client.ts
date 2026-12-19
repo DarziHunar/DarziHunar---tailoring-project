@@ -99,3 +99,8 @@ export type PushPreference = Prisma.PushPreferenceModel
  * 
  */
 export type GarmentCategory = Prisma.GarmentCategoryModel
+/**
+ * Model DeliveryJob
+ * 
+ */
+export type DeliveryJob = Prisma.DeliveryJobModel

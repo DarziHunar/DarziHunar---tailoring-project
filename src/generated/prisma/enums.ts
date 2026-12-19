@@ -12,7 +12,8 @@
 export const Role = {
   CUSTOMER: 'CUSTOMER',
   TAILOR: 'TAILOR',
-  ADMIN: 'ADMIN'
+  ADMIN: 'ADMIN',
+  DELIVERY_PARTNER: 'DELIVERY_PARTNER'
 } as const
 
 export type Role = (typeof Role)[keyof typeof Role]
@@ -68,3 +69,26 @@ export const StyleAudience = {
 } as const
 
 export type StyleAudience = (typeof StyleAudience)[keyof typeof StyleAudience]
+
+
+export const JobStage = {
+  REQUESTED: 'REQUESTED',
+  ASSIGNED: 'ASSIGNED',
+  ACCEPTED: 'ACCEPTED',
+  PICKED_UP: 'PICKED_UP',
+  IN_TRANSIT: 'IN_TRANSIT',
+  DELIVERED: 'DELIVERED',
+  FAILED: 'FAILED',
+  CANCELLED: 'CANCELLED'
+} as const
+
+export type JobStage = (typeof JobStage)[keyof typeof JobStage]
+
+
+export const DeliveryLeg = {
+  PICKUP: 'PICKUP',
+  DROP: 'DROP',
+  RETURN: 'RETURN'
+} as const
+
+export type DeliveryLeg = (typeof DeliveryLeg)[keyof typeof DeliveryLeg]

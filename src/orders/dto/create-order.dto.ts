@@ -1,3 +1,4 @@
+import { ScheduleDto } from '../schedule';
 import {
   ArrayMaxSize,
   ArrayMinSize,
@@ -120,6 +121,7 @@ export class DeliveryDetailsDto {
 }
 
 export class CreateOrderDto {
+  @IsOptional() @ValidateNested() @IsObject() @Type(() => ScheduleDto) schedule?: ScheduleDto;
   @IsInt()
   @Min(1)
   tailorId: number;

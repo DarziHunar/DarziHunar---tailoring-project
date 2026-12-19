@@ -110,7 +110,7 @@ export const homeStyles = StyleSheet.create({
     fontWeight: "800",
     letterSpacing: -0.4,
   },
-  subtitle: { color: C.muted, fontSize: 10, marginTop: 5 },
+  subtitle: { color: C.muted, fontSize: 12, marginTop: 5 },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 11, marginBottom: 28 },
 
   category: {
@@ -135,7 +135,7 @@ export const homeStyles = StyleSheet.create({
   categoryIcon: { fontSize: 28 },
   arrow: { fontSize: 17, color: C.gold },
   categoryName: { color: C.wine, fontSize: 15, fontWeight: "800" },
-  categoryDetail: { color: C.muted, fontSize: 10, marginTop: 5 },
+  categoryDetail: { color: C.muted, fontSize: 12, marginTop: 5 },
 
   features: { flexDirection: "row", gap: 12, marginBottom: 28 },
   feature: {
@@ -156,7 +156,7 @@ export const homeStyles = StyleSheet.create({
   },
   featureSymbol: { fontSize: 29, color: C.wine },
   featureName: { color: C.wine, fontSize: 14, fontWeight: "800", marginTop: 9 },
-  featureSub: { color: C.muted, fontSize: 10, marginTop: 5 },
+  featureSub: { color: C.muted, fontSize: 12, marginTop: 5 },
   viewAll: { color: C.wine, fontSize: 11, fontWeight: "700" },
 
   tailor: {

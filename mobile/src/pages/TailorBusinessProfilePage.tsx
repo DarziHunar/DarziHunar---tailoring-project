@@ -1,3 +1,4 @@
+import {Title} from '../components/Atelier';
 import { Alert } from '../utils/appAlert';
 import React, { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Switch, Text, TextInput, View } from 'react-native';
@@ -162,12 +163,14 @@ export default function TailorBusinessProfilePage({ onBack, onSaved }: Props) {
           </View>
         ) : (
           <>
+<Title label="01   Shop identity" caption="Your public name and story"/>
             <Text style={{ color: C.muted, fontSize: 12, fontWeight: '700' }}>SHOP / BUSINESS NAME *</Text>
             <TextInput value={shopName} onChangeText={setShopName} placeholder="e.g. Darzi House" placeholderTextColor={C.muted} style={fieldStyle} />
 
             <Text style={{ color: C.muted, fontSize: 12, fontWeight: '700', marginTop: 15 }}>ABOUT YOUR BUSINESS</Text>
             <TextInput value={bio} onChangeText={setBio} multiline textAlignVertical="top" placeholder="Describe your tailoring services" placeholderTextColor={C.muted} style={[fieldStyle, { minHeight: 90 }]} />
 
+<Title label="02   Your services" caption="Choose what you make and who you serve."/>
             <Text style={{ color: C.muted, fontSize: 12, fontWeight: '700', marginTop: 15 }}>SERVICES / GARMENT CATEGORIES *</Text>
             <TextInput value={categoriesText} onChangeText={setCategoriesText} placeholder="Saree Blouse, Kurta, Shirts" placeholderTextColor={C.muted} style={fieldStyle} />
             <Text style={{ color: C.muted, fontSize: 11, marginTop: 5 }}>Separate each service with a comma. These names appear in the customer catalogue.</Text>
@@ -189,6 +192,7 @@ export default function TailorBusinessProfilePage({ onBack, onSaved }: Props) {
             <Text style={{ color: C.muted, fontSize: 12, fontWeight: '700', marginTop: 15 }}>SPECIALIZATION</Text>
             <TextInput value={specialization} onChangeText={setSpecialization} placeholder="e.g. Bridal, Men's Wear" placeholderTextColor={C.muted} style={fieldStyle} />
 
+<Title label="03   Discovery" caption="Location and availability control nearby results."/>
             <Text style={{ color: C.muted, fontSize: 12, fontWeight: '700', marginTop: 15 }}>SHOP LOCATION (REQUIRED FOR NEARBY SEARCH)</Text>
             <Pressable
               disabled={capturingLocation}

@@ -15,10 +15,10 @@ export default function SignupRolePage({ onBack, onSelect }: Props) {
         <AuthHeader title="Create Account" onBack={onBack} />
         <Text style={{ fontSize: 25, fontWeight: "800", color: C.wine }}>Join DarziHunar</Text>
         <Text style={{ color: C.muted, marginTop: 8, marginBottom: 24 }}>Choose how you want to use DarziHunar.</Text>
-        <AuthButton title="I am a Customer" onPress={() => onSelect("CUSTOMER")} />
-        <AuthButton title="I am a Tailor" outline onPress={() => onSelect("TAILOR")} />
+        <AuthButton title="Find a tailor  →" onPress={() => onSelect("CUSTOMER")} />
+        <AuthButton title="Open a tailoring shop  →" outline onPress={() => onSelect("TAILOR")} />
         <Text style={{ color: C.muted, fontSize: 12, lineHeight: 18, marginTop: 22 }}>
-          Your registration form will change based on the account type you select.
+          Customers can request quotes and save measurements. Tailors can publish their work and manage orders.
         </Text>
       </View>
     </SafeAreaView>

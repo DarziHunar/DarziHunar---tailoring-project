@@ -284,6 +284,8 @@ export class UsersService {
       throw new NotFoundException('User not found');
     }
 
+    if(newRole===Role.DELIVERY_PARTNER||target.role===Role.DELIVERY_PARTNER)
+      throw new ForbiddenException('Use delivery partner onboarding and availability controls.');
     if (
       id === requestingAdminId &&
       newRole !== Role.ADMIN

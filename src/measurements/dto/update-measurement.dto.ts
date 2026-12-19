@@ -2,6 +2,8 @@ import { IsIn, IsObject, IsOptional, IsString, MaxLength, MinLength } from 'clas
 import { GARMENT_TYPES } from './create-measurement.dto';
 
 export class UpdateMeasurementDto {
+  @IsOptional() @IsIn(['WOMEN','MEN','TEENAGERS','CHILDREN'])
+  audience?: 'WOMEN'|'MEN'|'TEENAGERS'|'CHILDREN'|null;
   @IsOptional()
   @IsString()
   @MinLength(1)

@@ -87,7 +87,7 @@ export default function SignupPage({ role, onBack, onLogin }: Props) {
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
       <ScrollView contentContainerStyle={{ padding: 24, paddingBottom: 48, flexGrow: 1 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" automaticallyAdjustKeyboardInsets>
         <AuthHeader title={`${isTailor ? 'Tailor' : 'Customer'} Registration`} onBack={onBack} />
-        <Text style={{ fontSize: 24, fontWeight: '800', color: C.wine }}>Create Your Account</Text>
+        <Text style={{ fontSize: 24, fontWeight: '800', color: C.wine }}>Create your account</Text>
         <Text style={{ color: C.muted, marginTop: 8, marginBottom: 22 }}>{isTailor ? 'Tell us about yourself and your tailoring business.' : 'Create your customer account to get started.'}</Text>
         <View>
           <AuthInput placeholder="Full Name" value={fullName} onChangeText={setFullName} autoCapitalize="words" autoComplete="name" />

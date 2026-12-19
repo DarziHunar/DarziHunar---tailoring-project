@@ -39,6 +39,7 @@ export type MeasurementProfileSumAggregateOutputType = {
 }
 
 export type MeasurementProfileMinAggregateOutputType = {
+  audience: $Enums.StyleAudience | null
   id: number | null
   userId: number | null
   modelVersion: number | null
@@ -50,6 +51,7 @@ export type MeasurementProfileMinAggregateOutputType = {
 }
 
 export type MeasurementProfileMaxAggregateOutputType = {
+  audience: $Enums.StyleAudience | null
   id: number | null
   userId: number | null
   modelVersion: number | null
@@ -61,6 +63,7 @@ export type MeasurementProfileMaxAggregateOutputType = {
 }
 
 export type MeasurementProfileCountAggregateOutputType = {
+  audience: number
   id: number
   userId: number
   modelVersion: number
@@ -87,6 +90,7 @@ export type MeasurementProfileSumAggregateInputType = {
 }
 
 export type MeasurementProfileMinAggregateInputType = {
+  audience?: true
   id?: true
   userId?: true
   modelVersion?: true
@@ -98,6 +102,7 @@ export type MeasurementProfileMinAggregateInputType = {
 }
 
 export type MeasurementProfileMaxAggregateInputType = {
+  audience?: true
   id?: true
   userId?: true
   modelVersion?: true
@@ -109,6 +114,7 @@ export type MeasurementProfileMaxAggregateInputType = {
 }
 
 export type MeasurementProfileCountAggregateInputType = {
+  audience?: true
   id?: true
   userId?: true
   modelVersion?: true
@@ -208,6 +214,7 @@ export type MeasurementProfileGroupByArgs<ExtArgs extends runtime.Types.Extensio
 }
 
 export type MeasurementProfileGroupByOutputType = {
+  audience: $Enums.StyleAudience | null
   id: number
   userId: number
   modelVersion: number
@@ -243,6 +250,7 @@ export type MeasurementProfileWhereInput = {
   AND?: Prisma.MeasurementProfileWhereInput | Prisma.MeasurementProfileWhereInput[]
   OR?: Prisma.MeasurementProfileWhereInput[]
   NOT?: Prisma.MeasurementProfileWhereInput | Prisma.MeasurementProfileWhereInput[]
+  audience?: Prisma.EnumStyleAudienceNullableFilter<"MeasurementProfile"> | $Enums.StyleAudience | null
   id?: Prisma.IntFilter<"MeasurementProfile"> | number
   userId?: Prisma.IntFilter<"MeasurementProfile"> | number
   modelVersion?: Prisma.IntFilter<"MeasurementProfile"> | number
@@ -257,6 +265,7 @@ export type MeasurementProfileWhereInput = {
 }
 
 export type MeasurementProfileOrderByWithRelationInput = {
+  audience?: Prisma.SortOrderInput | Prisma.SortOrder
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   modelVersion?: Prisma.SortOrder
@@ -275,6 +284,7 @@ export type MeasurementProfileWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.MeasurementProfileWhereInput | Prisma.MeasurementProfileWhereInput[]
   OR?: Prisma.MeasurementProfileWhereInput[]
   NOT?: Prisma.MeasurementProfileWhereInput | Prisma.MeasurementProfileWhereInput[]
+  audience?: Prisma.EnumStyleAudienceNullableFilter<"MeasurementProfile"> | $Enums.StyleAudience | null
   userId?: Prisma.IntFilter<"MeasurementProfile"> | number
   modelVersion?: Prisma.IntFilter<"MeasurementProfile"> | number
   name?: Prisma.StringFilter<"MeasurementProfile"> | string
@@ -288,6 +298,7 @@ export type MeasurementProfileWhereUniqueInput = Prisma.AtLeast<{
 }, "id">
 
 export type MeasurementProfileOrderByWithAggregationInput = {
+  audience?: Prisma.SortOrderInput | Prisma.SortOrder
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   modelVersion?: Prisma.SortOrder
@@ -308,6 +319,7 @@ export type MeasurementProfileScalarWhereWithAggregatesInput = {
   AND?: Prisma.MeasurementProfileScalarWhereWithAggregatesInput | Prisma.MeasurementProfileScalarWhereWithAggregatesInput[]
   OR?: Prisma.MeasurementProfileScalarWhereWithAggregatesInput[]
   NOT?: Prisma.MeasurementProfileScalarWhereWithAggregatesInput | Prisma.MeasurementProfileScalarWhereWithAggregatesInput[]
+  audience?: Prisma.EnumStyleAudienceNullableWithAggregatesFilter<"MeasurementProfile"> | $Enums.StyleAudience | null
   id?: Prisma.IntWithAggregatesFilter<"MeasurementProfile"> | number
   userId?: Prisma.IntWithAggregatesFilter<"MeasurementProfile"> | number
   modelVersion?: Prisma.IntWithAggregatesFilter<"MeasurementProfile"> | number
@@ -320,6 +332,7 @@ export type MeasurementProfileScalarWhereWithAggregatesInput = {
 }
 
 export type MeasurementProfileCreateInput = {
+  audience?: $Enums.StyleAudience | null
   modelVersion?: number
   name: string
   garmentType: string
@@ -332,6 +345,7 @@ export type MeasurementProfileCreateInput = {
 }
 
 export type MeasurementProfileUncheckedCreateInput = {
+  audience?: $Enums.StyleAudience | null
   id?: number
   userId: number
   modelVersion?: number
@@ -345,6 +359,7 @@ export type MeasurementProfileUncheckedCreateInput = {
 }
 
 export type MeasurementProfileUpdateInput = {
+  audience?: Prisma.NullableEnumStyleAudienceFieldUpdateOperationsInput | $Enums.StyleAudience | null
   modelVersion?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
   garmentType?: Prisma.StringFieldUpdateOperationsInput | string
@@ -357,6 +372,7 @@ export type MeasurementProfileUpdateInput = {
 }
 
 export type MeasurementProfileUncheckedUpdateInput = {
+  audience?: Prisma.NullableEnumStyleAudienceFieldUpdateOperationsInput | $Enums.StyleAudience | null
   id?: Prisma.IntFieldUpdateOperationsInput | number
   userId?: Prisma.IntFieldUpdateOperationsInput | number
   modelVersion?: Prisma.IntFieldUpdateOperationsInput | number
@@ -370,6 +386,7 @@ export type MeasurementProfileUncheckedUpdateInput = {
 }
 
 export type MeasurementProfileCreateManyInput = {
+  audience?: $Enums.StyleAudience | null
   id?: number
   userId: number
   modelVersion?: number
@@ -382,6 +399,7 @@ export type MeasurementProfileCreateManyInput = {
 }
 
 export type MeasurementProfileUpdateManyMutationInput = {
+  audience?: Prisma.NullableEnumStyleAudienceFieldUpdateOperationsInput | $Enums.StyleAudience | null
   modelVersion?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
   garmentType?: Prisma.StringFieldUpdateOperationsInput | string
@@ -392,6 +410,7 @@ export type MeasurementProfileUpdateManyMutationInput = {
 }
 
 export type MeasurementProfileUncheckedUpdateManyInput = {
+  audience?: Prisma.NullableEnumStyleAudienceFieldUpdateOperationsInput | $Enums.StyleAudience | null
   id?: Prisma.IntFieldUpdateOperationsInput | number
   userId?: Prisma.IntFieldUpdateOperationsInput | number
   modelVersion?: Prisma.IntFieldUpdateOperationsInput | number
@@ -419,6 +438,7 @@ export type MeasurementProfileNullableScalarRelationFilter = {
 }
 
 export type MeasurementProfileCountOrderByAggregateInput = {
+  audience?: Prisma.SortOrder
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   modelVersion?: Prisma.SortOrder
@@ -437,6 +457,7 @@ export type MeasurementProfileAvgOrderByAggregateInput = {
 }
 
 export type MeasurementProfileMaxOrderByAggregateInput = {
+  audience?: Prisma.SortOrder
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   modelVersion?: Prisma.SortOrder
@@ -448,6 +469,7 @@ export type MeasurementProfileMaxOrderByAggregateInput = {
 }
 
 export type MeasurementProfileMinOrderByAggregateInput = {
+  audience?: Prisma.SortOrder
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   modelVersion?: Prisma.SortOrder
@@ -523,6 +545,7 @@ export type MeasurementProfileUpdateOneWithoutOrderItemsNestedInput = {
 }
 
 export type MeasurementProfileCreateWithoutUserInput = {
+  audience?: $Enums.StyleAudience | null
   modelVersion?: number
   name: string
   garmentType: string
@@ -534,6 +557,7 @@ export type MeasurementProfileCreateWithoutUserInput = {
 }
 
 export type MeasurementProfileUncheckedCreateWithoutUserInput = {
+  audience?: $Enums.StyleAudience | null
   id?: number
   modelVersion?: number
   name: string
@@ -575,6 +599,7 @@ export type MeasurementProfileScalarWhereInput = {
   AND?: Prisma.MeasurementProfileScalarWhereInput | Prisma.MeasurementProfileScalarWhereInput[]
   OR?: Prisma.MeasurementProfileScalarWhereInput[]
   NOT?: Prisma.MeasurementProfileScalarWhereInput | Prisma.MeasurementProfileScalarWhereInput[]
+  audience?: Prisma.EnumStyleAudienceNullableFilter<"MeasurementProfile"> | $Enums.StyleAudience | null
   id?: Prisma.IntFilter<"MeasurementProfile"> | number
   userId?: Prisma.IntFilter<"MeasurementProfile"> | number
   modelVersion?: Prisma.IntFilter<"MeasurementProfile"> | number
@@ -587,6 +612,7 @@ export type MeasurementProfileScalarWhereInput = {
 }
 
 export type MeasurementProfileCreateWithoutOrderItemsInput = {
+  audience?: $Enums.StyleAudience | null
   modelVersion?: number
   name: string
   garmentType: string
@@ -598,6 +624,7 @@ export type MeasurementProfileCreateWithoutOrderItemsInput = {
 }
 
 export type MeasurementProfileUncheckedCreateWithoutOrderItemsInput = {
+  audience?: $Enums.StyleAudience | null
   id?: number
   userId: number
   modelVersion?: number
@@ -626,6 +653,7 @@ export type MeasurementProfileUpdateToOneWithWhereWithoutOrderItemsInput = {
 }
 
 export type MeasurementProfileUpdateWithoutOrderItemsInput = {
+  audience?: Prisma.NullableEnumStyleAudienceFieldUpdateOperationsInput | $Enums.StyleAudience | null
   modelVersion?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
   garmentType?: Prisma.StringFieldUpdateOperationsInput | string
@@ -637,6 +665,7 @@ export type MeasurementProfileUpdateWithoutOrderItemsInput = {
 }
 
 export type MeasurementProfileUncheckedUpdateWithoutOrderItemsInput = {
+  audience?: Prisma.NullableEnumStyleAudienceFieldUpdateOperationsInput | $Enums.StyleAudience | null
   id?: Prisma.IntFieldUpdateOperationsInput | number
   userId?: Prisma.IntFieldUpdateOperationsInput | number
   modelVersion?: Prisma.IntFieldUpdateOperationsInput | number
@@ -649,6 +678,7 @@ export type MeasurementProfileUncheckedUpdateWithoutOrderItemsInput = {
 }
 
 export type MeasurementProfileCreateManyUserInput = {
+  audience?: $Enums.StyleAudience | null
   id?: number
   modelVersion?: number
   name: string
@@ -660,6 +690,7 @@ export type MeasurementProfileCreateManyUserInput = {
 }
 
 export type MeasurementProfileUpdateWithoutUserInput = {
+  audience?: Prisma.NullableEnumStyleAudienceFieldUpdateOperationsInput | $Enums.StyleAudience | null
   modelVersion?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
   garmentType?: Prisma.StringFieldUpdateOperationsInput | string
@@ -671,6 +702,7 @@ export type MeasurementProfileUpdateWithoutUserInput = {
 }
 
 export type MeasurementProfileUncheckedUpdateWithoutUserInput = {
+  audience?: Prisma.NullableEnumStyleAudienceFieldUpdateOperationsInput | $Enums.StyleAudience | null
   id?: Prisma.IntFieldUpdateOperationsInput | number
   modelVersion?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -683,6 +715,7 @@ export type MeasurementProfileUncheckedUpdateWithoutUserInput = {
 }
 
 export type MeasurementProfileUncheckedUpdateManyWithoutUserInput = {
+  audience?: Prisma.NullableEnumStyleAudienceFieldUpdateOperationsInput | $Enums.StyleAudience | null
   id?: Prisma.IntFieldUpdateOperationsInput | number
   modelVersion?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -725,6 +758,7 @@ export type MeasurementProfileCountOutputTypeCountOrderItemsArgs<ExtArgs extends
 
 
 export type MeasurementProfileSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  audience?: boolean
   id?: boolean
   userId?: boolean
   modelVersion?: boolean
@@ -740,6 +774,7 @@ export type MeasurementProfileSelect<ExtArgs extends runtime.Types.Extensions.In
 }, ExtArgs["result"]["measurementProfile"]>
 
 export type MeasurementProfileSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  audience?: boolean
   id?: boolean
   userId?: boolean
   modelVersion?: boolean
@@ -753,6 +788,7 @@ export type MeasurementProfileSelectCreateManyAndReturn<ExtArgs extends runtime.
 }, ExtArgs["result"]["measurementProfile"]>
 
 export type MeasurementProfileSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  audience?: boolean
   id?: boolean
   userId?: boolean
   modelVersion?: boolean
@@ -766,6 +802,7 @@ export type MeasurementProfileSelectUpdateManyAndReturn<ExtArgs extends runtime.
 }, ExtArgs["result"]["measurementProfile"]>
 
 export type MeasurementProfileSelectScalar = {
+  audience?: boolean
   id?: boolean
   userId?: boolean
   modelVersion?: boolean
@@ -777,7 +814,7 @@ export type MeasurementProfileSelectScalar = {
   updatedAt?: boolean
 }
 
-export type MeasurementProfileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "modelVersion" | "name" | "garmentType" | "measurements" | "unit" | "createdAt" | "updatedAt", ExtArgs["result"]["measurementProfile"]>
+export type MeasurementProfileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"audience" | "id" | "userId" | "modelVersion" | "name" | "garmentType" | "measurements" | "unit" | "createdAt" | "updatedAt", ExtArgs["result"]["measurementProfile"]>
 export type MeasurementProfileInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   orderItems?: boolean | Prisma.MeasurementProfile$orderItemsArgs<ExtArgs>
@@ -797,6 +834,7 @@ export type $MeasurementProfilePayload<ExtArgs extends runtime.Types.Extensions.
     orderItems: Prisma.$OrderItemPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
+    audience: $Enums.StyleAudience | null
     id: number
     userId: number
     modelVersion: number
@@ -1231,6 +1269,7 @@ export interface Prisma__MeasurementProfileClient<T, Null = never, ExtArgs exten
  * Fields of the MeasurementProfile model
  */
 export interface MeasurementProfileFieldRefs {
+  readonly audience: Prisma.FieldRef<"MeasurementProfile", 'StyleAudience'>
   readonly id: Prisma.FieldRef<"MeasurementProfile", 'Int'>
   readonly userId: Prisma.FieldRef<"MeasurementProfile", 'Int'>
   readonly modelVersion: Prisma.FieldRef<"MeasurementProfile", 'Int'>

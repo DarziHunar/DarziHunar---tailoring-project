@@ -83,6 +83,7 @@ export class MeasurementsService {
         garmentType: dto.garmentType,
         measurements: values,
         unit: 'cm',
+        audience:dto.audience,
       },
     });
   }
@@ -131,6 +132,7 @@ export class MeasurementsService {
           measurements,
         }),
         unit: 'cm',
+        audience:dto.audience,
       },
     });
   }

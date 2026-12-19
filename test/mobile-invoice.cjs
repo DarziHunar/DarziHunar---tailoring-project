@@ -46,6 +46,7 @@ async function test(hasFiles, hasShare) {
         },
       },
     },
+    './SwipeTabs': { useKeepDraft: () => {} },
     '../context/AuthContext': { useAuth: () => ({ accessToken: 'synthetic', user: { role: 'CUSTOMER' } }) },
     '../services/api': { apiRequest: async () => ({ pdf }) },
   };

@@ -408,7 +408,8 @@ export const ModelName = {
   Notification: 'Notification',
   Coupon: 'Coupon',
   PushPreference: 'PushPreference',
-  GarmentCategory: 'GarmentCategory'
+  GarmentCategory: 'GarmentCategory',
+  DeliveryJob: 'DeliveryJob'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -424,7 +425,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "tailor" | "portfolioImage" | "order" | "orderItem" | "measurementProfile" | "payment" | "review" | "notification" | "coupon" | "pushPreference" | "garmentCategory"
+    modelProps: "user" | "tailor" | "portfolioImage" | "order" | "orderItem" | "measurementProfile" | "payment" | "review" | "notification" | "coupon" | "pushPreference" | "garmentCategory" | "deliveryJob"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1316,6 +1317,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    DeliveryJob: {
+      payload: Prisma.$DeliveryJobPayload<ExtArgs>
+      fields: Prisma.DeliveryJobFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.DeliveryJobFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DeliveryJobPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.DeliveryJobFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DeliveryJobPayload>
+        }
+        findFirst: {
+          args: Prisma.DeliveryJobFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DeliveryJobPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.DeliveryJobFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DeliveryJobPayload>
+        }
+        findMany: {
+          args: Prisma.DeliveryJobFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DeliveryJobPayload>[]
+        }
+        create: {
+          args: Prisma.DeliveryJobCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DeliveryJobPayload>
+        }
+        createMany: {
+          args: Prisma.DeliveryJobCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.DeliveryJobCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DeliveryJobPayload>[]
+        }
+        delete: {
+          args: Prisma.DeliveryJobDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DeliveryJobPayload>
+        }
+        update: {
+          args: Prisma.DeliveryJobUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DeliveryJobPayload>
+        }
+        deleteMany: {
+          args: Prisma.DeliveryJobDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.DeliveryJobUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.DeliveryJobUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DeliveryJobPayload>[]
+        }
+        upsert: {
+          args: Prisma.DeliveryJobUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DeliveryJobPayload>
+        }
+        aggregate: {
+          args: Prisma.DeliveryJobAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateDeliveryJob>
+        }
+        groupBy: {
+          args: Prisma.DeliveryJobGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DeliveryJobGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.DeliveryJobCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DeliveryJobCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1364,6 +1439,8 @@ export const UserScalarFieldEnum = {
   role: 'role',
   cognitoSub: 'cognitoSub',
   profileImageKey: 'profileImageKey',
+  partnerApplied: 'partnerApplied',
+  partnerAvailable: 'partnerAvailable',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -1417,6 +1494,7 @@ export const OrderScalarFieldEnum = {
   cancelledAt: 'cancelledAt',
   cancelledBy: 'cancelledBy',
   deliveryDetails: 'deliveryDetails',
+  deliveryPlan: 'deliveryPlan',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -1450,6 +1528,7 @@ export type OrderItemScalarFieldEnum = (typeof OrderItemScalarFieldEnum)[keyof t
 
 
 export const MeasurementProfileScalarFieldEnum = {
+  audience: 'audience',
   id: 'id',
   userId: 'userId',
   modelVersion: 'modelVersion',
@@ -1465,6 +1544,7 @@ export type MeasurementProfileScalarFieldEnum = (typeof MeasurementProfileScalar
 
 
 export const PaymentScalarFieldEnum = {
+  confirmedAt: 'confirmedAt',
   id: 'id',
   orderId: 'orderId',
   amount: 'amount',
@@ -1502,6 +1582,10 @@ export type ReviewScalarFieldEnum = (typeof ReviewScalarFieldEnum)[keyof typeof 
 
 
 export const NotificationScalarFieldEnum = {
+  pushAttempts: 'pushAttempts',
+  pushNext: 'pushNext',
+  pushTicket: 'pushTicket',
+  pushError: 'pushError',
   id: 'id',
   userId: 'userId',
   title: 'title',
@@ -1549,6 +1633,22 @@ export const GarmentCategoryScalarFieldEnum = {
 } as const
 
 export type GarmentCategoryScalarFieldEnum = (typeof GarmentCategoryScalarFieldEnum)[keyof typeof GarmentCategoryScalarFieldEnum]
+
+
+export const DeliveryJobScalarFieldEnum = {
+  id: 'id',
+  orderId: 'orderId',
+  leg: 'leg',
+  stage: 'stage',
+  partnerId: 'partnerId',
+  day: 'day',
+  slot: 'slot',
+  reason: 'reason',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type DeliveryJobScalarFieldEnum = (typeof DeliveryJobScalarFieldEnum)[keyof typeof DeliveryJobScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -1648,6 +1748,13 @@ export type ListEnumRoleFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaM
 
 
 /**
+ * Reference to a field of type 'Boolean'
+ */
+export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
+    
+
+
+/**
  * Reference to a field of type 'DateTime'
  */
 export type DateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DateTime'>
@@ -1672,13 +1779,6 @@ export type ListEnumStyleAudienceFieldRefInput<$PrismaModel> = FieldRefInputType
  * Reference to a field of type 'StyleAudience'
  */
 export type EnumStyleAudienceFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'StyleAudience'>
-    
-
-
-/**
- * Reference to a field of type 'Boolean'
- */
-export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
     
 
 
@@ -1763,6 +1863,34 @@ export type EnumPaymentStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$Pr
  * Reference to a field of type 'PaymentStatus[]'
  */
 export type ListEnumPaymentStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PaymentStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'DeliveryLeg'
+ */
+export type EnumDeliveryLegFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DeliveryLeg'>
+    
+
+
+/**
+ * Reference to a field of type 'DeliveryLeg[]'
+ */
+export type ListEnumDeliveryLegFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DeliveryLeg[]'>
+    
+
+
+/**
+ * Reference to a field of type 'JobStage'
+ */
+export type EnumJobStageFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'JobStage'>
+    
+
+
+/**
+ * Reference to a field of type 'JobStage[]'
+ */
+export type ListEnumJobStageFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'JobStage[]'>
     
 
 /**
@@ -1928,6 +2056,7 @@ export type GlobalOmitConfig = {
   coupon?: Prisma.CouponOmit
   pushPreference?: Prisma.PushPreferenceOmit
   garmentCategory?: Prisma.GarmentCategoryOmit
+  deliveryJob?: Prisma.DeliveryJobOmit
 }
 
 /* Types for Logging */

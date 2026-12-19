@@ -2,7 +2,7 @@ import { apiRequest } from './api';
 
 export type AdminRole = 'CUSTOMER' | 'TAILOR' | 'ADMIN';
 export type AdminSection =
-  'overview' | 'offers' | 'users' | 'orders' | 'tailors' | 'reviews' | 'measurements';
+  'overview' | 'dispatch' | 'map' | 'offers' | 'users' | 'orders' | 'tailors' | 'reviews' | 'measurements';
 export const adminService = {
   users: (token: string) => apiRequest<any[]>('/admin/users', { token }),
   orders: (token: string) => apiRequest<any[]>('/admin/orders', { token }),

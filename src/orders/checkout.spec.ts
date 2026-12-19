@@ -56,3 +56,21 @@ describe('server quote', () => {
     expect(() => discount(c, 300, [...shirt, { garmentType: 'Trousers' }])).toThrow();
   });
 });
+
+describe('explicit audience geometry',()=>{
+ for(const audience of ['WOMEN','MEN','TEENAGERS','CHILDREN'] as const){
+   it('uses input dimensions in both units for '+audience,()=>{
+    const h=audience==='CHILDREN'?99:160;
+    const sample={height:h,waist:h*.48,armLength:h*.3,hip:h*.56,inseam:h*.46};
+    const cm=bodyModel(sample,'cm','SHIRT',audience);
+    const inches=bodyModel(Object.fromEntries(Object.entries(sample).map(([k,v])=>[k,v/2.54])),'in','SHIRT',audience);
+    expect(cm.parts[0].rings[4][1]).toBeCloseTo(inches.parts[0].rings[4][1]);
+    expect(bodyModel({...sample,waist:h*.62},'cm','SHIRT',audience).parts[0].rings[4][1]).toBeGreaterThan(cm.parts[0].rings[4][1]);
+    expect(cm.parts.flatMap(p=>p.rings.flat()).every(Number.isFinite)).toBe(true);
+   })
+ }
+ it('varies head proportions at identical height',()=>{
+   const heads=['WOMEN','MEN','TEENAGERS','CHILDREN'] as const;
+   expect(new Set(heads.map(a=>bodyModel({height:155},'cm','SHIRT',a).parts[1].rings[3][1])).size).toBe(4);
+ })
+});

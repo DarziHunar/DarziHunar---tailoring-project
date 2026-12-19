@@ -27,16 +27,22 @@ export type AggregateNotification = {
 }
 
 export type NotificationAvgAggregateOutputType = {
+  pushAttempts: number | null
   id: number | null
   userId: number | null
 }
 
 export type NotificationSumAggregateOutputType = {
+  pushAttempts: number | null
   id: number | null
   userId: number | null
 }
 
 export type NotificationMinAggregateOutputType = {
+  pushAttempts: number | null
+  pushNext: Date | null
+  pushTicket: string | null
+  pushError: string | null
   id: number | null
   userId: number | null
   title: string | null
@@ -48,6 +54,10 @@ export type NotificationMinAggregateOutputType = {
 }
 
 export type NotificationMaxAggregateOutputType = {
+  pushAttempts: number | null
+  pushNext: Date | null
+  pushTicket: string | null
+  pushError: string | null
   id: number | null
   userId: number | null
   title: string | null
@@ -59,6 +69,10 @@ export type NotificationMaxAggregateOutputType = {
 }
 
 export type NotificationCountAggregateOutputType = {
+  pushAttempts: number
+  pushNext: number
+  pushTicket: number
+  pushError: number
   id: number
   userId: number
   title: number
@@ -73,16 +87,22 @@ export type NotificationCountAggregateOutputType = {
 
 
 export type NotificationAvgAggregateInputType = {
+  pushAttempts?: true
   id?: true
   userId?: true
 }
 
 export type NotificationSumAggregateInputType = {
+  pushAttempts?: true
   id?: true
   userId?: true
 }
 
 export type NotificationMinAggregateInputType = {
+  pushAttempts?: true
+  pushNext?: true
+  pushTicket?: true
+  pushError?: true
   id?: true
   userId?: true
   title?: true
@@ -94,6 +114,10 @@ export type NotificationMinAggregateInputType = {
 }
 
 export type NotificationMaxAggregateInputType = {
+  pushAttempts?: true
+  pushNext?: true
+  pushTicket?: true
+  pushError?: true
   id?: true
   userId?: true
   title?: true
@@ -105,6 +129,10 @@ export type NotificationMaxAggregateInputType = {
 }
 
 export type NotificationCountAggregateInputType = {
+  pushAttempts?: true
+  pushNext?: true
+  pushTicket?: true
+  pushError?: true
   id?: true
   userId?: true
   title?: true
@@ -204,6 +232,10 @@ export type NotificationGroupByArgs<ExtArgs extends runtime.Types.Extensions.Int
 }
 
 export type NotificationGroupByOutputType = {
+  pushAttempts: number
+  pushNext: Date | null
+  pushTicket: string | null
+  pushError: string | null
   id: number
   userId: number
   title: string
@@ -239,6 +271,10 @@ export type NotificationWhereInput = {
   AND?: Prisma.NotificationWhereInput | Prisma.NotificationWhereInput[]
   OR?: Prisma.NotificationWhereInput[]
   NOT?: Prisma.NotificationWhereInput | Prisma.NotificationWhereInput[]
+  pushAttempts?: Prisma.IntFilter<"Notification"> | number
+  pushNext?: Prisma.DateTimeNullableFilter<"Notification"> | Date | string | null
+  pushTicket?: Prisma.StringNullableFilter<"Notification"> | string | null
+  pushError?: Prisma.StringNullableFilter<"Notification"> | string | null
   id?: Prisma.IntFilter<"Notification"> | number
   userId?: Prisma.IntFilter<"Notification"> | number
   title?: Prisma.StringFilter<"Notification"> | string
@@ -252,6 +288,10 @@ export type NotificationWhereInput = {
 }
 
 export type NotificationOrderByWithRelationInput = {
+  pushAttempts?: Prisma.SortOrder
+  pushNext?: Prisma.SortOrderInput | Prisma.SortOrder
+  pushTicket?: Prisma.SortOrderInput | Prisma.SortOrder
+  pushError?: Prisma.SortOrderInput | Prisma.SortOrder
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   title?: Prisma.SortOrder
@@ -269,6 +309,10 @@ export type NotificationWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.NotificationWhereInput | Prisma.NotificationWhereInput[]
   OR?: Prisma.NotificationWhereInput[]
   NOT?: Prisma.NotificationWhereInput | Prisma.NotificationWhereInput[]
+  pushAttempts?: Prisma.IntFilter<"Notification"> | number
+  pushNext?: Prisma.DateTimeNullableFilter<"Notification"> | Date | string | null
+  pushTicket?: Prisma.StringNullableFilter<"Notification"> | string | null
+  pushError?: Prisma.StringNullableFilter<"Notification"> | string | null
   userId?: Prisma.IntFilter<"Notification"> | number
   title?: Prisma.StringFilter<"Notification"> | string
   body?: Prisma.StringFilter<"Notification"> | string
@@ -281,6 +325,10 @@ export type NotificationWhereUniqueInput = Prisma.AtLeast<{
 }, "id">
 
 export type NotificationOrderByWithAggregationInput = {
+  pushAttempts?: Prisma.SortOrder
+  pushNext?: Prisma.SortOrderInput | Prisma.SortOrder
+  pushTicket?: Prisma.SortOrderInput | Prisma.SortOrder
+  pushError?: Prisma.SortOrderInput | Prisma.SortOrder
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   title?: Prisma.SortOrder
@@ -301,6 +349,10 @@ export type NotificationScalarWhereWithAggregatesInput = {
   AND?: Prisma.NotificationScalarWhereWithAggregatesInput | Prisma.NotificationScalarWhereWithAggregatesInput[]
   OR?: Prisma.NotificationScalarWhereWithAggregatesInput[]
   NOT?: Prisma.NotificationScalarWhereWithAggregatesInput | Prisma.NotificationScalarWhereWithAggregatesInput[]
+  pushAttempts?: Prisma.IntWithAggregatesFilter<"Notification"> | number
+  pushNext?: Prisma.DateTimeNullableWithAggregatesFilter<"Notification"> | Date | string | null
+  pushTicket?: Prisma.StringNullableWithAggregatesFilter<"Notification"> | string | null
+  pushError?: Prisma.StringNullableWithAggregatesFilter<"Notification"> | string | null
   id?: Prisma.IntWithAggregatesFilter<"Notification"> | number
   userId?: Prisma.IntWithAggregatesFilter<"Notification"> | number
   title?: Prisma.StringWithAggregatesFilter<"Notification"> | string
@@ -313,6 +365,10 @@ export type NotificationScalarWhereWithAggregatesInput = {
 }
 
 export type NotificationCreateInput = {
+  pushAttempts?: number
+  pushNext?: Date | string | null
+  pushTicket?: string | null
+  pushError?: string | null
   title: string
   body: string
   type?: string
@@ -324,6 +380,10 @@ export type NotificationCreateInput = {
 }
 
 export type NotificationUncheckedCreateInput = {
+  pushAttempts?: number
+  pushNext?: Date | string | null
+  pushTicket?: string | null
+  pushError?: string | null
   id?: number
   userId: number
   title: string
@@ -336,6 +396,10 @@ export type NotificationUncheckedCreateInput = {
 }
 
 export type NotificationUpdateInput = {
+  pushAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  pushNext?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  pushTicket?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pushError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
   body?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.StringFieldUpdateOperationsInput | string
@@ -347,6 +411,10 @@ export type NotificationUpdateInput = {
 }
 
 export type NotificationUncheckedUpdateInput = {
+  pushAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  pushNext?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  pushTicket?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pushError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.IntFieldUpdateOperationsInput | number
   userId?: Prisma.IntFieldUpdateOperationsInput | number
   title?: Prisma.StringFieldUpdateOperationsInput | string
@@ -359,6 +427,10 @@ export type NotificationUncheckedUpdateInput = {
 }
 
 export type NotificationCreateManyInput = {
+  pushAttempts?: number
+  pushNext?: Date | string | null
+  pushTicket?: string | null
+  pushError?: string | null
   id?: number
   userId: number
   title: string
@@ -371,6 +443,10 @@ export type NotificationCreateManyInput = {
 }
 
 export type NotificationUpdateManyMutationInput = {
+  pushAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  pushNext?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  pushTicket?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pushError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
   body?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.StringFieldUpdateOperationsInput | string
@@ -381,6 +457,10 @@ export type NotificationUpdateManyMutationInput = {
 }
 
 export type NotificationUncheckedUpdateManyInput = {
+  pushAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  pushNext?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  pushTicket?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pushError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.IntFieldUpdateOperationsInput | number
   userId?: Prisma.IntFieldUpdateOperationsInput | number
   title?: Prisma.StringFieldUpdateOperationsInput | string
@@ -403,6 +483,10 @@ export type NotificationOrderByRelationAggregateInput = {
 }
 
 export type NotificationCountOrderByAggregateInput = {
+  pushAttempts?: Prisma.SortOrder
+  pushNext?: Prisma.SortOrder
+  pushTicket?: Prisma.SortOrder
+  pushError?: Prisma.SortOrder
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   title?: Prisma.SortOrder
@@ -415,11 +499,16 @@ export type NotificationCountOrderByAggregateInput = {
 }
 
 export type NotificationAvgOrderByAggregateInput = {
+  pushAttempts?: Prisma.SortOrder
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
 }
 
 export type NotificationMaxOrderByAggregateInput = {
+  pushAttempts?: Prisma.SortOrder
+  pushNext?: Prisma.SortOrder
+  pushTicket?: Prisma.SortOrder
+  pushError?: Prisma.SortOrder
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   title?: Prisma.SortOrder
@@ -431,6 +520,10 @@ export type NotificationMaxOrderByAggregateInput = {
 }
 
 export type NotificationMinOrderByAggregateInput = {
+  pushAttempts?: Prisma.SortOrder
+  pushNext?: Prisma.SortOrder
+  pushTicket?: Prisma.SortOrder
+  pushError?: Prisma.SortOrder
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   title?: Prisma.SortOrder
@@ -442,6 +535,7 @@ export type NotificationMinOrderByAggregateInput = {
 }
 
 export type NotificationSumOrderByAggregateInput = {
+  pushAttempts?: Prisma.SortOrder
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
 }
@@ -489,6 +583,10 @@ export type NotificationUncheckedUpdateManyWithoutUserNestedInput = {
 }
 
 export type NotificationCreateWithoutUserInput = {
+  pushAttempts?: number
+  pushNext?: Date | string | null
+  pushTicket?: string | null
+  pushError?: string | null
   title: string
   body: string
   type?: string
@@ -499,6 +597,10 @@ export type NotificationCreateWithoutUserInput = {
 }
 
 export type NotificationUncheckedCreateWithoutUserInput = {
+  pushAttempts?: number
+  pushNext?: Date | string | null
+  pushTicket?: string | null
+  pushError?: string | null
   id?: number
   title: string
   body: string
@@ -539,6 +641,10 @@ export type NotificationScalarWhereInput = {
   AND?: Prisma.NotificationScalarWhereInput | Prisma.NotificationScalarWhereInput[]
   OR?: Prisma.NotificationScalarWhereInput[]
   NOT?: Prisma.NotificationScalarWhereInput | Prisma.NotificationScalarWhereInput[]
+  pushAttempts?: Prisma.IntFilter<"Notification"> | number
+  pushNext?: Prisma.DateTimeNullableFilter<"Notification"> | Date | string | null
+  pushTicket?: Prisma.StringNullableFilter<"Notification"> | string | null
+  pushError?: Prisma.StringNullableFilter<"Notification"> | string | null
   id?: Prisma.IntFilter<"Notification"> | number
   userId?: Prisma.IntFilter<"Notification"> | number
   title?: Prisma.StringFilter<"Notification"> | string
@@ -551,6 +657,10 @@ export type NotificationScalarWhereInput = {
 }
 
 export type NotificationCreateManyUserInput = {
+  pushAttempts?: number
+  pushNext?: Date | string | null
+  pushTicket?: string | null
+  pushError?: string | null
   id?: number
   title: string
   body: string
@@ -562,6 +672,10 @@ export type NotificationCreateManyUserInput = {
 }
 
 export type NotificationUpdateWithoutUserInput = {
+  pushAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  pushNext?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  pushTicket?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pushError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
   body?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.StringFieldUpdateOperationsInput | string
@@ -572,6 +686,10 @@ export type NotificationUpdateWithoutUserInput = {
 }
 
 export type NotificationUncheckedUpdateWithoutUserInput = {
+  pushAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  pushNext?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  pushTicket?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pushError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.IntFieldUpdateOperationsInput | number
   title?: Prisma.StringFieldUpdateOperationsInput | string
   body?: Prisma.StringFieldUpdateOperationsInput | string
@@ -583,6 +701,10 @@ export type NotificationUncheckedUpdateWithoutUserInput = {
 }
 
 export type NotificationUncheckedUpdateManyWithoutUserInput = {
+  pushAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  pushNext?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  pushTicket?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pushError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.IntFieldUpdateOperationsInput | number
   title?: Prisma.StringFieldUpdateOperationsInput | string
   body?: Prisma.StringFieldUpdateOperationsInput | string
@@ -596,6 +718,10 @@ export type NotificationUncheckedUpdateManyWithoutUserInput = {
 
 
 export type NotificationSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  pushAttempts?: boolean
+  pushNext?: boolean
+  pushTicket?: boolean
+  pushError?: boolean
   id?: boolean
   userId?: boolean
   title?: boolean
@@ -609,6 +735,10 @@ export type NotificationSelect<ExtArgs extends runtime.Types.Extensions.Internal
 }, ExtArgs["result"]["notification"]>
 
 export type NotificationSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  pushAttempts?: boolean
+  pushNext?: boolean
+  pushTicket?: boolean
+  pushError?: boolean
   id?: boolean
   userId?: boolean
   title?: boolean
@@ -622,6 +752,10 @@ export type NotificationSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
 }, ExtArgs["result"]["notification"]>
 
 export type NotificationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  pushAttempts?: boolean
+  pushNext?: boolean
+  pushTicket?: boolean
+  pushError?: boolean
   id?: boolean
   userId?: boolean
   title?: boolean
@@ -635,6 +769,10 @@ export type NotificationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
 }, ExtArgs["result"]["notification"]>
 
 export type NotificationSelectScalar = {
+  pushAttempts?: boolean
+  pushNext?: boolean
+  pushTicket?: boolean
+  pushError?: boolean
   id?: boolean
   userId?: boolean
   title?: boolean
@@ -646,7 +784,7 @@ export type NotificationSelectScalar = {
   createdAt?: boolean
 }
 
-export type NotificationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "title" | "body" | "type" | "data" | "readAt" | "pushHandled" | "createdAt", ExtArgs["result"]["notification"]>
+export type NotificationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"pushAttempts" | "pushNext" | "pushTicket" | "pushError" | "id" | "userId" | "title" | "body" | "type" | "data" | "readAt" | "pushHandled" | "createdAt", ExtArgs["result"]["notification"]>
 export type NotificationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
@@ -663,6 +801,10 @@ export type $NotificationPayload<ExtArgs extends runtime.Types.Extensions.Intern
     user: Prisma.$UserPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
+    pushAttempts: number
+    pushNext: Date | null
+    pushTicket: string | null
+    pushError: string | null
     id: number
     userId: number
     title: string
@@ -755,8 +897,8 @@ export interface NotificationDelegate<ExtArgs extends runtime.Types.Extensions.I
    * // Get first 10 Notifications
    * const notifications = await prisma.notification.findMany({ take: 10 })
    * 
-   * // Only select the `id`
-   * const notificationWithIdOnly = await prisma.notification.findMany({ select: { id: true } })
+   * // Only select the `pushAttempts`
+   * const notificationWithPushAttemptsOnly = await prisma.notification.findMany({ select: { pushAttempts: true } })
    * 
    */
   findMany<T extends NotificationFindManyArgs>(args?: Prisma.SelectSubset<T, NotificationFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$NotificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
@@ -800,9 +942,9 @@ export interface NotificationDelegate<ExtArgs extends runtime.Types.Extensions.I
    *   ]
    * })
    * 
-   * // Create many Notifications and only return the `id`
-   * const notificationWithIdOnly = await prisma.notification.createManyAndReturn({
-   *   select: { id: true },
+   * // Create many Notifications and only return the `pushAttempts`
+   * const notificationWithPushAttemptsOnly = await prisma.notification.createManyAndReturn({
+   *   select: { pushAttempts: true },
    *   data: [
    *     // ... provide data here
    *   ]
@@ -891,9 +1033,9 @@ export interface NotificationDelegate<ExtArgs extends runtime.Types.Extensions.I
    *   ]
    * })
    * 
-   * // Update zero or more Notifications and only return the `id`
-   * const notificationWithIdOnly = await prisma.notification.updateManyAndReturn({
-   *   select: { id: true },
+   * // Update zero or more Notifications and only return the `pushAttempts`
+   * const notificationWithPushAttemptsOnly = await prisma.notification.updateManyAndReturn({
+   *   select: { pushAttempts: true },
    *   where: {
    *     // ... provide filter here
    *   },
@@ -1096,6 +1238,10 @@ export interface Prisma__NotificationClient<T, Null = never, ExtArgs extends run
  * Fields of the Notification model
  */
 export interface NotificationFieldRefs {
+  readonly pushAttempts: Prisma.FieldRef<"Notification", 'Int'>
+  readonly pushNext: Prisma.FieldRef<"Notification", 'DateTime'>
+  readonly pushTicket: Prisma.FieldRef<"Notification", 'String'>
+  readonly pushError: Prisma.FieldRef<"Notification", 'String'>
   readonly id: Prisma.FieldRef<"Notification", 'Int'>
   readonly userId: Prisma.FieldRef<"Notification", 'Int'>
   readonly title: Prisma.FieldRef<"Notification", 'String'>

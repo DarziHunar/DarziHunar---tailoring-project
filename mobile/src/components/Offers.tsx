@@ -1,3 +1,4 @@
+import {Fold} from './Atelier';
 import React, { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 import { Field, Button } from './OrderTools';
@@ -30,7 +31,8 @@ const empty = {
 };
 type Offer = typeof empty;
 export function Offers({ token }: { token: string }) {
-  const [categories, show] = useState<{ key: string; active: boolean }[]>([]);
+  const [scope,scopeTo]=useState('Groups');
+  const [categories, show] = useState<{ key: string; label?:string; active: boolean }[]>([]);
   const [offers, list] = useState<Offer[]>([]),
     [form, edit] = useState(empty),
     [body, set] = useState('');
@@ -70,7 +72,8 @@ export function Offers({ token }: { token: string }) {
   }
   return (
     <View style={{ padding: 16, borderRadius: 18, backgroundColor: C.card }}>
-      <Text style={{ color: C.wine, fontSize: 19, fontWeight: '800' }}>Offers & announcements</Text>
+      <Text style={{ color: C.wine, fontSize: 19, fontWeight: '800' }}>Marketplace tools</Text>
+      <Fold title="Coupons and discounts">
       {offers.map((o) => (
         <Button
           key={o.code}
@@ -99,11 +102,14 @@ export function Offers({ token }: { token: string }) {
         run={() => edit({ ...form, active: !form.active })}
       />
       <Button title="Save coupon" disabled={!form.code.trim() || !form.starts || !form.ends} run={save} />
+      </Fold><Fold title="Catalogue availability">
       <Text style={{ marginTop: 20, fontWeight: '800', color: C.wine }}>Catalogue availability</Text>
-      {categories.map((c) => (
+      <Text style={{color:C.muted,marginTop:7}}>Pausing a garment group hides every service in it. Choose a section to manage a single service.</Text>
+      <View style={{flexDirection:'row',flexWrap:'wrap',gap:6}}>{['Groups','Women','Men','Teen','Child'].map(item=><Button key={item} title={(scope===item?'✓ ':'')+item} run={()=>scopeTo(item)}/>)}</View>
+      {categories.filter(c=>scope==='Groups'?!c.label:c.key.startsWith(scope.toLowerCase()+'-')).map((c) => (
         <Button
           key={c.key}
-          title={c.key + (c.active ? ' · Pause' : ' · Publish')}
+          title={(c.label?c.key.split('-')[0]+' · '+c.label:c.key) + (c.active ? ' · Pause' : ' · Publish')}
           run={async () => {
             await apiRequest('/admin/categories/' + c.key, {
               token,
@@ -114,6 +120,7 @@ export function Offers({ token }: { token: string }) {
           }}
         />
       ))}
+      </Fold><Fold title="Send an announcement">
       <Field label="Announcement to all users" value={body} set={set} />
       <Button
         title="Send announcement to everyone"
@@ -128,6 +135,6 @@ export function Offers({ token }: { token: string }) {
           Alert.alert('Announcement added', result.count + ' inboxes updated.');
         }}
       />
-    </View>
+    </Fold></View>
   );
 }

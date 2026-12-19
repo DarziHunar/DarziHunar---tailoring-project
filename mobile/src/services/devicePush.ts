@@ -1,4 +1,4 @@
-import {AndroidImportance} from 'expo-notifications';
+import { AndroidImportance } from 'expo-notifications';
 import Constants from 'expo-constants';
 import { Platform } from 'react-native';
 import * as Store from 'expo-secure-store';
@@ -45,8 +45,9 @@ export async function disablePush(token: string, logout = false) {
   if (Platform.OS === 'web') return;
   const previous = await Store.getItemAsync(key);
   if (logout && !previous) return;
-  await Store.deleteItemAsync(key);
+  if (logout) await Store.deleteItemAsync(key);
   await apiRequest(pushPath, { token, method: 'DELETE', body: logout ? { token: previous } : {} });
+  if (!logout) await Store.deleteItemAsync(key);
 }
 export function watchPush(token: string) {
   if (Platform.OS === 'web') return;

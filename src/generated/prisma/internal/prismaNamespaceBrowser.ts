@@ -62,7 +62,8 @@ export const ModelName = {
   Notification: 'Notification',
   Coupon: 'Coupon',
   PushPreference: 'PushPreference',
-  GarmentCategory: 'GarmentCategory'
+  GarmentCategory: 'GarmentCategory',
+  DeliveryJob: 'DeliveryJob'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -90,6 +91,8 @@ export const UserScalarFieldEnum = {
   role: 'role',
   cognitoSub: 'cognitoSub',
   profileImageKey: 'profileImageKey',
+  partnerApplied: 'partnerApplied',
+  partnerAvailable: 'partnerAvailable',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -143,6 +146,7 @@ export const OrderScalarFieldEnum = {
   cancelledAt: 'cancelledAt',
   cancelledBy: 'cancelledBy',
   deliveryDetails: 'deliveryDetails',
+  deliveryPlan: 'deliveryPlan',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -176,6 +180,7 @@ export type OrderItemScalarFieldEnum = (typeof OrderItemScalarFieldEnum)[keyof t
 
 
 export const MeasurementProfileScalarFieldEnum = {
+  audience: 'audience',
   id: 'id',
   userId: 'userId',
   modelVersion: 'modelVersion',
@@ -191,6 +196,7 @@ export type MeasurementProfileScalarFieldEnum = (typeof MeasurementProfileScalar
 
 
 export const PaymentScalarFieldEnum = {
+  confirmedAt: 'confirmedAt',
   id: 'id',
   orderId: 'orderId',
   amount: 'amount',
@@ -228,6 +234,10 @@ export type ReviewScalarFieldEnum = (typeof ReviewScalarFieldEnum)[keyof typeof 
 
 
 export const NotificationScalarFieldEnum = {
+  pushAttempts: 'pushAttempts',
+  pushNext: 'pushNext',
+  pushTicket: 'pushTicket',
+  pushError: 'pushError',
   id: 'id',
   userId: 'userId',
   title: 'title',
@@ -275,6 +285,22 @@ export const GarmentCategoryScalarFieldEnum = {
 } as const
 
 export type GarmentCategoryScalarFieldEnum = (typeof GarmentCategoryScalarFieldEnum)[keyof typeof GarmentCategoryScalarFieldEnum]
+
+
+export const DeliveryJobScalarFieldEnum = {
+  id: 'id',
+  orderId: 'orderId',
+  leg: 'leg',
+  stage: 'stage',
+  partnerId: 'partnerId',
+  day: 'day',
+  slot: 'slot',
+  reason: 'reason',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type DeliveryJobScalarFieldEnum = (typeof DeliveryJobScalarFieldEnum)[keyof typeof DeliveryJobScalarFieldEnum]
 
 
 export const SortOrder = {

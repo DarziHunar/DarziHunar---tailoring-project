@@ -3,7 +3,7 @@ export type AuthUser = {
   fullName?: string | null;
   email: string;
   phoneNumber?: string | null;
-  role: 'CUSTOMER' | 'TAILOR' | 'ADMIN';
+  role: 'CUSTOMER' | 'TAILOR' | 'ADMIN' | 'DELIVERY_PARTNER';
 };
 
 export type SignupResponse = {
