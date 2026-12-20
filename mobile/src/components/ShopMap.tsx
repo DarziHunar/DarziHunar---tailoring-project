@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, Platform, Pressable, ActivityIndicator } from 'react-native';
+import { View, Text, Platform, useWindowDimensions, Pressable, ActivityIndicator } from 'react-native';
 import { useAuth } from '../context/AuthContext';
 import { useBoard } from './Dispatch';
 import { Title } from './Atelier';
@@ -19,42 +19,56 @@ const token = process.env.EXPO_PUBLIC_MAPBOX_ACCESS_TOKEN;
 async function maps() {
   if (!token || Platform.OS === 'web') return;
   try {
-    const sdk = (await import('@rnmapbox/maps')).default;
+    // Literal dependency stays in the main Metro graph. Initialise only for admins.
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const sdk = (require('@rnmapbox/maps') as typeof import('@rnmapbox/maps')).default;
     await sdk.setAccessToken(token);
     return sdk;
   } catch {
     return;
   }
 }
-const located = (s: Shop) => Number.isFinite(s.latitude) && Number.isFinite(s.longitude);
+const located = (s: Shop) =>
+  Number.isFinite(s.latitude) &&
+  Number.isFinite(s.longitude) &&
+  Math.abs(Number(s.latitude)) <= 90 &&
+  Math.abs(Number(s.longitude)) <= 180;
 const point = (s: Shop) => [Number(s.longitude), Number(s.latitude)];
 function Overview() {
   const { data = [], error, load, loading } = useBoard<Shop[]>('shops');
+  const { height } = useWindowDimensions();
+  const [attempt, retry] = useState(0);
+  const [ready, loaded] = useState(false);
   const [sdk, install] = useState<Awaited<ReturnType<typeof maps>>>(),
     [selected, choose] = useState<number>(),
     [failed, fail] = useState(false);
   React.useEffect(() => {
     let active = true;
     void maps().then((value) => {
-      if (active) install(() => value);
+      if (active) {
+        install(() => value);
+        fail(!value);
+      }
     });
     return () => {
       active = false;
     };
-  }, []);
+  }, [attempt]);
   const places = data.filter(located);
   const selectedShop = data.find((s) => s.id === selected);
   const focus =
     selectedShop && located(selectedShop) ? selectedShop : places.length === 1 ? places[0] : undefined;
   const coords = places.map(point);
-  const bounds = {
-    ne: [Math.max(...coords.map((p) => p[0])), Math.max(...coords.map((p) => p[1]))],
-    sw: [Math.min(...coords.map((p) => p[0])), Math.min(...coords.map((p) => p[1]))],
-    paddingLeft: 42,
-    paddingTop: 42,
-    paddingBottom: 42,
-    paddingRight: 42,
-  };
+  const bounds = coords.length
+    ? {
+        ne: [Math.max(...coords.map((p) => p[0])), Math.max(...coords.map((p) => p[1]))],
+        sw: [Math.min(...coords.map((p) => p[0])), Math.min(...coords.map((p) => p[1]))],
+        paddingLeft: 42,
+        paddingTop: 42,
+        paddingBottom: 42,
+        paddingRight: 42,
+      }
+    : undefined;
   return (
     <View style={{ gap: 10 }}>
       <Title label="Shop locations" caption="Saved shop coordinates only. Select a marker or shop below." />
@@ -63,6 +77,8 @@ function Overview() {
         onPress={() => {
           choose(undefined);
           fail(false);
+          loaded(false);
+          retry((n) => n + 1);
           void load();
         }}
       >
@@ -70,21 +86,38 @@ function Overview() {
       </Pressable>
       {loading && <ActivityIndicator color={C.wine} />}
       {!!error && <Text>{error}</Text>}
-      {!sdk || failed ? (
+      {!failed && !ready && <ActivityIndicator accessibilityLabel="Loading shop map" color={C.wine} />}
+      {failed ? (
         <Text style={{ color: C.muted }}>
           Map unavailable. Check the native Mapbox build, public token and connection. Saved coordinates are
           listed below.
         </Text>
-      ) : places.length > 0 ? (
-        <View style={{ height: 325, borderRadius: 18, overflow: 'hidden' }}>
+      ) : sdk ? (
+        <View
+          style={{
+            height: Math.min(470, Math.max(240, height * 0.43)),
+            borderRadius: 18,
+            overflow: 'hidden',
+          }}
+        >
           <sdk.MapView
+            key={attempt}
+            zoomEnabled
+            scrollEnabled
             style={{ flex: 1 }}
             styleURL={sdk.StyleURL.Street}
-            onMapLoadingError={() => fail(true)}
+            onDidFinishLoadingMap={() => loaded(true)}
+            onMapLoadingError={(event) => {
+              if (!event?.type || event.type === 'style') fail(true);
+            }}
           >
             <sdk.Camera
-              key={focus?.id ?? 'all'}
-              {...(focus ? { centerCoordinate: point(focus), zoomLevel: 13 } : { bounds, maxZoomLevel: 15 })}
+              key={focus?.id ?? JSON.stringify(bounds) ?? 'world'}
+              {...(focus
+                ? { centerCoordinate: point(focus), zoomLevel: 13 }
+                : bounds
+                  ? { bounds, maxZoomLevel: 15 }
+                  : { zoomLevel: 1 })}
               animationDuration={400}
             />
             {places.map((s) => (
@@ -102,15 +135,17 @@ function Overview() {
                     borderColor: 'white',
                     borderWidth: 3,
                     borderRadius: 12,
-                    backgroundColor: s.id === selected ? C.gold : C.wine,
+                    backgroundColor: s.id === selected ? C.gold : s.verified ? C.wine : C.muted,
                   }}
                 />
               </sdk.PointAnnotation>
             ))}
           </sdk.MapView>
         </View>
-      ) : (
-        !loading && <Text>No stored shop locations.</Text>
+      ) : null}
+      {!loading && !error && !places.length && <Text>No shops with valid coordinates yet.</Text>}
+      {!!places.length && (
+        <Text style={{ color: C.muted }}>Burgundy · Verified Grey · Under review Gold · Selected</Text>
       )}
       {selectedShop && (
         <View style={{ backgroundColor: C.cream, borderRadius: 16, padding: 16 }}>

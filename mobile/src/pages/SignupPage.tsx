@@ -1,3 +1,4 @@
+import type { GoogleDraft } from '../services/authService';
 import { Alert } from '../utils/appAlert';
 import React, { useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from 'react-native';
@@ -21,7 +22,22 @@ function normalizeIndianPhoneNumber(value: string): string | null {
 }
 
 export default function SignupPage({ role, onBack, onLogin }: Props) {
-  const { signUp, signInWithGoogle } = useAuth();
+  const { signUp, previewGoogle, registerGoogle } = useAuth();
+  const [google, setGoogle] = useState<GoogleDraft | null>(null);
+  const beginGoogle = async () => {
+    setSubmitting(true);
+    try {
+      const draft = await previewGoogle(role === 'TAILOR' ? 'TAILOR' : 'CUSTOMER');
+      setGoogle(draft);
+      if (draft.fullName) setFullName(draft.fullName);
+      setPassword('');
+      setConfirmPassword('');
+    } catch (error) {
+      Alert.alert('Google sign-up failed', error instanceof Error ? error.message : 'Try again.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
   const [fullName, setFullName] = useState('');
   const [shopName, setShopName] = useState('');
   const [experience, setExperience] = useState('');
@@ -34,9 +50,14 @@ export default function SignupPage({ role, onBack, onLogin }: Props) {
   const isTailor = role === 'TAILOR';
 
   const handleSignup = async () => {
-    const normalizedEmail = email.trim().toLowerCase();
+    const normalizedEmail = google?.email || email.trim().toLowerCase();
     const normalizedPhone = normalizeIndianPhoneNumber(phoneNumber);
-    if (!fullName.trim() || !normalizedEmail || !phoneNumber.trim() || !password || !confirmPassword) {
+    if (
+      !fullName.trim() ||
+      !normalizedEmail ||
+      !phoneNumber.trim() ||
+      (!google && (!password || !confirmPassword))
+    ) {
       Alert.alert('Missing details', 'Please complete all required fields.');
       return;
     }
@@ -48,33 +69,40 @@ export default function SignupPage({ role, onBack, onLogin }: Props) {
       Alert.alert('Missing tailor details', 'Enter your shop name, experience and specialization.');
       return;
     }
-    if (isTailor && (!Number.isInteger(Number(experience)) || Number(experience) < 0 || Number(experience) > 80)) {
+    if (
+      isTailor &&
+      (!Number.isInteger(Number(experience)) || Number(experience) < 0 || Number(experience) > 80)
+    ) {
       Alert.alert('Invalid experience', 'Enter a whole number between 0 and 80.');
       return;
     }
-    if (password.length < 8) {
+    if (!google && password.length < 8) {
       Alert.alert('Password too short', 'Use at least 8 characters.');
       return;
     }
-    if (password !== confirmPassword) {
+    if (!google && password !== confirmPassword) {
       Alert.alert('Passwords do not match', 'Please enter matching passwords.');
       return;
     }
 
     setSubmitting(true);
     try {
-      await signUp({
+      const details = {
         fullName: fullName.trim(),
-        email: normalizedEmail,
+
         phoneNumber: normalizedPhone,
-        password,
-        role: isTailor ? 'TAILOR' : 'CUSTOMER',
-        ...(isTailor ? {
-          shopName: shopName.trim(),
-          experience: Number(experience),
-          specialization: specialization.trim(),
-        } : {}),
-      });
+
+        role,
+        ...(isTailor
+          ? {
+              shopName: shopName.trim(),
+              experience: Number(experience),
+              specialization: specialization.trim(),
+            }
+          : {}),
+      };
+      if (google) await registerGoogle(google, details);
+      else await signUp({ ...details, password, email: normalizedEmail });
     } catch (error) {
       Alert.alert('Registration failed', error instanceof Error ? error.message : 'Please try again.');
     } finally {
@@ -85,43 +113,123 @@ export default function SignupPage({ role, onBack, onLogin }: Props) {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-      <ScrollView contentContainerStyle={{ padding: 24, paddingBottom: 48, flexGrow: 1 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" automaticallyAdjustKeyboardInsets>
-        <AuthHeader title={`${isTailor ? 'Tailor' : 'Customer'} Registration`} onBack={onBack} />
-        <Text style={{ fontSize: 24, fontWeight: '800', color: C.wine }}>Create your account</Text>
-        <Text style={{ color: C.muted, marginTop: 8, marginBottom: 22 }}>{isTailor ? 'Tell us about yourself and your tailoring business.' : 'Create your customer account to get started.'}</Text>
-        <View>
-          <AuthInput placeholder="Full Name" value={fullName} onChangeText={setFullName} autoCapitalize="words" autoComplete="name" />
-          {isTailor && <>
-            <AuthInput placeholder="Shop / Business Name" value={shopName} onChangeText={setShopName} autoCapitalize="words" />
-            <AuthInput placeholder="Years of Experience" value={experience} onChangeText={setExperience} keyboardType="number-pad" />
-            <AuthInput placeholder="Specialization (e.g. Bridal, Men's Wear)" value={specialization} onChangeText={setSpecialization} autoCapitalize="sentences" />
-          </>}
-          <AuthInput placeholder="Email Address" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoComplete="email" />
-          <AuthInput placeholder="Phone Number" value={phoneNumber} onChangeText={setPhoneNumber} keyboardType="phone-pad" autoComplete="tel" />
-          <AuthInput placeholder="Password (minimum 8 characters)" value={password} onChangeText={setPassword} secure autoComplete="new-password" />
-          <AuthInput placeholder="Confirm Password" value={confirmPassword} onChangeText={setConfirmPassword} secure autoComplete="new-password" />
-          <AuthButton title="Create Account" onPress={handleSignup} loading={submitting} disabled={submitting} />
-        </View>
-        <AuthButton
-          title="Sign up with Google"
-          outline
-          onPress={async () => {
-            setSubmitting(true);
-            try {
-              await signInWithGoogle(isTailor ? 'TAILOR' : 'CUSTOMER');
-            } catch (error) {
-              Alert.alert('Google sign-up failed', error instanceof Error ? error.message : 'Please try again.');
-            } finally {
-              setSubmitting(false);
-            }
-          }}
-          loading={submitting}
-          disabled={submitting}
-        />
-        <Pressable onPress={onLogin} style={{ marginTop: 22, alignItems: 'center' }}>
-          <Text style={{ color: C.wine }}>Already have an account? Login</Text>
-        </Pressable>
-      </ScrollView>
+        <ScrollView
+          contentContainerStyle={{ padding: 24, paddingBottom: 48, flexGrow: 1 }}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
+          automaticallyAdjustKeyboardInsets
+        >
+          <AuthHeader title={`${isTailor ? 'Tailor' : 'Customer'} Registration`} onBack={onBack} />
+          <Text style={{ fontSize: 24, fontWeight: '800', color: C.wine }}>Create your account</Text>
+          <Text style={{ color: C.muted, marginTop: 8, marginBottom: 22 }}>
+            {isTailor
+              ? 'Tell us about yourself and your tailoring business.'
+              : 'Create your customer account to get started.'}
+          </Text>
+          {google ? (
+            <View style={{ marginBottom: 18 }}>
+              <Text style={{ fontWeight: '700', color: C.wine }}>Google account · {google.email}</Text>
+              <Text style={{ color: C.muted, marginTop: 6 }}>
+                Confirm your details below. No password needed.
+              </Text>
+              <AuthButton
+                title="Change sign-up method"
+                outline
+                disabled={submitting}
+                onPress={() => {
+                  setGoogle(null);
+                  setFullName('');
+                }}
+              />
+            </View>
+          ) : (
+            <View style={{ marginBottom: 18 }}>
+              <AuthButton title="Sign up with Google" outline onPress={beginGoogle} disabled={submitting} />
+              <Text style={{ textAlign: 'center', marginTop: 18, color: C.muted }}>
+                or register with email
+              </Text>
+            </View>
+          )}
+          <View>
+            {google?.fullName ? (
+              <Text style={{ marginBottom: 16, color: C.wine }}>Full name · {google.fullName}</Text>
+            ) : (
+              <AuthInput
+                placeholder="Full Name"
+                value={fullName}
+                onChangeText={setFullName}
+                autoCapitalize="words"
+                autoComplete="name"
+              />
+            )}
+            {isTailor && (
+              <>
+                <AuthInput
+                  placeholder="Shop / Business Name"
+                  value={shopName}
+                  onChangeText={setShopName}
+                  autoCapitalize="words"
+                />
+                <AuthInput
+                  placeholder="Years of Experience"
+                  value={experience}
+                  onChangeText={setExperience}
+                  keyboardType="number-pad"
+                />
+                <AuthInput
+                  placeholder="Specialization (e.g. Bridal, Men's Wear)"
+                  value={specialization}
+                  onChangeText={setSpecialization}
+                  autoCapitalize="sentences"
+                />
+              </>
+            )}
+            {!google && (
+              <AuthInput
+                placeholder="Email Address"
+                value={email}
+                onChangeText={setEmail}
+                keyboardType="email-address"
+                autoCapitalize="none"
+                autoComplete="email"
+              />
+            )}
+            <AuthInput
+              placeholder="Phone Number"
+              value={phoneNumber}
+              onChangeText={setPhoneNumber}
+              keyboardType="phone-pad"
+              autoComplete="tel"
+            />
+            {!google && (
+              <>
+                <AuthInput
+                  placeholder="Password (minimum 8 characters)"
+                  value={password}
+                  onChangeText={setPassword}
+                  secure
+                  autoComplete="new-password"
+                />
+                <AuthInput
+                  placeholder="Confirm Password"
+                  value={confirmPassword}
+                  onChangeText={setConfirmPassword}
+                  secure
+                  autoComplete="new-password"
+                />
+              </>
+            )}
+            <AuthButton
+              title={google && isTailor ? 'Complete shop registration' : 'Create Account'}
+              onPress={handleSignup}
+              loading={submitting}
+              disabled={submitting}
+            />
+          </View>
+          <Pressable onPress={onLogin} style={{ marginTop: 22, alignItems: 'center' }}>
+            <Text style={{ color: C.wine }}>Already have an account? Login</Text>
+          </Pressable>
+        </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );

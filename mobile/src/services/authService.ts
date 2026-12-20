@@ -19,6 +19,8 @@ export type UpdateUserPayload = {
   password?: string;
 };
 
+export type Registration = Omit<SignupPayload, 'password' | 'email'>;
+export type GoogleDraft = { idToken: string; role: Registration['role']; email: string; fullName: string };
 export const authService = {
   signup(payload: SignupPayload) {
     return apiRequest<SignupResponse>('/auth/signup', {
@@ -27,8 +29,17 @@ export const authService = {
     });
   },
 
-  loginWithCognito(idToken: string, role: 'CUSTOMER' | 'TAILOR' = 'CUSTOMER') {
-    return apiRequest<LoginResponse>('/auth/cognito', { method: 'POST', body: { idToken, role } });
+  previewGoogle(idToken: string, role: Registration['role']) {
+    return apiRequest<Pick<GoogleDraft, 'email' | 'fullName'>>('/auth/cognito/preview', {
+      method: 'POST',
+      body: { idToken, role, intent: 'PREVIEW' },
+    });
+  },
+  loginWithCognito(idToken: string, registration?: Registration) {
+    return apiRequest<LoginResponse>('/auth/cognito', {
+      method: 'POST',
+      body: { ...registration, idToken, intent: registration ? 'REGISTER' : 'LOGIN' },
+    });
   },
 
   login(email: string, password: string) {

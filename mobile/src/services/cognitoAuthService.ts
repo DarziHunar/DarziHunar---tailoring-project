@@ -1,4 +1,3 @@
-import { Platform } from 'react-native';
 import * as AuthSession from 'expo-auth-session';
 import * as WebBrowser from 'expo-web-browser';
 
@@ -21,7 +20,7 @@ function getCognitoIssuer(): string | undefined {
 /**
  * For a Development Build / standalone app this resolves to
  * darzihunar://callback when expo.scheme is set to "darzihunar".
- * An explicit env value is supported, but it must exactly match the callback
+ * The callback must exactly match the
  * URL allow-listed in the Cognito app client.
  */
 function getRedirectUri(): string {

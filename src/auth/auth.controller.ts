@@ -19,8 +19,13 @@ export class AuthController {
   }
 
   // Exchange a verified Cognito ID token for the API's existing JWT.
+  @Post('cognito/preview')
+  preview(@Body() dto: CognitoLoginDto) {
+    return this.authService.loginWithCognito({ ...dto, intent: 'PREVIEW' });
+  }
+
   @Post('cognito')
   loginWithCognito(@Body() dto: CognitoLoginDto) {
-    return this.authService.loginWithCognito(dto.idToken, dto.role);
+    return this.authService.loginWithCognito(dto);
   }
 }

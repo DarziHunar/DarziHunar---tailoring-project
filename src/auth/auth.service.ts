@@ -1,4 +1,6 @@
+import { CognitoLoginDto } from './dto/cognito-login.dto';
 import {
+  BadRequestException,
   ConflictException,
   Injectable,
   Logger,
@@ -19,7 +21,7 @@ export class AuthService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly jwtService: JwtService,
-  ) { }
+  ) {}
 
   async signup(dto: SignupDto) {
     const email = dto.email.trim().toLowerCase();
@@ -85,7 +87,10 @@ export class AuthService {
     };
   }
 
-  async loginWithCognito(idToken: string, requestedRole: 'CUSTOMER' | 'TAILOR' = 'CUSTOMER') {
+  async loginWithCognito(dto: CognitoLoginDto) {
+    const { idToken, role, intent } = dto;
+    const registering = intent === 'REGISTER' || intent === 'PREVIEW';
+    if (registering && !role) throw new BadRequestException('Select a registration type.');
     const userPoolId = process.env.COGNITO_USER_POOL_ID;
     const clientId = process.env.COGNITO_APP_CLIENT_ID;
     if (!userPoolId || !clientId) {
@@ -99,12 +104,9 @@ export class AuthService {
         tokenUse: 'id',
         clientId,
       });
-      claims = await verifier.verify(idToken) as unknown as Record<string, unknown>;
-    } catch (error) {
-      // Keep token contents out of logs. The verifier error name/message is useful
-      // for diagnosing a pool, issuer, audience, token-use or expiry mismatch.
-      const detail = error instanceof Error ? `${error.name}: ${error.message}` : 'Unknown verifier error';
-      this.logger.warn(`Cognito ID token verification failed: ${detail}`);
+      claims = (await verifier.verify(idToken)) as unknown as Record<string, unknown>;
+    } catch {
+      this.logger.warn('Cognito ID token verification failed');
       throw new UnauthorizedException(
         'Google authentication could not be verified. Confirm the mobile app and API use the same Cognito User Pool and public app-client ID, then try signing in again.',
       );
@@ -118,43 +120,92 @@ export class AuthService {
       throw new UnauthorizedException('Cognito must provide a verified email address');
     }
 
-    let user = await this.prisma.user.findUnique({ where: { cognitoSub: sub } });
-    if (!user) {
-      // Link a verified Google email to an existing local account instead of creating duplicates.
-      const existingByEmail = await this.prisma.user.findUnique({ where: { email } });
-      if (existingByEmail?.cognitoSub && existingByEmail.cognitoSub !== sub) {
-        throw new ConflictException('This email is already linked to another social identity');
-      }
-      if (existingByEmail) {
-        user = await this.prisma.user.update({
-          where: { id: existingByEmail.id },
-          data: { cognitoSub: sub, ...(fullName && !existingByEmail.fullName ? { fullName } : {}) },
-        });
-      } else {
-        user = await this.prisma.user.create({
-          data: { email, cognitoSub: sub, fullName, passwordHash: null, role: requestedRole },
-        });
-      }
-    } else if (fullName && !user.fullName) {
-      user = await this.prisma.user.update({ where: { id: user.id }, data: { fullName } });
-    }
-
-    // New Cognito users who select the tailor role need a profile row so the
-    // tailor workspace can complete onboarding immediately after sign-in.
-    if (user.role === 'TAILOR') {
-      const defaultShopName = `${user.fullName?.trim() || user.email.split('@')[0]}'s Studio`;
-      await this.prisma.tailor.upsert({
-        where: { userId: user.id },
-        create: { userId: user.id, shopName: defaultShopName, categories: [], audiences: [] },
-        update: {},
+    // Reverify at submission. A preview never creates or links a local account.
+    try {
+      return await this.prisma.$transaction(async (tx) => {
+        const linked = await tx.user.findUnique({ where: { cognitoSub: sub } });
+        const byEmail = await tx.user.findUnique({ where: { email } });
+        if (
+          (linked && byEmail && linked.id !== byEmail.id) ||
+          (byEmail?.cognitoSub && byEmail.cognitoSub !== sub)
+        )
+          throw new ConflictException('This email is linked to another identity.');
+        const existing = linked ?? byEmail;
+        if (existing && (registering || (!intent && role === 'TAILOR' && existing.role !== 'TAILOR'))) {
+          throw new ConflictException(
+            existing.role !== role
+              ? 'This Google account already has a different account type. Sign in to the existing account or register with another Google account.'
+              : 'This account already exists. Use Sign in with Google.',
+          );
+        }
+        if (intent === 'PREVIEW') return { email, fullName: fullName || '' };
+        if (!existing && (intent === 'LOGIN' || !role))
+          throw new ConflictException('Choose Create an account and select your account type first.');
+        const name = fullName || dto.fullName?.trim();
+        if (!existing && intent === 'REGISTER' && (!name || !dto.phoneNumber))
+          throw new BadRequestException('Provide your name and phone number.');
+        if (
+          !existing &&
+          role === 'TAILOR' &&
+          (!name ||
+            !dto.phoneNumber ||
+            !dto.shopName?.trim() ||
+            !dto.specialization?.trim() ||
+            dto.experience == null)
+        )
+          throw new BadRequestException(
+            'Complete Google shop registration with a name, phone, shop, experience and specialization.',
+          );
+        let user = existing;
+        if (!user) {
+          if (!role) throw new BadRequestException('Select an account type.');
+          user = await tx.user.create({
+            data: {
+              email,
+              cognitoSub: sub,
+              role,
+              fullName: name || null,
+              phoneNumber: dto.phoneNumber,
+              passwordHash: null,
+            },
+          });
+        } else if (!linked || (!user.fullName && fullName)) {
+          // Never overwrite another link during concurrent first sign-ins.
+          const result = await tx.user.updateMany({
+            where: { id: user.id, role: user.role, cognitoSub: user.cognitoSub, email: user.email },
+            data: { cognitoSub: sub, ...(!user.fullName && fullName ? { fullName } : {}) },
+          });
+          if (!result.count) throw new ConflictException('Account changed. Sign in again.');
+          user = await tx.user.findUniqueOrThrow({ where: { id: user.id } });
+        }
+        if (user.role === 'TAILOR') {
+          await tx.tailor.upsert({
+            where: { userId: user.id },
+            update: {},
+            create: {
+              userId: user.id,
+              categories: [],
+              audiences: [],
+              shopName: existing
+                ? (user.fullName || user.email.split('@')[0]) + "'s Studio"
+                : dto.shopName!.trim(),
+              ...(!existing
+                ? { experienceYears: dto.experience, specialization: dto.specialization!.trim() }
+                : {}),
+            },
+          });
+        }
+        return {
+          message: 'Google sign-in successful',
+          accessToken: await this.issueApiToken(user),
+          user: this.safeUser(user),
+        };
       });
+    } catch (error) {
+      if ((error as { code?: string })?.code === 'P2002')
+        throw new ConflictException('Account details are already registered. Try signing in.');
+      throw error;
     }
-
-    return {
-      message: 'Google sign-in successful',
-      accessToken: await this.issueApiToken(user),
-      user: this.safeUser(user),
-    };
   }
 
   private issueApiToken(user: { id: number; email: string; role: string }) {
@@ -162,8 +213,18 @@ export class AuthService {
   }
 
   private safeUser(user: {
-    id: number; fullName?: string | null; email: string; phoneNumber?: string | null; role: string;
+    id: number;
+    fullName?: string | null;
+    email: string;
+    phoneNumber?: string | null;
+    role: string;
   }) {
-    return { id: user.id, fullName: user.fullName ?? null, email: user.email, phoneNumber: user.phoneNumber ?? null, role: user.role };
+    return {
+      id: user.id,
+      fullName: user.fullName ?? null,
+      email: user.email,
+      phoneNumber: user.phoneNumber ?? null,
+      role: user.role,
+    };
   }
 }

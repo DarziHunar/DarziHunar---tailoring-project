@@ -105,7 +105,6 @@ function AppNavigator() {
   const push = (next: AppRoute) => setRoutes((current) => [...current, next]);
   const goBack = () => setRoutes((current) => (current.length > 1 ? current.slice(0, -1) : current));
 
-  const [direction, animate] = useState(1);
   const navigateTab = (tab: MainTab) => {
     const nextRoutes: Record<MainTab, AppRoute> = {
       home: { name: 'home' },
@@ -116,7 +115,7 @@ function AppNavigator() {
       profile: { name: 'profile' },
     };
     if (route.name === nextRoutes[tab].name) return;
-    animate(customerTabs.findIndex((t) => t === tab) - customerTabs.findIndex((t) => t === route.name));
+
     if (
       user?.role === 'CUSTOMER' &&
       ['home', 'explore', 'orders', 'measurements', 'profile'].includes(route.name)
@@ -216,7 +215,7 @@ function AppNavigator() {
       listener.remove();
     };
   }, [user, accessToken, follow]);
-  const screen = () => {
+  const screen = (route: AppRoute) => {
     if (isLoading) {
       return (
         <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: C.bg }}>
@@ -471,7 +470,6 @@ function AppNavigator() {
       (tailor && ['tailor-home', 'tailor-orders'].includes(route.name)));
   const move = (step: number) => {
     if (tailor) {
-      animate(step);
       if (step === 1 && route.name === 'tailor-home') push({ name: 'tailor-orders' });
       else if (step === -1 && route.name === 'tailor-orders') goBack();
       return;
@@ -480,13 +478,17 @@ function AppNavigator() {
     if (target) navigateTab(target);
   };
   const key = user ? routes.length + '-' + route.name : publicPage;
+  const pages: AppRoute[] = tailor
+    ? [{ name: 'tailor-home' }, { name: 'tailor-orders' }]
+    : customerTabs.map((name) => ({ name }));
+  const current = pages.findIndex((page) => page.name === route.name);
   return canSwipe ? (
-    <SwipeTabs key={key} step={move} enabled direction={direction}>
-      {screen()}
+    <SwipeTabs step={move} current={current} count={pages.length} renderPage={(i) => screen(pages[i])}>
+      {screen(route)}
     </SwipeTabs>
   ) : (
     <Reveal key={key} style={{ flex: 1, backgroundColor: C.bg }}>
-      {screen()}
+      {screen(route)}
     </Reveal>
   );
 }

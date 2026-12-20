@@ -504,6 +504,7 @@ async function run() {
   } finally {
     global.fetch = real;
   }
+  await require('./google.cjs')({ call, db, nonce });
   console.log(count, 'HTTP checks passed');
   await app.close();
   await db.$disconnect();

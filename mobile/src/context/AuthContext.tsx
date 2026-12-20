@@ -1,10 +1,10 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import * as SecureStore from 'expo-secure-store';
-import {watchPush, disablePush} from '../services/devicePush';
+import { watchPush, disablePush } from '../services/devicePush';
 import { ApiError } from '../services/api';
 import { authService } from '../services/authService';
 import { cognitoAuthService } from '../services/cognitoAuthService';
-import type { SignupPayload } from '../services/authService';
+import type { SignupPayload, Registration, GoogleDraft } from '../services/authService';
 import type { AuthUser } from '../types/auth';
 
 const TOKEN_KEY = 'darzihunar.accessToken';
@@ -15,7 +15,9 @@ type AuthContextValue = {
   accessToken: string | null;
   isLoading: boolean;
   signIn: (email: string, password: string) => Promise<void>;
-  signInWithGoogle: (role?: 'CUSTOMER' | 'TAILOR') => Promise<void>;
+  signInWithGoogle: () => Promise<void>;
+  previewGoogle: (role: Registration['role']) => Promise<GoogleDraft>;
+  registerGoogle: (draft: GoogleDraft, details: Registration) => Promise<void>;
   signUp: (payload: SignupPayload) => Promise<void>;
   refreshUser: () => Promise<AuthUser>;
   signOut: () => Promise<void>;
@@ -94,16 +96,31 @@ export function AuthProvider({ children }: React.PropsWithChildren) {
     [saveSession],
   );
 
-  const signInWithGoogle = useCallback(
-    async (role: 'CUSTOMER' | 'TAILOR' = 'CUSTOMER') => {
-      const idToken = await cognitoAuthService.signInWithGoogle();
-      const result = await authService.loginWithCognito(idToken, role);
-      if (!result?.accessToken || !result?.user) {
-        throw new Error('Cognito login response did not include an API token and user.');
-      }
+  const previewGoogle = useCallback(async (role: Registration['role']) => {
+    const idToken = await cognitoAuthService.signInWithGoogle();
+    const identity = await authService.previewGoogle(idToken, role);
+    if (!identity.email) throw new Error('Update the API and restart registration.');
+    return { idToken, role, email: identity.email, fullName: identity.fullName };
+  }, []);
+  const saveGoogle = useCallback(
+    async (idToken: string, details?: Registration) => {
+      const result = await authService.loginWithCognito(idToken, details);
+      if (!result?.accessToken || !result.user || (details && result.user.role !== details.role))
+        throw new Error('Account type mismatch. Please sign in again.');
       await saveSession(result.accessToken, result.user);
     },
     [saveSession],
+  );
+  const signInWithGoogle = useCallback(
+    async () => saveGoogle(await cognitoAuthService.signInWithGoogle()),
+    [saveGoogle],
+  );
+  const registerGoogle = useCallback(
+    async (draft: GoogleDraft, details: Registration) => {
+      if (draft.role !== details.role) throw new Error('Restart registration with the correct account type.');
+      await saveGoogle(draft.idToken, details);
+    },
+    [saveGoogle],
   );
 
   const signUp = useCallback(
@@ -127,11 +144,10 @@ export function AuthProvider({ children }: React.PropsWithChildren) {
     return currentUser;
   }, [user, accessToken, saveSession]);
 
-  useEffect(()=>accessToken ? watchPush(accessToken) : undefined,[accessToken]);
+  useEffect(() => (accessToken ? watchPush(accessToken) : undefined), [accessToken]);
 
   const signOut = useCallback(async () => {
-    if (accessToken)
-      void disablePush(accessToken,true).catch(() => undefined);
+    if (accessToken) void disablePush(accessToken, true).catch(() => undefined);
     await clearStoredSession();
     setAccessToken(null);
     setUser(null);
@@ -144,11 +160,24 @@ export function AuthProvider({ children }: React.PropsWithChildren) {
       isLoading,
       signIn,
       signInWithGoogle,
+      previewGoogle,
+      registerGoogle,
       signUp,
       refreshUser,
       signOut,
     }),
-    [user, accessToken, isLoading, signIn, signInWithGoogle, signUp, refreshUser, signOut],
+    [
+      user,
+      accessToken,
+      isLoading,
+      signIn,
+      signInWithGoogle,
+      previewGoogle,
+      registerGoogle,
+      signUp,
+      refreshUser,
+      signOut,
+    ],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
