@@ -1,7 +1,7 @@
 import { ShopMap } from '../components/ShopMap';
 import { DispatchAdmin, OrderDelivery } from '../components/Dispatch';
 import { Ask } from '../components/ChatAssistant';
-import { Title, Wordmark, FilterBar, Bell } from '../components/Atelier';
+import { Title, Wordmark, FilterBar, Bell, Fold } from '../components/Atelier';
 import { OrderTools } from '../components/OrderTools';
 import { Offers } from '../components/Offers';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
@@ -17,12 +17,12 @@ type AdminData = { users: any[]; orders: any[]; tailors: any[]; reviews: any[]; 
 const EMPTY: AdminData = { users: [], orders: [], tailors: [], reviews: [], measurements: [] };
 const sections: { key: AdminSection; label: string }[] = [
   { key: 'overview', label: 'Overview' },
+  { key: 'orders', label: 'Orders' },
   { key: 'dispatch', label: 'Deliveries' },
   { key: 'map', label: 'Shop map' },
   { key: 'users', label: 'Users' },
-  { key: 'offers', label: 'Offers & tools' },
-  { key: 'orders', label: 'Orders' },
   { key: 'tailors', label: 'Tailors' },
+  { key: 'offers', label: 'Offers & tools' },
   { key: 'reviews', label: 'Reviews' },
   { key: 'measurements', label: 'Measurements' },
 ];
@@ -50,17 +50,18 @@ function Action({
 }) {
   return (
     <Pressable
+      accessibilityRole="button"
       disabled={disabled}
       onPress={onPress}
       style={{
         backgroundColor: danger ? '#A32D36' : C.wine,
         paddingHorizontal: 11,
-        paddingVertical: 8,
+        paddingVertical: 12,
         borderRadius: 10,
         opacity: disabled ? 0.45 : 1,
       }}
     >
-      <Text style={{ color: '#FFFFFF', fontSize: 11, fontWeight: '900' }}>{label}</Text>
+      <Text style={{ color: '#FFFFFF', fontSize: 13, fontWeight: '700' }}>{label}</Text>
     </Pressable>
   );
 }
@@ -104,7 +105,12 @@ export default function AdminDashboardPage({ focusId, onProfile, onSignOut, onNo
   const [section, setSection] = useState<AdminSection>(focusId ? 'orders' : 'overview');
   const [query, search] = useState(''),
     [filter, choose] = useState('All');
+  const [days, period] = useState(0);
+  const [asOf, stamp] = useState(0);
+  const [scope, narrow] = useState<{ label: string; ids: number[] } | null>(null);
   const change = (section: AdminSection, category = 'All') => {
+    period(0);
+    narrow(null);
     setSection(section);
     search('');
     choose(category);
@@ -117,6 +123,7 @@ export default function AdminDashboardPage({ focusId, onProfile, onSignOut, onNo
 
   const load = useCallback(async () => {
     if (!accessToken) return;
+    stamp(Date.now());
     setError('');
     const [users, orders, tailors, reviews, measurements] = await Promise.allSettled([
       adminService.users(accessToken),
@@ -155,6 +162,7 @@ export default function AdminDashboardPage({ focusId, onProfile, onSignOut, onNo
     try {
       await action();
       await load();
+      Alert.alert('Saved', 'Your changes were applied.');
     } catch (err) {
       Alert.alert('Admin action failed', err instanceof Error ? err.message : 'Please try again.');
     } finally {
@@ -220,7 +228,20 @@ export default function AdminDashboardPage({ focusId, onProfile, onSignOut, onNo
     section === 'map' || section === 'dispatch' || section === 'offers' || section === 'overview'
       ? []
       : data[section].filter((row) => {
+          if (
+            section === 'orders' &&
+            ((scope && !scope.ids.includes(row.id)) ||
+              (days && !(Date.parse(row.createdAt) >= asOf - days * 86400000)))
+          )
+            return false;
           const terms = [
+            row.categories?.join(' '),
+            row.audiences?.join(' '),
+            row.specialization,
+            row.customer?.fullName,
+            row.tailor?.id,
+            row.items?.map((x: any) => x.garmentType).join(' '),
+            row.payments?.map((x: any) => x.status).join(' '),
             '#' + row.id,
             row.name,
             row.email,
@@ -250,6 +271,18 @@ export default function AdminDashboardPage({ focusId, onProfile, onSignOut, onNo
           if (filter === 'Paid') return row.payments?.some((p: any) => p.status === 'SUCCESS');
           return row.status === filter;
         });
+  const history = (label: string, orders: any[]) => (
+    <Pressable
+      accessibilityRole="button"
+      onPress={() => {
+        change('orders');
+        narrow({ label, ids: orders.map((o) => o.id) });
+      }}
+      style={{ paddingVertical: 12 }}
+    >
+      <Text style={{ color: C.wine, fontWeight: '700' }}>Order history · {orders.length} →</Text>
+    </Pressable>
+  );
   const distribution = Object.entries(
     data.orders.reduce<Record<string, number>>((r, o) => {
       r[o.status] = (r[o.status] || 0) + 1;
@@ -258,11 +291,44 @@ export default function AdminDashboardPage({ focusId, onProfile, onSignOut, onNo
   );
   const renderOverview = () => (
     <>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 9, marginBottom: 14 }}>
-        <Stat label="All users" value={data.users.length} />
-        <Stat label="Tailor profiles" value={stats.tailors} />
-        <Stat label="All orders" value={data.orders.length} />
-        <Stat label="Pending requests" value={stats.pending} />
+      <View style={{ backgroundColor: C.wine, borderRadius: 22, padding: 20, marginBottom: 12 }}>
+        <Text style={{ color: '#F1D7C0', fontWeight: '700', letterSpacing: 1.5, fontSize: 12 }}>
+          ORDER DESK
+        </Text>
+        <Text style={{ fontWeight: '800', fontSize: 28, color: 'white', marginVertical: 8 }}>
+          {data.orders.length} orders
+        </Text>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
+          {(['PENDING', 'COMPLETED', 'CANCELLED'] as const).map((stage) => (
+            <Pressable
+              key={stage}
+              accessibilityRole="button"
+              onPress={() => change('orders', stage)}
+              style={{ flexGrow: 1, paddingVertical: 6 }}
+            >
+              <Text style={{ color: 'white', fontSize: 21, fontWeight: '800' }}>
+                {data.orders.filter((o) => o.status === stage).length}
+              </Text>
+              <Text style={{ color: '#FFEDE3', fontSize: 13 }}>{nice(stage)}</Text>
+            </Pressable>
+          ))}
+        </View>
+      </View>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 9, marginBottom: 12 }}>
+        <Stat label="Customers" value={stats.customers} />
+        <Stat label="Tailor shops" value={stats.tailors} />
+        <Stat
+          label="Delivery partners"
+          value={data.users.filter((u) => u.role === 'DELIVERY_PARTNER').length}
+        />
+        <Stat
+          label="Active handoffs"
+          value={
+            data.orders
+              .flatMap((o) => o.deliveryJobs ?? [])
+              .filter((j) => ['ASSIGNED', 'ACCEPTED', 'PICKED_UP', 'IN_TRANSIT'].includes(j.stage)).length
+          }
+        />
       </View>
       <Panel>
         <Text style={{ color: C.wine, fontWeight: '800', fontSize: 16 }}>Needs attention</Text>
@@ -306,7 +372,7 @@ export default function AdminDashboardPage({ focusId, onProfile, onSignOut, onNo
       )}
       <Panel>
         <Text style={{ color: C.wine, fontWeight: '900', fontSize: 15 }}>Payments and activity</Text>
-        <Text style={{ color: C.text, fontSize: 12, marginTop: 8 }}>Customers: {stats.customers}</Text>
+
         <Text style={{ color: C.text, fontSize: 12, marginTop: 5 }}>Reviews: {data.reviews.length}</Text>
         <Text style={{ color: C.text, fontSize: 12, marginTop: 5 }}>
           Saved measurement profiles: {data.measurements.length}
@@ -346,6 +412,15 @@ export default function AdminDashboardPage({ focusId, onProfile, onSignOut, onNo
         <Text style={{ color: C.muted, fontSize: 11, marginTop: 3 }}>
           {item.phoneNumber || 'No phone'} · {nice(item.role)}
         </Text>
+        {history(
+          item.fullName || item.email,
+          data.orders.filter(
+            (o) =>
+              o.customerId === item.id ||
+              o.tailor?.userId === item.id ||
+              o.deliveryJobs?.some((job: any) => job.partnerId === item.id),
+          ),
+        )}
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 7, marginTop: 10 }}>
           {(['CUSTOMER', 'TAILOR', 'ADMIN'] as AdminRole[])
             .filter((role) => item.role !== 'DELIVERY_PARTNER' && role !== item.role)
@@ -394,6 +469,27 @@ export default function AdminDashboardPage({ focusId, onProfile, onSignOut, onNo
             Quote: ₹{Number(order.totalAmount || 0).toLocaleString('en-IN')} · Payments:{' '}
             {(order.payments || []).map((p: any) => nice(p.status)).join(', ') || 'None'}
           </Text>
+          <Text style={{ color: C.muted, marginTop: 6 }}>
+            {new Date(order.createdAt).toLocaleDateString()} · {order.items?.length ?? 0} garments
+          </Text>
+          <Fold title="Order details">
+            <Text style={{ color: C.text }}>
+              {(order.items ?? []).map((i: any) => i.garmentType + ' × ' + i.quantity).join(', ') ||
+                'No garment details'}
+            </Text>
+            {!!order.updatedAt && <Text>Updated {new Date(order.updatedAt).toLocaleString()}</Text>}
+            {!!order.cancellationReason && <Text>Reason · {order.cancellationReason}</Text>}
+            {(order.payments ?? []).map((p: any) => (
+              <Text key={p.id}>
+                ₹{p.amount} · {nice(p.status)} {p.refundState ? nice(p.refundState) : ''}
+              </Text>
+            ))}
+            {(order.deliveryJobs ?? []).map((j: any) => (
+              <Text key={j.id}>
+                {nice(j.leg)} · {nice(j.stage)} · {j.day}
+              </Text>
+            ))}
+          </Fold>
           <OrderDelivery order={order} reload={load} />
           <OrderTools order={order} reload={load} />
           {Array.isArray(allowedNext[order.status]) && (
@@ -428,6 +524,15 @@ export default function AdminDashboardPage({ focusId, onProfile, onSignOut, onNo
           Verified: {tailor.verified ? 'Yes' : 'No'} · Accepting orders:{' '}
           {tailor.acceptingOrders ? 'Yes' : 'No'}
         </Text>
+        <Text style={{ color: C.text, marginTop: 8, lineHeight: 21 }}>
+          01 Audience · {tailor.audiences?.map(nice).join(', ') || 'Unspecified'}
+          {'\n'}02 Services · {tailor.categories?.join(', ') || 'Unspecified'}
+          {'\n'}03 Specialization · {tailor.specialization || 'Unspecified'}
+        </Text>
+        {history(
+          tailor.shopName,
+          data.orders.filter((o) => o.tailorId === tailor.id),
+        )}
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 7, marginTop: 10 }}>
           <Action
             label={tailor.verified ? 'Remove verification' : 'Verify tailor'}
@@ -580,6 +685,8 @@ export default function AdminDashboardPage({ focusId, onProfile, onSignOut, onNo
         >
           {sections.map((item) => (
             <Pressable
+              accessibilityRole="tab"
+              accessibilityState={{ selected: section === item.key }}
               key={item.key}
               onPress={() => change(item.key)}
               style={{
@@ -592,7 +699,7 @@ export default function AdminDashboardPage({ focusId, onProfile, onSignOut, onNo
               }}
             >
               <Text
-                style={{ color: section === item.key ? '#FFFFFF' : C.wine, fontWeight: '800', fontSize: 11 }}
+                style={{ color: section === item.key ? '#FFFFFF' : C.wine, fontWeight: '800', fontSize: 13 }}
               >
                 {item.label}
               </Text>
@@ -601,9 +708,15 @@ export default function AdminDashboardPage({ focusId, onProfile, onSignOut, onNo
         </ScrollView>
       </View>
       {loading ? (
-        <ActivityIndicator color={C.wine} style={{ marginTop: 40 }} />
+        <View accessibilityLabel="Loading operations" style={{ padding: 16, gap: 12 }}>
+          <ActivityIndicator color={C.wine} />
+          {[145, 84, 84].map((height, i) => (
+            <View key={i} style={{ height, backgroundColor: C.cream, borderRadius: 18 }} />
+          ))}
+        </View>
       ) : (
         <ScrollView
+          key={section}
           contentContainerStyle={{
             alignSelf: 'center',
             width: '100%',
@@ -636,9 +749,34 @@ export default function AdminDashboardPage({ focusId, onProfile, onSignOut, onNo
               choose={choose}
             />
           )}
+          {section === 'orders' && (
+            <View style={{ gap: 10, marginBottom: 12 }}>
+              {scope && (
+                <Pressable onPress={() => narrow(null)}>
+                  <Text style={{ color: C.wine }}>History · {scope.label} × Clear</Text>
+                </Pressable>
+              )}
+              <View style={{ flexDirection: 'row', gap: 7, flexWrap: 'wrap' }}>
+                {[0, 7, 30, 90].map((d) => (
+                  <Pressable
+                    key={d}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: d === days }}
+                    onPress={() => period(d)}
+                    style={{ borderRadius: 14, padding: 11, backgroundColor: days === d ? C.wine : C.cream }}
+                  >
+                    <Text style={{ color: days === d ? 'white' : C.wine }}>
+                      {d ? d + ' days' : 'All dates'}
+                    </Text>
+                  </Pressable>
+                ))}
+              </View>
+              <Text style={{ color: C.muted }}>{results.length} matching orders · by date placed</Text>
+            </View>
+          )}
           {section === 'dispatch' && <DispatchAdmin />}
           {section === 'map' && <ShopMap />}
-          {section === 'overview' && renderOverview()}
+          {section === 'overview' && !error && renderOverview()}
           {section === 'offers' && accessToken && <Offers token={accessToken} />}
           {section === 'users' && renderUsers()}
           {section === 'orders' && renderOrders()}

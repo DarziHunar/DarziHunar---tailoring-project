@@ -166,14 +166,17 @@ export function Bell({ open }: { open: () => void }) {
       if (busy || !alive) return;
       busy = true;
       try {
-        const rows = await notificationsService.list(accessToken!);
-        if (alive) set(rows.filter((n) => !n.readAt).length);
+        const result = await notificationsService.unread(accessToken!);
+        if (alive) set(result.count || 0);
       } catch {
         /* Keep the last known count offline. */
       } finally {
         busy = false;
       }
     }
+    const timer = setInterval(() => {
+      if (AppState.currentState === 'active') void sync();
+    }, 45000);
     const job = requestAnimationFrame(() => void sync());
     const event = Platform.OS !== 'web' ? addNotificationReceivedListener(() => void sync()) : null;
     const resumed = AppState.addEventListener('change', (s) => {
@@ -181,6 +184,7 @@ export function Bell({ open }: { open: () => void }) {
     });
     return () => {
       alive = false;
+      clearInterval(timer);
       cancelAnimationFrame(job);
       event?.remove();
       resumed.remove();

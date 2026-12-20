@@ -1,6 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import * as SecureStore from 'expo-secure-store';
-import { watchPush, disablePush } from '../services/devicePush';
+import { onboardPush, watchPush, disablePush } from '../services/devicePush';
 import { ApiError } from '../services/api';
 import { authService } from '../services/authService';
 import { cognitoAuthService } from '../services/cognitoAuthService';
@@ -108,6 +108,7 @@ export function AuthProvider({ children }: React.PropsWithChildren) {
       if (!result?.accessToken || !result.user || (details && result.user.role !== details.role))
         throw new Error('Account type mismatch. Please sign in again.');
       await saveSession(result.accessToken, result.user);
+      if (details) void onboardPush(result.accessToken).catch(() => undefined);
     },
     [saveSession],
   );
@@ -133,6 +134,7 @@ export function AuthProvider({ children }: React.PropsWithChildren) {
         throw new Error('Signup response did not include token and user.');
       }
       await saveSession(result.accessToken, result.user);
+      void onboardPush(result.accessToken).catch(() => undefined);
     },
     [saveSession],
   );
@@ -147,7 +149,11 @@ export function AuthProvider({ children }: React.PropsWithChildren) {
   useEffect(() => (accessToken ? watchPush(accessToken) : undefined), [accessToken]);
 
   const signOut = useCallback(async () => {
-    if (accessToken) void disablePush(accessToken, true).catch(() => undefined);
+    if (accessToken)
+      await Promise.race([
+        disablePush(accessToken, true).catch(() => undefined),
+        new Promise((resolve) => setTimeout(resolve, 3500)),
+      ]);
     await clearStoredSession();
     setAccessToken(null);
     setUser(null);

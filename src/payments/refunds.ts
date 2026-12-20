@@ -1,3 +1,4 @@
+import { operations } from '../notifications/events';
 import { Injectable, Logger, OnModuleInit, OnModuleDestroy, ConflictException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import type { Prisma } from '../generated/prisma/client';
@@ -88,6 +89,14 @@ export class Refunds implements OnModuleInit, OnModuleDestroy {
           ...(done ? { status: 'REFUNDED', refundedAt: new Date() } : {}),
         },
       });
+      if (change.count && state === 'FAILED')
+        await operations(
+          tx,
+          'REFUND_FAILED',
+          'Refund needs attention',
+          'Review the payment for order #' + payment.orderId,
+          payment.orderId,
+        );
       if (change.count && state !== 'PENDING')
         await tx.notification.create({
           data: {

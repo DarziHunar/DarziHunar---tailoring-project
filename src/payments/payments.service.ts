@@ -1,3 +1,4 @@
+import { operations } from '../notifications/events';
 import { Refunds, lockOrder, queueRefund } from './refunds';
 import { createHmac, timingSafeEqual } from 'crypto';
 import Razorpay from 'razorpay';
@@ -308,6 +309,14 @@ export class PaymentsService {
               data: { orderId: payment.orderId },
             },
           });
+        if (result.count)
+          await operations(
+            tx,
+            'PAYMENT_FAILED',
+            'Payment failed',
+            'Check payment for order #' + payment.orderId,
+            payment.orderId,
+          );
         return { received: true, updated: !!result.count };
       });
     }

@@ -19,18 +19,19 @@ import { PrismaService } from '../prisma/prisma.service';
 import { AuthGuard } from '../auth/guards/auth.guard';
 // Keep private message text, amounts, names and references off the lock screen.
 const descriptions: Record<string, string> = {
-  DELIVERY_REQUESTED:'A delivery request is waiting.',
-  DELIVERY_PROPOSED:'Review a proposed delivery time.',
-  DELIVERY_DECLINED:'A requested time was declined.',
-  DELIVERY_CONFIRMED:'A delivery schedule was confirmed.',
-  DELIVERY_ASSIGNED:'A delivery partner was assigned.',
-  DELIVERY_ACCEPTED:'A delivery partner accepted a job.',
-  DELIVERY_PICKED_UP:'Pickup was confirmed.',
-  DELIVERY_IN_TRANSIT:'A parcel is in transit.',
-  DELIVERY_DELIVERED:'A handoff was confirmed.',
-  DELIVERY_FAILED:'A delivery attempt needs attention.',
-  DELIVERY_CANCELLED:'A delivery job was cancelled.',
-  DELIVERY_APPROVED:'A partner application was approved.',
+  WELCOME: 'Welcome to DarziHunar!',
+  DELIVERY_REQUESTED: 'A delivery request is waiting.',
+  DELIVERY_PROPOSED: 'Review a proposed delivery time.',
+  DELIVERY_DECLINED: 'A requested time was declined.',
+  DELIVERY_CONFIRMED: 'A delivery schedule was confirmed.',
+  DELIVERY_ASSIGNED: 'A delivery partner was assigned.',
+  DELIVERY_ACCEPTED: 'A delivery partner accepted a job.',
+  DELIVERY_PICKED_UP: 'Pickup was confirmed.',
+  DELIVERY_IN_TRANSIT: 'A parcel is in transit.',
+  DELIVERY_DELIVERED: 'A handoff was confirmed.',
+  DELIVERY_FAILED: 'A delivery attempt needs attention.',
+  DELIVERY_CANCELLED: 'A delivery job was cancelled.',
+  DELIVERY_APPROVED: 'A partner application was approved.',
   ORDER_PLACED: 'Your request has been sent.',
   NEW_ORDER: 'A new tailoring request is waiting.',
   QUOTE_READY: 'A quote is ready for review.',
@@ -73,11 +74,20 @@ export class DeliveryController {
   }
   @Get('push')
   async get(@Req() req: any) {
-    const test = await this.db.notification.findFirst({
+    const recent = await this.db.notification.findFirst({
       where: { userId: req.user.sub, type: 'PUSH_TEST', createdAt: { gt: new Date(Date.now() - 86400000) } },
       orderBy: { id: 'desc' },
-      select: { pushHandled: true, pushTicket: true, pushError: true, createdAt: true },
+      select: { createdAt: true, jobs: { select: { pushHandled: true, pushTicket: true, pushError: true } } },
     });
+    const jobs = recent?.jobs ?? [];
+    const test = recent
+      ? {
+          createdAt: recent.createdAt,
+          pushHandled: jobs.every((j) => j.pushHandled),
+          pushTicket: jobs.some((j) => j.pushTicket),
+          pushError: jobs.some((j) => j.pushError) || !jobs.length,
+        }
+      : null;
     return {
       lastTest: test
         ? {
@@ -94,7 +104,7 @@ export class DeliveryController {
           }
         : null,
       available: process.env.EXPO_PUSH_ENABLED === 'true',
-      enabled: !!(await this.db.pushPreference.findUnique({ where: { userId: req.user.sub } })),
+      enabled: !!(await this.db.pushPreference.findFirst({ where: { userId: req.user.sub } })),
     };
   }
   @Post('push/test')
@@ -135,8 +145,31 @@ export class DeliveryController {
       return { available, enabled: updated.count === 1 };
     }
     await this.db.$transaction(async (tx) => {
-      await tx.pushPreference.deleteMany({ where: { OR: [{ token: dto.token }, { userId }] } });
-      await tx.pushPreference.create({ data: { userId, token: dto.token } });
+      await tx.$queryRaw`SELECT id FROM "User" WHERE id=${userId} FOR UPDATE`;
+      await tx.pushPreference.deleteMany({ where: { token: dto.token, userId: { not: userId } } });
+      const device = await tx.pushPreference.upsert({
+        where: { token: dto.token },
+        create: { userId, token: dto.token },
+        update: {},
+      });
+      if (device.userId !== userId) throw new BadRequestException('Please retry registration.');
+      // A new account has no device when its welcome is committed. Queue it once on first opt-in.
+      const welcome = await tx.notification.findFirst({
+        where: {
+          userId,
+          type: 'WELCOME',
+          readAt: null,
+          pushHandled: false,
+          createdAt: { gte: new Date(Date.now() - 86400000) },
+        },
+      });
+      if (welcome) {
+        await tx.pushJob.createMany({
+          data: [{ deviceId: device.id, notificationId: welcome.id }],
+          skipDuplicates: true,
+        });
+        await tx.notification.update({ where: { id: welcome.id }, data: { pushHandled: true } });
+      }
     });
     return { available, enabled: true };
   }
@@ -174,25 +207,18 @@ export class DeliveryWorker implements OnModuleInit, OnModuleDestroy {
   async send() {
     const now = new Date();
     const due = { pushHandled: false, OR: [{ pushNext: null }, { pushNext: { lte: now } }] };
-    const rows = await this.db.notification.findMany({
-      where: { ...due, createdAt: { gt: new Date(+now - 86400000) } },
-      take: 40,
+    const rows = await this.db.pushJob.findMany({
+      where: { ...due, notification: { createdAt: { gt: new Date(+now - 86400000) } } },
+      include: { device: true, notification: { select: { userId: true, type: true, createdAt: true } } },
       orderBy: { id: 'asc' },
-      select: {
-        id: true,
-        type: true,
-        createdAt: true,
-        pushAttempts: true,
-        pushTicket: true,
-        user: { select: { pushPreference: true } },
-      },
+      take: 40,
     });
     type Row = (typeof rows)[number];
     type Result = { status: string; id?: string; details?: { error?: string } };
     const pending: Row[] = [],
       tickets: Row[] = [];
     const finish = async (r: Row, error: string | null, delay = 0, ticket: string | null = null) => {
-      await this.db.notification.updateMany({
+      await this.db.pushJob.updateMany({
         where: { id: r.id, pushHandled: false, pushAttempts: r.pushAttempts + 1 },
         data: {
           pushHandled: !delay,
@@ -203,28 +229,37 @@ export class DeliveryWorker implements OnModuleInit, OnModuleDestroy {
       });
     };
     for (const row of rows) {
-      const lease = await this.db.notification.updateMany({
+      const lease = await this.db.pushJob.updateMany({
         where: { ...due, id: row.id, pushAttempts: row.pushAttempts },
         data: { pushNext: new Date(+now + 120000), pushAttempts: { increment: 1 } },
       });
       if (!lease.count) continue;
-      const pref = row.user.pushPreference;
-      if (!pref || pref.enabledAt > row.createdAt) await finish(row, 'NO_ACTIVE_DEVICE');
+      const pref = row.device;
+      if (pref.userId !== row.notification.userId) await finish(row, 'NO_ACTIVE_DEVICE');
       else (row.pushTicket ? tickets : pending).push(row);
     }
-    for (const group of [pending, tickets]) {
+    for (const batch of [pending, tickets]) {
+      const active = await this.db.pushPreference.findMany({
+        where: { id: { in: batch.map((r) => r.deviceId) } },
+      });
+      const group = batch.filter((r) =>
+        active.some(
+          (d) => d.id === r.deviceId && d.userId === r.notification.userId && d.token === r.device.token,
+        ),
+      );
+
       if (!group.length) continue;
-      const checking = group === tickets;
+      const checking = batch === tickets;
       const token = process.env.EXPO_ACCESS_TOKEN;
       const body = checking
         ? { ids: group.map((r) => r.pushTicket) }
         : group.map((r) => ({
-            to: r.user.pushPreference!.token,
+            to: r.device.token,
             title: 'DarziHunar',
-            body: descriptions[r.type] ?? 'Open your inbox for a new update.',
+            body: descriptions[r.notification.type] ?? 'Open your inbox for a new update.',
             priority: 'high',
-            ttl: Math.max(1, Math.floor((+r.createdAt + 86400000 - Date.now()) / 1000)),
-            data: { notificationId: r.id },
+            ttl: Math.max(1, Math.floor((+r.notification.createdAt + 86400000 - Date.now()) / 1000)),
+            data: { notificationId: r.notificationId },
             sound: 'default',
             channelId: 'default',
           }));
@@ -260,14 +295,14 @@ export class DeliveryWorker implements OnModuleInit, OnModuleDestroy {
         const reason = result?.details?.error ?? 'NO_RESPONSE';
         if (reason === 'DeviceNotRegistered') {
           await this.db.pushPreference.deleteMany({
-            where: { token: r.user.pushPreference!.token, userId: r.user.pushPreference!.userId },
+            where: { id: r.device.id, token: r.device.token, userId: r.device.userId },
           });
         }
         const retry =
           !['DeviceNotRegistered', 'MessageTooBig', 'InvalidCredentials', 'MismatchSenderId'].includes(
             reason,
           ) && r.pushAttempts < (checking ? 10 : 4);
-        if (!retry) Logger.warn('Push delivery stopped: ' + reason);
+        if (!retry) Logger.warn('Push delivery stopped. Check device registration and provider credentials.');
         await finish(r, reason, retry ? Math.min(900000, 30000 * 2 ** r.pushAttempts) : 0, r.pushTicket);
       }
     }

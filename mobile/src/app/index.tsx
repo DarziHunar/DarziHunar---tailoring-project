@@ -1,3 +1,5 @@
+import { apiRequest } from '../services/api';
+import { Alert } from '../utils/appAlert';
 import { PartnerPage } from '../components/Dispatch';
 import { SwipeTabs } from '../components/SwipeTabs';
 import '../utils/localNotification';
@@ -167,9 +169,21 @@ function AppNavigator() {
       distance: t.specialization || t.categories.join(' · ') || 'Custom tailoring',
     }));
   const follow = React.useCallback(
-    (item: AppNotification) => {
+    async (item: AppNotification) => {
       const focusId = Number(item.data?.orderId);
       if (!Number.isSafeInteger(focusId) || focusId <= 0) return;
+      try {
+        if (!accessToken) return;
+        if (user?.role === 'DELIVERY_PARTNER') {
+          const { jobs } = await apiRequest<{ jobs: { orderId: number }[] }>('/dispatch/mine', {
+            token: accessToken,
+          });
+          if (!jobs.some((j) => j.orderId === focusId)) throw Error();
+        } else await apiRequest('/orders/' + focusId, { token: accessToken });
+      } catch {
+        Alert.alert('Order unavailable', 'Check your connection or open your current orders.');
+        return;
+      }
       const next: AppRoute =
         user?.role === 'DELIVERY_PARTNER'
           ? { name: 'delivery', focusId }
@@ -180,23 +194,23 @@ function AppNavigator() {
               : { name: 'orders', focusId };
       setRoutes((old) => [...old, next]);
     },
-    [user?.role],
+    [user, accessToken],
   );
   useEffect(() => {
     if (!user || !accessToken || Platform.OS === 'web') return;
-    let active = true,
-      last = '';
+    let active = true;
+    const seen = new Set<string>();
     async function open(response: NotificationResponse) {
       const { identifier, content } = response.notification.request;
-      if (last === identifier) return;
-      last = identifier;
+      if (seen.has(identifier)) return;
+      seen.add(identifier);
       clearLastNotificationResponse();
       const id = Number(content.data?.notificationId);
       if (id) {
         // Resolve against the signed-in account rather than trusting the payload.
-        const list = await notificationsService.list(accessToken!).catch(() => []);
+        const item = await notificationsService.item(id, accessToken!).catch(() => null);
         if (!active) return;
-        const item = list.find((n) => n.id === id);
+
         if (item) {
           void notificationsService.markRead(id, accessToken!).catch(() => undefined);
           if (item.data?.orderId) {
@@ -471,7 +485,10 @@ function AppNavigator() {
   const move = (step: number) => {
     if (tailor) {
       if (step === 1 && route.name === 'tailor-home') push({ name: 'tailor-orders' });
-      else if (step === -1 && route.name === 'tailor-orders') goBack();
+      else if (step === -1 && route.name === 'tailor-orders')
+        setRoutes((old) =>
+          old.at(-2)?.name === 'tailor-home' ? old.slice(0, -1) : [{ name: 'tailor-home' }],
+        );
       return;
     }
     const target = customerTabs[tab + step];

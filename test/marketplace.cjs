@@ -167,6 +167,10 @@ async function run() {
   assert.equal(inch.unit, 'cm');
   await call('post', 'notifications/announcement', A, { body: 'Hello' });
   await call('post', 'notifications/push', C, { token: 'ExpoPushToken[localTestOnly]' });
+  assert.equal(
+    await db.pushJob.count({ where: { notification: { userId: c.user.id, type: 'WELCOME' } } }),
+    1,
+  );
   assert.equal((await call('get', 'notifications/push', C)).enabled, true);
   const change = { previous: 'ExpoPushToken[localTestOnly]', token: 'ExpoPushToken[rotated]' };
   assert.equal((await call('post', 'notifications/push', C, change)).enabled, true);
@@ -182,6 +186,13 @@ async function run() {
   assert.ok((await call('get', 'styles?audience=MEN')).some((v) => v.garmentType === 'SHIRT'));
   assert.ok(!(await call('get', 'tailors')).some((t) => t.id === tailorId));
   const shop = 'tailors/' + tailorId;
+  await call('patch', shop, T, {
+    categories: ['Shirts', 'shirts', 'Custom stitch'],
+    specialization: ' Formal, Bridal Wear, formal ',
+  });
+  const savedShop = await call('get', shop);
+  assert.deepEqual(savedShop.categories, ['shirts', 'Custom stitch']);
+  assert.equal(savedShop.specialization, 'formal, Bridal Wear');
   await call('patch', shop, T, { audiences: [] }, 400);
   await call('patch', shop, T, { latitude: 19, longitude: 73, audiences: ['MEN', 'CHILDREN'] });
   assert.deepEqual((await call('get', 'tailors/me', T)).audiences, ['MEN', 'CHILDREN']);
@@ -370,9 +381,13 @@ async function run() {
       kind,
     );
   const first = history[0].id;
+  await call('get', 'notifications/item/' + first, T, null, 404);
+  assert.equal((await call('get', 'notifications/item/' + first, C)).id, first);
+  assert.ok((await call('get', 'notifications/unread', C)).count > 0);
   await call('patch', 'notifications/' + first + '/read', T, null, 404);
   await call('patch', 'notifications/' + first + '/read', C);
   await call('patch', 'notifications/read-all', C);
+  assert.equal((await call('get', 'notifications/unread', C)).count, 0);
   assert.ok((await call('get', 'notifications', C)).every((n) => n.readAt));
   const audiences = ['WOMEN', 'MEN', 'TEENAGERS', 'CHILDREN'];
   await call('patch', shop, T, { audiences });
@@ -444,7 +459,7 @@ async function run() {
   console.log('Four audience orders and service controls passed');
   // Exercise the real queue and DB leases without contacting Expo.
   const worker = app.get(R('./dist/notifications/delivery').DeliveryWorker);
-  await db.notification.updateMany({ data: { pushHandled: true } });
+  await db.pushJob.updateMany({ data: { pushHandled: true } });
   await call('post', 'notifications/push', C, { token: 'ExpoPushToken[isolated]' });
   const path = 'notifications/push/test';
   await call('post', path, C, null, 400);
@@ -467,8 +482,8 @@ async function run() {
     assert.ok(url.endsWith('/getReceipts'));
     return Response.json({ data: { 'local-ticket': { status: 'ok' } } });
   };
-  const lookup = () => db.notification.findUniqueOrThrow({ where: { id: row.id } });
-  const due = () => db.notification.update({ where: { id: row.id }, data: { pushNext: null } });
+  const lookup = () => db.pushJob.findFirstOrThrow({ where: { notificationId: row.id } });
+  const due = () => db.pushJob.updateMany({ where: { notificationId: row.id }, data: { pushNext: null } });
   try {
     await worker.send();
     assert.equal((await lookup()).pushHandled, false);
@@ -495,11 +510,49 @@ async function run() {
       return Response.json({ data: [{ status: 'error', details: { error: 'DeviceNotRegistered' } }] });
     };
     await worker.send();
-    assert.equal(
-      (await db.notification.findUniqueOrThrow({ where: { id: invalid.id } })).pushError,
-      'DeviceNotRegistered',
-    );
+    assert.equal(await db.pushJob.count({ where: { notificationId: invalid.id } }), 0);
     assert.equal((await call('get', 'notifications/push', C)).enabled, false);
+    for (const t of ['one', 'two', 'two'])
+      await call('post', 'notifications/push', C, { token: 'ExpoPushToken[' + t + ']' });
+    const multi = await db.notification.create({
+      data: { userId: c.user.id, type: 'ORDER_READY', title: 'Private', body: 'Secret' },
+    });
+    global.fetch = async (_, opts) => {
+      const packets = JSON.parse(opts.body);
+      assert.equal(packets.length, 2);
+      assert.ok(
+        packets.every((p) => p.data.notificationId === multi.id && !JSON.stringify(p).includes('Secret')),
+      );
+      return Response.json({ data: packets.map((_, i) => ({ status: 'ok', id: 'receipt' + i })) });
+    };
+    await worker.send();
+    assert.equal(
+      await db.pushJob.count({ where: { notificationId: multi.id, pushTicket: { not: null } } }),
+      2,
+    );
+    await call('delete', 'notifications/push', C, { token: 'ExpoPushToken[one]' });
+    assert.equal(await db.pushPreference.count({ where: { userId: c.user.id } }), 1);
+    await call('post', 'notifications/push', T, { token: 'ExpoPushToken[two]' });
+    assert.equal(await db.pushPreference.count({ where: { userId: c.user.id } }), 0);
+    assert.equal(await db.pushJob.count({ where: { notificationId: multi.id } }), 0);
+    for (const account of [C, T])
+      assert.equal(
+        (await call('get', 'notifications', account)).filter((n) => n.type === 'WELCOME').length,
+        1,
+      );
+    const adminInbox = await call('get', 'notifications', A);
+    for (const t of [
+      'ADMIN_NEW_ORDER',
+      'ADMIN_CANCELLED',
+      'ADMIN_REFUND_FAILED',
+      'ADMIN_DELIVERY_FAILED',
+      'ADMIN_REGISTRATION',
+    ])
+      assert.ok(
+        adminInbox.some((n) => n.type === t),
+        t,
+      );
+    console.log('Multiple devices, scoped logout, token move, welcome and admin exceptions passed');
     console.log('Expo transport simulation passed with retry, ticket and receipt');
   } finally {
     global.fetch = real;

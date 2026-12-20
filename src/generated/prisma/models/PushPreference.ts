@@ -27,26 +27,31 @@ export type AggregatePushPreference = {
 }
 
 export type PushPreferenceAvgAggregateOutputType = {
+  id: number | null
   userId: number | null
 }
 
 export type PushPreferenceSumAggregateOutputType = {
+  id: number | null
   userId: number | null
 }
 
 export type PushPreferenceMinAggregateOutputType = {
+  id: number | null
   userId: number | null
   token: string | null
   enabledAt: Date | null
 }
 
 export type PushPreferenceMaxAggregateOutputType = {
+  id: number | null
   userId: number | null
   token: string | null
   enabledAt: Date | null
 }
 
 export type PushPreferenceCountAggregateOutputType = {
+  id: number
   userId: number
   token: number
   enabledAt: number
@@ -55,26 +60,31 @@ export type PushPreferenceCountAggregateOutputType = {
 
 
 export type PushPreferenceAvgAggregateInputType = {
+  id?: true
   userId?: true
 }
 
 export type PushPreferenceSumAggregateInputType = {
+  id?: true
   userId?: true
 }
 
 export type PushPreferenceMinAggregateInputType = {
+  id?: true
   userId?: true
   token?: true
   enabledAt?: true
 }
 
 export type PushPreferenceMaxAggregateInputType = {
+  id?: true
   userId?: true
   token?: true
   enabledAt?: true
 }
 
 export type PushPreferenceCountAggregateInputType = {
+  id?: true
   userId?: true
   token?: true
   enabledAt?: true
@@ -168,6 +178,7 @@ export type PushPreferenceGroupByArgs<ExtArgs extends runtime.Types.Extensions.I
 }
 
 export type PushPreferenceGroupByOutputType = {
+  id: number
   userId: number
   token: string
   enabledAt: Date
@@ -197,30 +208,37 @@ export type PushPreferenceWhereInput = {
   AND?: Prisma.PushPreferenceWhereInput | Prisma.PushPreferenceWhereInput[]
   OR?: Prisma.PushPreferenceWhereInput[]
   NOT?: Prisma.PushPreferenceWhereInput | Prisma.PushPreferenceWhereInput[]
+  id?: Prisma.IntFilter<"PushPreference"> | number
   userId?: Prisma.IntFilter<"PushPreference"> | number
   token?: Prisma.StringFilter<"PushPreference"> | string
   enabledAt?: Prisma.DateTimeFilter<"PushPreference"> | Date | string
+  jobs?: Prisma.PushJobListRelationFilter
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
 }
 
 export type PushPreferenceOrderByWithRelationInput = {
+  id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   token?: Prisma.SortOrder
   enabledAt?: Prisma.SortOrder
+  jobs?: Prisma.PushJobOrderByRelationAggregateInput
   user?: Prisma.UserOrderByWithRelationInput
 }
 
 export type PushPreferenceWhereUniqueInput = Prisma.AtLeast<{
-  userId?: number
+  id?: number
   token?: string
   AND?: Prisma.PushPreferenceWhereInput | Prisma.PushPreferenceWhereInput[]
   OR?: Prisma.PushPreferenceWhereInput[]
   NOT?: Prisma.PushPreferenceWhereInput | Prisma.PushPreferenceWhereInput[]
+  userId?: Prisma.IntFilter<"PushPreference"> | number
   enabledAt?: Prisma.DateTimeFilter<"PushPreference"> | Date | string
+  jobs?: Prisma.PushJobListRelationFilter
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
-}, "userId" | "token">
+}, "id" | "token">
 
 export type PushPreferenceOrderByWithAggregationInput = {
+  id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   token?: Prisma.SortOrder
   enabledAt?: Prisma.SortOrder
@@ -235,6 +253,7 @@ export type PushPreferenceScalarWhereWithAggregatesInput = {
   AND?: Prisma.PushPreferenceScalarWhereWithAggregatesInput | Prisma.PushPreferenceScalarWhereWithAggregatesInput[]
   OR?: Prisma.PushPreferenceScalarWhereWithAggregatesInput[]
   NOT?: Prisma.PushPreferenceScalarWhereWithAggregatesInput | Prisma.PushPreferenceScalarWhereWithAggregatesInput[]
+  id?: Prisma.IntWithAggregatesFilter<"PushPreference"> | number
   userId?: Prisma.IntWithAggregatesFilter<"PushPreference"> | number
   token?: Prisma.StringWithAggregatesFilter<"PushPreference"> | string
   enabledAt?: Prisma.DateTimeWithAggregatesFilter<"PushPreference"> | Date | string
@@ -243,28 +262,35 @@ export type PushPreferenceScalarWhereWithAggregatesInput = {
 export type PushPreferenceCreateInput = {
   token: string
   enabledAt?: Date | string
+  jobs?: Prisma.PushJobCreateNestedManyWithoutDeviceInput
   user: Prisma.UserCreateNestedOneWithoutPushPreferenceInput
 }
 
 export type PushPreferenceUncheckedCreateInput = {
+  id?: number
   userId: number
   token: string
   enabledAt?: Date | string
+  jobs?: Prisma.PushJobUncheckedCreateNestedManyWithoutDeviceInput
 }
 
 export type PushPreferenceUpdateInput = {
   token?: Prisma.StringFieldUpdateOperationsInput | string
   enabledAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  jobs?: Prisma.PushJobUpdateManyWithoutDeviceNestedInput
   user?: Prisma.UserUpdateOneRequiredWithoutPushPreferenceNestedInput
 }
 
 export type PushPreferenceUncheckedUpdateInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
   userId?: Prisma.IntFieldUpdateOperationsInput | number
   token?: Prisma.StringFieldUpdateOperationsInput | string
   enabledAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  jobs?: Prisma.PushJobUncheckedUpdateManyWithoutDeviceNestedInput
 }
 
 export type PushPreferenceCreateManyInput = {
+  id?: number
   userId: number
   token: string
   enabledAt?: Date | string
@@ -276,82 +302,125 @@ export type PushPreferenceUpdateManyMutationInput = {
 }
 
 export type PushPreferenceUncheckedUpdateManyInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
   userId?: Prisma.IntFieldUpdateOperationsInput | number
   token?: Prisma.StringFieldUpdateOperationsInput | string
   enabledAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
-export type PushPreferenceNullableScalarRelationFilter = {
-  is?: Prisma.PushPreferenceWhereInput | null
-  isNot?: Prisma.PushPreferenceWhereInput | null
+export type PushPreferenceListRelationFilter = {
+  every?: Prisma.PushPreferenceWhereInput
+  some?: Prisma.PushPreferenceWhereInput
+  none?: Prisma.PushPreferenceWhereInput
+}
+
+export type PushPreferenceOrderByRelationAggregateInput = {
+  _count?: Prisma.SortOrder
 }
 
 export type PushPreferenceCountOrderByAggregateInput = {
+  id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   token?: Prisma.SortOrder
   enabledAt?: Prisma.SortOrder
 }
 
 export type PushPreferenceAvgOrderByAggregateInput = {
+  id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
 }
 
 export type PushPreferenceMaxOrderByAggregateInput = {
+  id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   token?: Prisma.SortOrder
   enabledAt?: Prisma.SortOrder
 }
 
 export type PushPreferenceMinOrderByAggregateInput = {
+  id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   token?: Prisma.SortOrder
   enabledAt?: Prisma.SortOrder
 }
 
 export type PushPreferenceSumOrderByAggregateInput = {
+  id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
 }
 
-export type PushPreferenceCreateNestedOneWithoutUserInput = {
-  create?: Prisma.XOR<Prisma.PushPreferenceCreateWithoutUserInput, Prisma.PushPreferenceUncheckedCreateWithoutUserInput>
-  connectOrCreate?: Prisma.PushPreferenceCreateOrConnectWithoutUserInput
+export type PushPreferenceScalarRelationFilter = {
+  is?: Prisma.PushPreferenceWhereInput
+  isNot?: Prisma.PushPreferenceWhereInput
+}
+
+export type PushPreferenceCreateNestedManyWithoutUserInput = {
+  create?: Prisma.XOR<Prisma.PushPreferenceCreateWithoutUserInput, Prisma.PushPreferenceUncheckedCreateWithoutUserInput> | Prisma.PushPreferenceCreateWithoutUserInput[] | Prisma.PushPreferenceUncheckedCreateWithoutUserInput[]
+  connectOrCreate?: Prisma.PushPreferenceCreateOrConnectWithoutUserInput | Prisma.PushPreferenceCreateOrConnectWithoutUserInput[]
+  createMany?: Prisma.PushPreferenceCreateManyUserInputEnvelope
+  connect?: Prisma.PushPreferenceWhereUniqueInput | Prisma.PushPreferenceWhereUniqueInput[]
+}
+
+export type PushPreferenceUncheckedCreateNestedManyWithoutUserInput = {
+  create?: Prisma.XOR<Prisma.PushPreferenceCreateWithoutUserInput, Prisma.PushPreferenceUncheckedCreateWithoutUserInput> | Prisma.PushPreferenceCreateWithoutUserInput[] | Prisma.PushPreferenceUncheckedCreateWithoutUserInput[]
+  connectOrCreate?: Prisma.PushPreferenceCreateOrConnectWithoutUserInput | Prisma.PushPreferenceCreateOrConnectWithoutUserInput[]
+  createMany?: Prisma.PushPreferenceCreateManyUserInputEnvelope
+  connect?: Prisma.PushPreferenceWhereUniqueInput | Prisma.PushPreferenceWhereUniqueInput[]
+}
+
+export type PushPreferenceUpdateManyWithoutUserNestedInput = {
+  create?: Prisma.XOR<Prisma.PushPreferenceCreateWithoutUserInput, Prisma.PushPreferenceUncheckedCreateWithoutUserInput> | Prisma.PushPreferenceCreateWithoutUserInput[] | Prisma.PushPreferenceUncheckedCreateWithoutUserInput[]
+  connectOrCreate?: Prisma.PushPreferenceCreateOrConnectWithoutUserInput | Prisma.PushPreferenceCreateOrConnectWithoutUserInput[]
+  upsert?: Prisma.PushPreferenceUpsertWithWhereUniqueWithoutUserInput | Prisma.PushPreferenceUpsertWithWhereUniqueWithoutUserInput[]
+  createMany?: Prisma.PushPreferenceCreateManyUserInputEnvelope
+  set?: Prisma.PushPreferenceWhereUniqueInput | Prisma.PushPreferenceWhereUniqueInput[]
+  disconnect?: Prisma.PushPreferenceWhereUniqueInput | Prisma.PushPreferenceWhereUniqueInput[]
+  delete?: Prisma.PushPreferenceWhereUniqueInput | Prisma.PushPreferenceWhereUniqueInput[]
+  connect?: Prisma.PushPreferenceWhereUniqueInput | Prisma.PushPreferenceWhereUniqueInput[]
+  update?: Prisma.PushPreferenceUpdateWithWhereUniqueWithoutUserInput | Prisma.PushPreferenceUpdateWithWhereUniqueWithoutUserInput[]
+  updateMany?: Prisma.PushPreferenceUpdateManyWithWhereWithoutUserInput | Prisma.PushPreferenceUpdateManyWithWhereWithoutUserInput[]
+  deleteMany?: Prisma.PushPreferenceScalarWhereInput | Prisma.PushPreferenceScalarWhereInput[]
+}
+
+export type PushPreferenceUncheckedUpdateManyWithoutUserNestedInput = {
+  create?: Prisma.XOR<Prisma.PushPreferenceCreateWithoutUserInput, Prisma.PushPreferenceUncheckedCreateWithoutUserInput> | Prisma.PushPreferenceCreateWithoutUserInput[] | Prisma.PushPreferenceUncheckedCreateWithoutUserInput[]
+  connectOrCreate?: Prisma.PushPreferenceCreateOrConnectWithoutUserInput | Prisma.PushPreferenceCreateOrConnectWithoutUserInput[]
+  upsert?: Prisma.PushPreferenceUpsertWithWhereUniqueWithoutUserInput | Prisma.PushPreferenceUpsertWithWhereUniqueWithoutUserInput[]
+  createMany?: Prisma.PushPreferenceCreateManyUserInputEnvelope
+  set?: Prisma.PushPreferenceWhereUniqueInput | Prisma.PushPreferenceWhereUniqueInput[]
+  disconnect?: Prisma.PushPreferenceWhereUniqueInput | Prisma.PushPreferenceWhereUniqueInput[]
+  delete?: Prisma.PushPreferenceWhereUniqueInput | Prisma.PushPreferenceWhereUniqueInput[]
+  connect?: Prisma.PushPreferenceWhereUniqueInput | Prisma.PushPreferenceWhereUniqueInput[]
+  update?: Prisma.PushPreferenceUpdateWithWhereUniqueWithoutUserInput | Prisma.PushPreferenceUpdateWithWhereUniqueWithoutUserInput[]
+  updateMany?: Prisma.PushPreferenceUpdateManyWithWhereWithoutUserInput | Prisma.PushPreferenceUpdateManyWithWhereWithoutUserInput[]
+  deleteMany?: Prisma.PushPreferenceScalarWhereInput | Prisma.PushPreferenceScalarWhereInput[]
+}
+
+export type PushPreferenceCreateNestedOneWithoutJobsInput = {
+  create?: Prisma.XOR<Prisma.PushPreferenceCreateWithoutJobsInput, Prisma.PushPreferenceUncheckedCreateWithoutJobsInput>
+  connectOrCreate?: Prisma.PushPreferenceCreateOrConnectWithoutJobsInput
   connect?: Prisma.PushPreferenceWhereUniqueInput
 }
 
-export type PushPreferenceUncheckedCreateNestedOneWithoutUserInput = {
-  create?: Prisma.XOR<Prisma.PushPreferenceCreateWithoutUserInput, Prisma.PushPreferenceUncheckedCreateWithoutUserInput>
-  connectOrCreate?: Prisma.PushPreferenceCreateOrConnectWithoutUserInput
+export type PushPreferenceUpdateOneRequiredWithoutJobsNestedInput = {
+  create?: Prisma.XOR<Prisma.PushPreferenceCreateWithoutJobsInput, Prisma.PushPreferenceUncheckedCreateWithoutJobsInput>
+  connectOrCreate?: Prisma.PushPreferenceCreateOrConnectWithoutJobsInput
+  upsert?: Prisma.PushPreferenceUpsertWithoutJobsInput
   connect?: Prisma.PushPreferenceWhereUniqueInput
-}
-
-export type PushPreferenceUpdateOneWithoutUserNestedInput = {
-  create?: Prisma.XOR<Prisma.PushPreferenceCreateWithoutUserInput, Prisma.PushPreferenceUncheckedCreateWithoutUserInput>
-  connectOrCreate?: Prisma.PushPreferenceCreateOrConnectWithoutUserInput
-  upsert?: Prisma.PushPreferenceUpsertWithoutUserInput
-  disconnect?: Prisma.PushPreferenceWhereInput | boolean
-  delete?: Prisma.PushPreferenceWhereInput | boolean
-  connect?: Prisma.PushPreferenceWhereUniqueInput
-  update?: Prisma.XOR<Prisma.XOR<Prisma.PushPreferenceUpdateToOneWithWhereWithoutUserInput, Prisma.PushPreferenceUpdateWithoutUserInput>, Prisma.PushPreferenceUncheckedUpdateWithoutUserInput>
-}
-
-export type PushPreferenceUncheckedUpdateOneWithoutUserNestedInput = {
-  create?: Prisma.XOR<Prisma.PushPreferenceCreateWithoutUserInput, Prisma.PushPreferenceUncheckedCreateWithoutUserInput>
-  connectOrCreate?: Prisma.PushPreferenceCreateOrConnectWithoutUserInput
-  upsert?: Prisma.PushPreferenceUpsertWithoutUserInput
-  disconnect?: Prisma.PushPreferenceWhereInput | boolean
-  delete?: Prisma.PushPreferenceWhereInput | boolean
-  connect?: Prisma.PushPreferenceWhereUniqueInput
-  update?: Prisma.XOR<Prisma.XOR<Prisma.PushPreferenceUpdateToOneWithWhereWithoutUserInput, Prisma.PushPreferenceUpdateWithoutUserInput>, Prisma.PushPreferenceUncheckedUpdateWithoutUserInput>
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PushPreferenceUpdateToOneWithWhereWithoutJobsInput, Prisma.PushPreferenceUpdateWithoutJobsInput>, Prisma.PushPreferenceUncheckedUpdateWithoutJobsInput>
 }
 
 export type PushPreferenceCreateWithoutUserInput = {
   token: string
   enabledAt?: Date | string
+  jobs?: Prisma.PushJobCreateNestedManyWithoutDeviceInput
 }
 
 export type PushPreferenceUncheckedCreateWithoutUserInput = {
+  id?: number
   token: string
   enabledAt?: Date | string
+  jobs?: Prisma.PushJobUncheckedCreateNestedManyWithoutDeviceInput
 }
 
 export type PushPreferenceCreateOrConnectWithoutUserInput = {
@@ -359,37 +428,147 @@ export type PushPreferenceCreateOrConnectWithoutUserInput = {
   create: Prisma.XOR<Prisma.PushPreferenceCreateWithoutUserInput, Prisma.PushPreferenceUncheckedCreateWithoutUserInput>
 }
 
-export type PushPreferenceUpsertWithoutUserInput = {
+export type PushPreferenceCreateManyUserInputEnvelope = {
+  data: Prisma.PushPreferenceCreateManyUserInput | Prisma.PushPreferenceCreateManyUserInput[]
+  skipDuplicates?: boolean
+}
+
+export type PushPreferenceUpsertWithWhereUniqueWithoutUserInput = {
+  where: Prisma.PushPreferenceWhereUniqueInput
   update: Prisma.XOR<Prisma.PushPreferenceUpdateWithoutUserInput, Prisma.PushPreferenceUncheckedUpdateWithoutUserInput>
   create: Prisma.XOR<Prisma.PushPreferenceCreateWithoutUserInput, Prisma.PushPreferenceUncheckedCreateWithoutUserInput>
+}
+
+export type PushPreferenceUpdateWithWhereUniqueWithoutUserInput = {
+  where: Prisma.PushPreferenceWhereUniqueInput
+  data: Prisma.XOR<Prisma.PushPreferenceUpdateWithoutUserInput, Prisma.PushPreferenceUncheckedUpdateWithoutUserInput>
+}
+
+export type PushPreferenceUpdateManyWithWhereWithoutUserInput = {
+  where: Prisma.PushPreferenceScalarWhereInput
+  data: Prisma.XOR<Prisma.PushPreferenceUpdateManyMutationInput, Prisma.PushPreferenceUncheckedUpdateManyWithoutUserInput>
+}
+
+export type PushPreferenceScalarWhereInput = {
+  AND?: Prisma.PushPreferenceScalarWhereInput | Prisma.PushPreferenceScalarWhereInput[]
+  OR?: Prisma.PushPreferenceScalarWhereInput[]
+  NOT?: Prisma.PushPreferenceScalarWhereInput | Prisma.PushPreferenceScalarWhereInput[]
+  id?: Prisma.IntFilter<"PushPreference"> | number
+  userId?: Prisma.IntFilter<"PushPreference"> | number
+  token?: Prisma.StringFilter<"PushPreference"> | string
+  enabledAt?: Prisma.DateTimeFilter<"PushPreference"> | Date | string
+}
+
+export type PushPreferenceCreateWithoutJobsInput = {
+  token: string
+  enabledAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutPushPreferenceInput
+}
+
+export type PushPreferenceUncheckedCreateWithoutJobsInput = {
+  id?: number
+  userId: number
+  token: string
+  enabledAt?: Date | string
+}
+
+export type PushPreferenceCreateOrConnectWithoutJobsInput = {
+  where: Prisma.PushPreferenceWhereUniqueInput
+  create: Prisma.XOR<Prisma.PushPreferenceCreateWithoutJobsInput, Prisma.PushPreferenceUncheckedCreateWithoutJobsInput>
+}
+
+export type PushPreferenceUpsertWithoutJobsInput = {
+  update: Prisma.XOR<Prisma.PushPreferenceUpdateWithoutJobsInput, Prisma.PushPreferenceUncheckedUpdateWithoutJobsInput>
+  create: Prisma.XOR<Prisma.PushPreferenceCreateWithoutJobsInput, Prisma.PushPreferenceUncheckedCreateWithoutJobsInput>
   where?: Prisma.PushPreferenceWhereInput
 }
 
-export type PushPreferenceUpdateToOneWithWhereWithoutUserInput = {
+export type PushPreferenceUpdateToOneWithWhereWithoutJobsInput = {
   where?: Prisma.PushPreferenceWhereInput
-  data: Prisma.XOR<Prisma.PushPreferenceUpdateWithoutUserInput, Prisma.PushPreferenceUncheckedUpdateWithoutUserInput>
+  data: Prisma.XOR<Prisma.PushPreferenceUpdateWithoutJobsInput, Prisma.PushPreferenceUncheckedUpdateWithoutJobsInput>
+}
+
+export type PushPreferenceUpdateWithoutJobsInput = {
+  token?: Prisma.StringFieldUpdateOperationsInput | string
+  enabledAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutPushPreferenceNestedInput
+}
+
+export type PushPreferenceUncheckedUpdateWithoutJobsInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  userId?: Prisma.IntFieldUpdateOperationsInput | number
+  token?: Prisma.StringFieldUpdateOperationsInput | string
+  enabledAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type PushPreferenceCreateManyUserInput = {
+  id?: number
+  token: string
+  enabledAt?: Date | string
 }
 
 export type PushPreferenceUpdateWithoutUserInput = {
   token?: Prisma.StringFieldUpdateOperationsInput | string
   enabledAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  jobs?: Prisma.PushJobUpdateManyWithoutDeviceNestedInput
 }
 
 export type PushPreferenceUncheckedUpdateWithoutUserInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  token?: Prisma.StringFieldUpdateOperationsInput | string
+  enabledAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  jobs?: Prisma.PushJobUncheckedUpdateManyWithoutDeviceNestedInput
+}
+
+export type PushPreferenceUncheckedUpdateManyWithoutUserInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
   token?: Prisma.StringFieldUpdateOperationsInput | string
   enabledAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 
+/**
+ * Count Type PushPreferenceCountOutputType
+ */
+
+export type PushPreferenceCountOutputType = {
+  jobs: number
+}
+
+export type PushPreferenceCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  jobs?: boolean | PushPreferenceCountOutputTypeCountJobsArgs
+}
+
+/**
+ * PushPreferenceCountOutputType without action
+ */
+export type PushPreferenceCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PushPreferenceCountOutputType
+   */
+  select?: Prisma.PushPreferenceCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * PushPreferenceCountOutputType without action
+ */
+export type PushPreferenceCountOutputTypeCountJobsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PushJobWhereInput
+}
+
 
 export type PushPreferenceSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
   userId?: boolean
   token?: boolean
   enabledAt?: boolean
+  jobs?: boolean | Prisma.PushPreference$jobsArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  _count?: boolean | Prisma.PushPreferenceCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["pushPreference"]>
 
 export type PushPreferenceSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
   userId?: boolean
   token?: boolean
   enabledAt?: boolean
@@ -397,6 +576,7 @@ export type PushPreferenceSelectCreateManyAndReturn<ExtArgs extends runtime.Type
 }, ExtArgs["result"]["pushPreference"]>
 
 export type PushPreferenceSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
   userId?: boolean
   token?: boolean
   enabledAt?: boolean
@@ -404,14 +584,17 @@ export type PushPreferenceSelectUpdateManyAndReturn<ExtArgs extends runtime.Type
 }, ExtArgs["result"]["pushPreference"]>
 
 export type PushPreferenceSelectScalar = {
+  id?: boolean
   userId?: boolean
   token?: boolean
   enabledAt?: boolean
 }
 
-export type PushPreferenceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"userId" | "token" | "enabledAt", ExtArgs["result"]["pushPreference"]>
+export type PushPreferenceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "token" | "enabledAt", ExtArgs["result"]["pushPreference"]>
 export type PushPreferenceInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  jobs?: boolean | Prisma.PushPreference$jobsArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  _count?: boolean | Prisma.PushPreferenceCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type PushPreferenceIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -423,9 +606,11 @@ export type PushPreferenceIncludeUpdateManyAndReturn<ExtArgs extends runtime.Typ
 export type $PushPreferencePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "PushPreference"
   objects: {
+    jobs: Prisma.$PushJobPayload<ExtArgs>[]
     user: Prisma.$UserPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
+    id: number
     userId: number
     token: string
     enabledAt: Date
@@ -512,8 +697,8 @@ export interface PushPreferenceDelegate<ExtArgs extends runtime.Types.Extensions
    * // Get first 10 PushPreferences
    * const pushPreferences = await prisma.pushPreference.findMany({ take: 10 })
    * 
-   * // Only select the `userId`
-   * const pushPreferenceWithUserIdOnly = await prisma.pushPreference.findMany({ select: { userId: true } })
+   * // Only select the `id`
+   * const pushPreferenceWithIdOnly = await prisma.pushPreference.findMany({ select: { id: true } })
    * 
    */
   findMany<T extends PushPreferenceFindManyArgs>(args?: Prisma.SelectSubset<T, PushPreferenceFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PushPreferencePayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
@@ -557,9 +742,9 @@ export interface PushPreferenceDelegate<ExtArgs extends runtime.Types.Extensions
    *   ]
    * })
    * 
-   * // Create many PushPreferences and only return the `userId`
-   * const pushPreferenceWithUserIdOnly = await prisma.pushPreference.createManyAndReturn({
-   *   select: { userId: true },
+   * // Create many PushPreferences and only return the `id`
+   * const pushPreferenceWithIdOnly = await prisma.pushPreference.createManyAndReturn({
+   *   select: { id: true },
    *   data: [
    *     // ... provide data here
    *   ]
@@ -648,9 +833,9 @@ export interface PushPreferenceDelegate<ExtArgs extends runtime.Types.Extensions
    *   ]
    * })
    * 
-   * // Update zero or more PushPreferences and only return the `userId`
-   * const pushPreferenceWithUserIdOnly = await prisma.pushPreference.updateManyAndReturn({
-   *   select: { userId: true },
+   * // Update zero or more PushPreferences and only return the `id`
+   * const pushPreferenceWithIdOnly = await prisma.pushPreference.updateManyAndReturn({
+   *   select: { id: true },
    *   where: {
    *     // ... provide filter here
    *   },
@@ -823,6 +1008,7 @@ readonly fields: PushPreferenceFieldRefs;
  */
 export interface Prisma__PushPreferenceClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  jobs<T extends Prisma.PushPreference$jobsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PushPreference$jobsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PushJobPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -853,6 +1039,7 @@ export interface Prisma__PushPreferenceClient<T, Null = never, ExtArgs extends r
  * Fields of the PushPreference model
  */
 export interface PushPreferenceFieldRefs {
+  readonly id: Prisma.FieldRef<"PushPreference", 'Int'>
   readonly userId: Prisma.FieldRef<"PushPreference", 'Int'>
   readonly token: Prisma.FieldRef<"PushPreference", 'String'>
   readonly enabledAt: Prisma.FieldRef<"PushPreference", 'DateTime'>
@@ -1254,6 +1441,30 @@ export type PushPreferenceDeleteManyArgs<ExtArgs extends runtime.Types.Extension
    * Limit how many PushPreferences to delete.
    */
   limit?: number
+}
+
+/**
+ * PushPreference.jobs
+ */
+export type PushPreference$jobsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PushJob
+   */
+  select?: Prisma.PushJobSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PushJob
+   */
+  omit?: Prisma.PushJobOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PushJobInclude<ExtArgs> | null
+  where?: Prisma.PushJobWhereInput
+  orderBy?: Prisma.PushJobOrderByWithRelationInput | Prisma.PushJobOrderByWithRelationInput[]
+  cursor?: Prisma.PushJobWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PushJobScalarFieldEnum | Prisma.PushJobScalarFieldEnum[]
 }
 
 /**

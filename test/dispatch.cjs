@@ -93,13 +93,34 @@ module.exports = async function ({
   await retry('PICKUP', '2090-01-12/AM', 409);
   const deliver = async (j, from) => {
     await assign(j);
+    const track = 'jobs/' + j.id + '/tracking',
+      pos = 'jobs/' + j.id + '/position';
+    const sample = { latitude: 19, longitude: 73, accuracy: 12, measuredAt: Date.now() };
+    await patch(pos, D, sample, 409);
     await stage(j, 'ACCEPTED');
+    await get(track, other.accessToken, 404);
+    await get(track, T, 404);
+    await patch(pos, C, sample, 403);
+    await patch(pos, D, { ...sample, latitude: 91 }, 400);
+    await patch(pos, D, { ...sample, measuredAt: 1 }, 400);
+    assert.equal((await get('jobs/' + j.id + '/sharing', D)).active, true);
+    await get('jobs/' + j.id + '/sharing', C, 403);
+    const cursor = (await get(track, C)).version;
+    const waiting = get(track + '?after=' + cursor, C);
+    await new Promise((done) => setTimeout(done, 80));
+    await patch(pos, D, sample);
+    assert.equal((await waiting).position.latitude, 19);
+    assert.equal((await get(track, A)).position.longitude, 73);
+    await patch(pos, D, sample, 400);
     const info = (await get('mine', D)).jobs.find((row) => row.id === j.id);
     assert.equal(info.from.phone, from);
     assert.equal(info.instructions, schedule.instructions);
     await stage(j, 'PICKED_UP');
     await stage(j, 'IN_TRANSIT');
     await stage(j, 'DELIVERED');
+    assert.equal((await get(track, C)).position, null);
+    assert.equal((await get('jobs/' + j.id + '/sharing', D)).active, false);
+    await patch(pos, D, { ...sample, measuredAt: Date.now() }, 409);
     await stage(j, 'DELIVERED', undefined, 409);
     assert.ok((await get('mine', D)).jobs.every((j) => !j.from && !j.to));
   };

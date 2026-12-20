@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, Platform, useWindowDimensions, Pressable, ActivityIndicator } from 'react-native';
 import { useAuth } from '../context/AuthContext';
 import { useBoard } from './Dispatch';
-import { Title } from './Atelier';
+import { Title, FilterBar } from './Atelier';
 import { C } from '../theme/colors';
 
 type Shop = {
@@ -16,10 +16,10 @@ type Shop = {
   longitude: number | null;
 };
 const token = process.env.EXPO_PUBLIC_MAPBOX_ACCESS_TOKEN;
-async function maps() {
+export async function maps() {
   if (!token || Platform.OS === 'web') return;
   try {
-    // Literal dependency stays in the main Metro graph. Initialise only for admins.
+    // Literal dependency stays in the main Metro graph. Initialise only on a map screen.
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const sdk = (require('@rnmapbox/maps') as typeof import('@rnmapbox/maps')).default;
     await sdk.setAccessToken(token);
@@ -54,8 +54,25 @@ function Overview() {
       active = false;
     };
   }, [attempt]);
-  const places = data.filter(located);
-  const selectedShop = data.find((s) => s.id === selected);
+  const [filter, change] = useState('All'),
+    [query, search] = useState('');
+  const filtered = data.filter(
+    (s) =>
+      [s.shopName, s.fullName, s.specialization]
+        .join(' ')
+        .toLowerCase()
+        .includes(query.trim().toLowerCase()) &&
+      (filter === 'All' ||
+        (filter === 'Verified'
+          ? s.verified
+          : filter === 'Paused'
+            ? !s.acceptingOrders
+            : filter === 'Missing location'
+              ? !located(s)
+              : !s.verified)),
+  );
+  const places = filtered.filter(located);
+  const selectedShop = filtered.find((s) => s.id === selected);
   const focus =
     selectedShop && located(selectedShop) ? selectedShop : places.length === 1 ? places[0] : undefined;
   const coords = places.map(point);
@@ -72,10 +89,23 @@ function Overview() {
   return (
     <View style={{ gap: 10 }}>
       <Title label="Shop locations" caption="Saved shop coordinates only. Select a marker or shop below." />
+      <FilterBar
+        hint="Find a shop or tailor"
+        query={query}
+        search={search}
+        active={filter}
+        choose={change}
+        options={['Verified', 'Under review', 'Paused', 'Missing location']}
+      />
+      <Text style={{ color: C.muted }}>
+        {places.length} mapped · {filtered.length - places.length} missing · Saved locations only
+      </Text>
       <Pressable
         accessibilityRole="button"
         onPress={() => {
           choose(undefined);
+          change('All');
+          search('');
           fail(false);
           loaded(false);
           retry((n) => n + 1);
@@ -163,7 +193,7 @@ function Overview() {
           </Text>
         </View>
       )}
-      {data.map((s) => (
+      {filtered.map((s) => (
         <Pressable
           key={s.id}
           onPress={() => choose(s.id)}

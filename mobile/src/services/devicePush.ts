@@ -34,36 +34,71 @@ async function obtain(devicePushToken?: Push.DevicePushToken) {
     );
   }
 }
+let revision = 0;
+export async function onboardPush(token: string) {
+  if (Platform.OS === 'web') return;
+  const rev = revision;
+  const state = await apiRequest<PushState>(pushPath, { token });
+  if (!state.available || rev !== revision) return;
+  const permission = await Push.getPermissionsAsync();
+  if (
+    !permission.granted &&
+    (permission.status !== 'undetermined' ||
+      !permission.canAskAgain ||
+      (await Store.getItemAsync('darzihunar.push.prompted')))
+  )
+    return;
+  if (rev !== revision) return;
+  await Store.setItemAsync('darzihunar.push.prompted', 'yes');
+  if (rev === revision) await enablePush(token);
+}
 export async function enablePush(token: string) {
+  const rev = revision;
   const data = await obtain();
+  if (rev !== revision) throw Error('Session changed.');
   const state = await apiRequest<PushState>(pushPath, { token, method: 'POST', body: { token: data } });
+  if (rev !== revision) {
+    await apiRequest(pushPath, { token, method: 'DELETE', body: { token: data } });
+    throw Error('Session changed.');
+  }
   if (!state.enabled) throw Error('Push registration was not saved.');
   await Store.setItemAsync(key, data);
   return state;
 }
 export async function disablePush(token: string, logout = false) {
   if (Platform.OS === 'web') return;
+  revision++;
   const previous = await Store.getItemAsync(key);
-  if (logout && !previous) return;
-  if (logout) await Store.deleteItemAsync(key);
-  await apiRequest(pushPath, { token, method: 'DELETE', body: logout ? { token: previous } : {} });
-  if (!logout) await Store.deleteItemAsync(key);
+  if (logout) {
+    await Push.dismissAllNotificationsAsync?.().catch(() => undefined);
+    Push.clearLastNotificationResponse?.();
+  }
+  if (!previous) return;
+  await apiRequest(pushPath, { token, method: 'DELETE', body: { token: previous } });
+  await Store.deleteItemAsync(key);
+}
+export async function registeredHere() {
+  return !!(await Store.getItemAsync(key));
 }
 export function watchPush(token: string) {
   if (Platform.OS === 'web') return;
   let active = true;
   const listener = Push.addPushTokenListener((device) => {
     void (async () => {
+      const rev = revision;
       const previous = await Store.getItemAsync(key);
       if (!previous) return;
       const data = await obtain(device);
-      if (!active || data === previous || previous !== (await Store.getItemAsync(key))) return;
+      if (rev !== revision || !active || data === previous || previous !== (await Store.getItemAsync(key)))
+        return;
       const result = await apiRequest<PushState>(pushPath, {
         token,
         method: 'POST',
         body: { token: data, previous },
       });
-      if (active && result.enabled) await Store.setItemAsync(key, data);
+      if (rev !== revision && result.enabled)
+        await apiRequest(pushPath, { token, method: 'DELETE', body: { token: data } });
+      else if (active && result.enabled) await Store.setItemAsync(key, data);
     })().catch(() => console.warn('Could not refresh push registration.'));
   });
   return () => {

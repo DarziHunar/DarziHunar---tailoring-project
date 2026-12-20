@@ -1,4 +1,5 @@
-import {Title} from '../components/Atelier';
+import { ShopFields, servicesFrom, type Audience } from '../components/ShopFields';
+import { Title } from '../components/Atelier';
 import { Alert } from '../utils/appAlert';
 import React, { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Switch, Text, TextInput, View } from 'react-native';
@@ -12,12 +13,6 @@ import type { TailorProfile } from '../services/tailorService';
 import { C } from '../theme/colors';
 
 type Props = { onBack: () => void; onSaved: () => void };
-type Audience = 'WOMEN' | 'MEN' | 'TEENAGERS' | 'CHILDREN';
-const audienceOptions: { value: Audience; label: string }[] = [
-  { value: 'WOMEN', label: 'Women' }, { value: 'MEN', label: 'Men' },
-  { value: 'TEENAGERS', label: 'Teenagers' }, { value: 'CHILDREN', label: 'Children' },
-];
-
 const AUDIENCE_VALUES: Audience[] = ['WOMEN', 'MEN', 'TEENAGERS', 'CHILDREN'];
 
 /** Accept API arrays, comma-separated legacy values, or enum-like objects safely. */
@@ -54,7 +49,17 @@ function normalizeAudiences(value: unknown): Audience[] {
   return Array.from(new Set(normalized));
 }
 
-const fieldStyle = { backgroundColor: C.card, borderColor: C.border, borderWidth: 1, borderRadius: 13, paddingHorizontal: 14, paddingVertical: 12, color: C.text, fontSize: 14, marginTop: 7 } as const;
+const fieldStyle = {
+  backgroundColor: C.card,
+  borderColor: C.border,
+  borderWidth: 1,
+  borderRadius: 13,
+  paddingHorizontal: 14,
+  paddingVertical: 12,
+  color: C.text,
+  fontSize: 14,
+  marginTop: 7,
+} as const;
 
 export default function TailorBusinessProfilePage({ onBack, onSaved }: Props) {
   const { accessToken } = useAuth();
@@ -101,7 +106,12 @@ export default function TailorBusinessProfilePage({ onBack, onSaved }: Props) {
     }
   }, [accessToken]);
 
-  useEffect(() => { const task=requestAnimationFrame(()=>{void load()});return ()=>cancelAnimationFrame(task) }, [load]);
+  useEffect(() => {
+    const task = requestAnimationFrame(() => {
+      void load();
+    });
+    return () => cancelAnimationFrame(task);
+  }, [load]);
 
   const handleSave = async () => {
     if (!accessToken) return;
@@ -109,14 +119,17 @@ export default function TailorBusinessProfilePage({ onBack, onSaved }: Props) {
       Alert.alert('Shop name required', 'Enter your tailoring shop or business name.');
       return;
     }
-    const categories = Array.from(new Set(categoriesText.split(',').map((item) => item.trim()).filter(Boolean)));
+    const categories = servicesFrom(categoriesText);
     if (categories.length === 0) {
-      Alert.alert('Add at least one service', 'Enter categories separated by commas, such as Saree Blouse, Kurta, Shirts.');
+      Alert.alert('Add at least one service', 'Select at least one service or add a custom name.');
       return;
     }
     const audiencesToSave = normalizeAudiences(audiences);
     if (audiencesToSave.length === 0) {
-      Alert.alert('Choose your customers', 'Tap at least one audience chip (Women, Men, Teenagers or Children). Do not enter these values in Specialization.');
+      Alert.alert(
+        'Choose your customers',
+        'Tap at least one audience chip (Women, Men, Teenagers or Children). Do not enter these values in Specialization.',
+      );
       return;
     }
     setAudiences(audiencesToSave);
@@ -134,7 +147,7 @@ export default function TailorBusinessProfilePage({ onBack, onSaved }: Props) {
         categories,
         audiences: audiencesToSave,
         experienceYears: exp,
-        specialization: specialization.trim() || undefined,
+        specialization: specialization.trim(),
         acceptingOrders,
         ...(latitude !== null && longitude !== null ? { latitude, longitude } : {}),
       };
@@ -151,49 +164,88 @@ export default function TailorBusinessProfilePage({ onBack, onSaved }: Props) {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>
-      <ScrollView contentContainerStyle={{ padding: 22, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
+      <ScrollView
+        contentContainerStyle={{ padding: 22, paddingBottom: 40 }}
+        keyboardShouldPersistTaps="handled"
+      >
         <AuthHeader title="Business Profile" onBack={onBack} />
-        <Text style={{ color: C.wine, fontSize: 24, fontWeight: '900', marginTop: 10 }}>{profile ? 'Edit your shop details' : 'Set up your shop'}</Text>
-        <Text style={{ color: C.muted, lineHeight: 20, marginTop: 7, marginBottom: 19 }}>These details help customers understand your services, customer groups and availability.</Text>
+        <Text style={{ color: C.wine, fontSize: 24, fontWeight: '900', marginTop: 10 }}>
+          {profile ? 'Edit your shop details' : 'Set up your shop'}
+        </Text>
+        <Text style={{ color: C.muted, lineHeight: 20, marginTop: 7, marginBottom: 19 }}>
+          These details help customers understand your services, customer groups and availability.
+        </Text>
 
-        {loading ? <ActivityIndicator color={C.wine} size="large" style={{ marginTop: 35 }} /> : loadError ? (
-          <View style={{ backgroundColor: C.card, borderRadius: 15, padding: 16, borderColor: C.border, borderWidth: 1 }}>
+        {loading ? (
+          <ActivityIndicator color={C.wine} size="large" style={{ marginTop: 35 }} />
+        ) : loadError ? (
+          <View
+            style={{
+              backgroundColor: C.card,
+              borderRadius: 15,
+              padding: 16,
+              borderColor: C.border,
+              borderWidth: 1,
+            }}
+          >
             <Text style={{ color: '#B42318' }}>{loadError}</Text>
-            <Pressable onPress={() => { void load(); }} style={{ marginTop: 12 }}><Text style={{ color: C.wine, fontWeight: '800' }}>Retry</Text></Pressable>
+            <Pressable
+              onPress={() => {
+                void load();
+              }}
+              style={{ marginTop: 12 }}
+            >
+              <Text style={{ color: C.wine, fontWeight: '800' }}>Retry</Text>
+            </Pressable>
           </View>
         ) : (
           <>
-<Title label="01   Shop identity" caption="Your public name and story"/>
+            <Title label="Shop identity" caption="Your public name and story" />
             <Text style={{ color: C.muted, fontSize: 12, fontWeight: '700' }}>SHOP / BUSINESS NAME *</Text>
-            <TextInput value={shopName} onChangeText={setShopName} placeholder="e.g. Darzi House" placeholderTextColor={C.muted} style={fieldStyle} />
+            <TextInput
+              value={shopName}
+              onChangeText={setShopName}
+              placeholder="e.g. Darzi House"
+              placeholderTextColor={C.muted}
+              style={fieldStyle}
+            />
 
-            <Text style={{ color: C.muted, fontSize: 12, fontWeight: '700', marginTop: 15 }}>ABOUT YOUR BUSINESS</Text>
-            <TextInput value={bio} onChangeText={setBio} multiline textAlignVertical="top" placeholder="Describe your tailoring services" placeholderTextColor={C.muted} style={[fieldStyle, { minHeight: 90 }]} />
+            <Text style={{ color: C.muted, fontSize: 12, fontWeight: '700', marginTop: 15 }}>
+              ABOUT YOUR BUSINESS
+            </Text>
+            <TextInput
+              value={bio}
+              onChangeText={setBio}
+              multiline
+              textAlignVertical="top"
+              placeholder="Describe your tailoring services"
+              placeholderTextColor={C.muted}
+              style={[fieldStyle, { minHeight: 90 }]}
+            />
 
-<Title label="02   Your services" caption="Choose what you make and who you serve."/>
-            <Text style={{ color: C.muted, fontSize: 12, fontWeight: '700', marginTop: 15 }}>SERVICES / GARMENT CATEGORIES *</Text>
-            <TextInput value={categoriesText} onChangeText={setCategoriesText} placeholder="Saree Blouse, Kurta, Shirts" placeholderTextColor={C.muted} style={fieldStyle} />
-            <Text style={{ color: C.muted, fontSize: 11, marginTop: 5 }}>Separate each service with a comma. These names appear in the customer catalogue.</Text>
-
-            <Text style={{ color: C.muted, fontSize: 12, fontWeight: '700', marginTop: 16 }}>CUSTOMER AUDIENCES * </Text>
-            <Text style={{ color: C.muted, fontSize: 11, marginTop: 5 }}>Select only the groups you actually stitch for. Customers will see your profile only in these categories.</Text>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
-              {audienceOptions.map((item) => {
-                const selected = audiences.includes(item.value);
-                return <Pressable key={item.value} onPress={() => setAudiences((current) => selected ? current.filter((value) => value !== item.value) : [...current, item.value])} style={{ paddingHorizontal: 14, paddingVertical: 10, borderRadius: 22, borderWidth: 1, borderColor: selected ? C.wine : C.border, backgroundColor: selected ? C.wine : C.card }}>
-                  <Text style={{ color: selected ? '#FFFFFF' : C.wine, fontWeight: '800', fontSize: 12 }}>{item.label} {selected ? '✓' : '+'}</Text>
-                </Pressable>;
-              })}
-            </View>
-
-            <Text style={{ color: C.muted, fontSize: 12, fontWeight: '700', marginTop: 15 }}>YEARS OF EXPERIENCE</Text>
-            <TextInput value={experienceYears} onChangeText={setExperienceYears} keyboardType="number-pad" placeholder="e.g. 5" placeholderTextColor={C.muted} style={fieldStyle} />
-
-            <Text style={{ color: C.muted, fontSize: 12, fontWeight: '700', marginTop: 15 }}>SPECIALIZATION</Text>
-            <TextInput value={specialization} onChangeText={setSpecialization} placeholder="e.g. Bridal, Men's Wear" placeholderTextColor={C.muted} style={fieldStyle} />
-
-<Title label="03   Discovery" caption="Location and availability control nearby results."/>
-            <Text style={{ color: C.muted, fontSize: 12, fontWeight: '700', marginTop: 15 }}>SHOP LOCATION (REQUIRED FOR NEARBY SEARCH)</Text>
+            <ShopFields
+              audiences={audiences}
+              setAudiences={setAudiences}
+              services={categoriesText}
+              setServices={setCategoriesText}
+              specialty={specialization}
+              setSpecialty={setSpecialization}
+            />
+            <Text style={{ color: C.muted, fontSize: 12, fontWeight: '700', marginTop: 15 }}>
+              YEARS OF EXPERIENCE
+            </Text>
+            <TextInput
+              value={experienceYears}
+              onChangeText={setExperienceYears}
+              keyboardType="number-pad"
+              placeholder="e.g. 5"
+              placeholderTextColor={C.muted}
+              style={fieldStyle}
+            />
+            <Title label="Discovery" caption="Location and availability control nearby results." />
+            <Text style={{ color: C.muted, fontSize: 12, fontWeight: '700', marginTop: 15 }}>
+              SHOP LOCATION (REQUIRED FOR NEARBY SEARCH)
+            </Text>
             <Pressable
               disabled={capturingLocation}
               onPress={async () => {
@@ -202,29 +254,87 @@ export default function TailorBusinessProfilePage({ onBack, onSaved }: Props) {
                   const current = await getCurrentCoordinates();
                   setLatitude(current.latitude);
                   setLongitude(current.longitude);
-                  Alert.alert('Location saved', 'Your current location will be used as the map pin for your shop. You can update it whenever you move.');
+                  Alert.alert(
+                    'Location saved',
+                    'Your current location will be used as the map pin for your shop. You can update it whenever you move.',
+                  );
                 } catch (error) {
-                  Alert.alert('Could not get location', error instanceof Error ? error.message : 'Enable location permission and try again.');
+                  Alert.alert(
+                    'Could not get location',
+                    error instanceof Error ? error.message : 'Enable location permission and try again.',
+                  );
                 } finally {
                   setCapturingLocation(false);
                 }
               }}
-              style={{ backgroundColor: C.cream, borderRadius: 12, padding: 13, marginTop: 8, alignItems: 'center', opacity: capturingLocation ? 0.6 : 1 }}
+              style={{
+                backgroundColor: C.cream,
+                borderRadius: 12,
+                padding: 13,
+                marginTop: 8,
+                alignItems: 'center',
+                opacity: capturingLocation ? 0.6 : 1,
+              }}
             >
-              <Text style={{ color: C.wine, fontWeight: '800' }}>{capturingLocation ? 'Getting location…' : latitude !== null && longitude !== null ? 'Update shop location' : 'Use current shop location'}</Text>
+              <Text style={{ color: C.wine, fontWeight: '800' }}>
+                {capturingLocation
+                  ? 'Getting location…'
+                  : latitude !== null && longitude !== null
+                    ? 'Update shop location'
+                    : 'Use current shop location'}
+              </Text>
             </Pressable>
-            <Text style={{ color: C.muted, fontSize: 11, marginTop: 6 }}>{latitude !== null && longitude !== null ? `Saved coordinates: ${latitude.toFixed(5)}, ${longitude.toFixed(5)}` : 'Your shop will not appear in nearby tailor results until a location is saved.'}</Text>
+            <Text style={{ color: C.muted, fontSize: 11, marginTop: 6 }}>
+              {latitude !== null && longitude !== null
+                ? `Saved coordinates: ${latitude.toFixed(5)}, ${longitude.toFixed(5)}`
+                : 'Your shop will not appear in nearby tailor results until a location is saved.'}
+            </Text>
 
-            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: C.card, borderColor: C.border, borderWidth: 1, borderRadius: 13, padding: 14, marginTop: 17 }}>
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                backgroundColor: C.card,
+                borderColor: C.border,
+                borderWidth: 1,
+                borderRadius: 13,
+                padding: 14,
+                marginTop: 17,
+              }}
+            >
               <View style={{ flex: 1, paddingRight: 12 }}>
                 <Text style={{ color: C.text, fontWeight: '800' }}>Accepting new orders</Text>
-                <Text style={{ color: C.muted, fontSize: 11, marginTop: 3 }}>Customers can discover your profile when enabled.</Text>
+                <Text style={{ color: C.muted, fontSize: 11, marginTop: 3 }}>
+                  Customers can discover your profile when enabled.
+                </Text>
               </View>
-              <Switch value={acceptingOrders} onValueChange={setAcceptingOrders} trackColor={{ true: C.wine, false: '#CFC6C1' }} />
+              <Switch
+                value={acceptingOrders}
+                onValueChange={setAcceptingOrders}
+                trackColor={{ true: C.wine, false: '#CFC6C1' }}
+              />
             </View>
 
-            <Pressable disabled={saving} onPress={handleSave} style={{ backgroundColor: C.wine, borderRadius: 14, alignItems: 'center', padding: 16, marginTop: 22, opacity: saving ? 0.65 : 1 }}>
-              {saving ? <ActivityIndicator color="#FFFFFF" /> : <Text style={{ color: '#FFFFFF', fontWeight: '900' }}>{profile ? 'Save Business Profile' : 'Create Business Profile'}</Text>}
+            <Pressable
+              disabled={saving}
+              onPress={handleSave}
+              style={{
+                backgroundColor: C.wine,
+                borderRadius: 14,
+                alignItems: 'center',
+                padding: 16,
+                marginTop: 22,
+                opacity: saving ? 0.65 : 1,
+              }}
+            >
+              {saving ? (
+                <ActivityIndicator color="#FFFFFF" />
+              ) : (
+                <Text style={{ color: '#FFFFFF', fontWeight: '900' }}>
+                  {profile ? 'Save Business Profile' : 'Create Business Profile'}
+                </Text>
+              )}
             </Pressable>
           </>
         )}

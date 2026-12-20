@@ -67,7 +67,7 @@ model User {
   measurementProfiles MeasurementProfile[]
   reviewsGiven        Review[]             @relation("CustomerReviews")
   notifications       Notification[]
-  pushPreference PushPreference?
+  pushPreference PushPreference[]
   partnerApplied Boolean @default(false)
   partnerAvailable Boolean @default(false)
   assignedJobs DeliveryJob[]
@@ -260,6 +260,7 @@ model Review {
 
 
 model Notification {
+  jobs PushJob[]
   pushAttempts Int @default(0)
   pushNext DateTime?
   pushTicket String?
@@ -297,7 +298,10 @@ model Coupon {
 }
 
 model PushPreference {
- userId Int @id
+ id Int @id @default(autoincrement())
+ userId Int
+ jobs PushJob[]
+ @@index([userId])
  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
  token String @unique
  enabledAt DateTime @default(now())
@@ -328,6 +332,7 @@ enum DeliveryLeg {
 }
 
 model DeliveryJob {
+  position ActivePosition?
   id Int @id @default(autoincrement())
   orderId Int
   order Order @relation(fields:[orderId], references:[id], onDelete:Restrict)
@@ -342,4 +347,30 @@ model DeliveryJob {
   updatedAt DateTime @updatedAt
   @@index([partnerId,stage])
   @@index([orderId,leg])
+}
+
+model PushJob {
+ id Int @id @default(autoincrement())
+ notificationId Int
+ deviceId Int
+ notification Notification @relation(fields:[notificationId],references:[id],onDelete:Cascade)
+ device PushPreference @relation(fields:[deviceId],references:[id],onDelete:Cascade)
+ pushAttempts Int @default(0)
+ pushNext DateTime?
+ pushTicket String?
+ pushError String?
+ pushHandled Boolean @default(false)
+ @@unique([notificationId,deviceId])
+ @@index([pushHandled,pushNext])
+ @@index([deviceId])
+}
+
+model ActivePosition {
+ jobId Int @id
+ job DeliveryJob @relation(fields:[jobId],references:[id],onDelete:Cascade)
+ latitude Float
+ longitude Float
+ accuracy Float
+ measuredAt DateTime
+ receivedAt DateTime @default(now())
 }

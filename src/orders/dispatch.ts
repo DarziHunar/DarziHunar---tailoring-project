@@ -1,3 +1,7 @@
+import { EventEmitter } from 'node:events';
+import { Header, Query } from '@nestjs/common';
+import { Max, IsNumber } from 'class-validator';
+import { operations } from '../notifications/events';
 import {
   Body,
   Controller,
@@ -23,6 +27,12 @@ import { type Plan, pattern, slotTime, validateSchedule, jobSummary } from './sc
 
 type Session = { user: { sub: number; role: Role } };
 type Tx = Prisma.TransactionClient;
+class Position {
+  @IsNumber() @Min(-90) @Max(90) latitude: number;
+  @IsNumber() @Min(-180) @Max(180) longitude: number;
+  @IsNumber() @Min(0) @Max(200) accuracy: number;
+  @IsInt() measuredAt: number;
+}
 class Availability {
   @IsBoolean() available: boolean;
 }
@@ -71,13 +81,24 @@ async function notify(
   jobId?: number,
   partnerId?: number | null,
 ) {
+  if (stage === 'FAILED' || stage === 'CANCELLED')
+    await operations(
+      tx,
+      'DELIVERY_' + stage,
+      'Delivery needs attention',
+      'Review order #' + o.id + ' in Deliveries.',
+      o.id,
+    );
   const ids = [o.customerId, o.tailor.userId];
   if (partnerId) ids.push(partnerId);
   await tx.notification.createMany({
     data: ids.map((userId) => ({
       userId,
       title: 'Delivery · Order #' + o.id,
-      body,
+      body:
+        stage === 'ASSIGNED' && userId === partnerId
+          ? 'Open your job board to review the handoff and time slot.'
+          : body,
       type: 'DELIVERY_' + stage,
       data: { orderId: o.id, ...(jobId ? { jobId } : {}) },
     })),
@@ -112,6 +133,106 @@ const orderSummary = { id: true, status: true, tailor: { select: { shopName: tru
 @UseGuards(AuthGuard)
 export class DispatchController {
   constructor(private db: PrismaService) {}
+  private readonly updates = new EventEmitter();
+  @Get('jobs/:id/sharing')
+  @Header('Cache-Control', 'private, no-store')
+  async sharing(@Req() r: Session, @Param('id', ParseIntPipe) id: number) {
+    allow(r, 'DELIVERY_PARTNER');
+    const job = await this.db.deliveryJob.findFirst({
+      where: { id, partnerId: r.user.sub },
+      select: { stage: true },
+    });
+    if (!job) throw new NotFoundException();
+    return { active: ['ACCEPTED', 'PICKED_UP', 'IN_TRANSIT'].includes(job.stage) };
+  }
+  @Patch('jobs/:id/position')
+  async locate(@Req() r: Session, @Param('id', ParseIntPipe) id: number, @Body() dto: Position) {
+    allow(r, 'DELIVERY_PARTNER');
+    const now = Date.now();
+    if (dto.measuredAt < now - 60000 || dto.measuredAt > now + 5000)
+      throw new BadRequestException('Use a recent GPS fix.');
+    await this.db.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM "DeliveryJob" WHERE id=${id} FOR UPDATE`;
+      const job = await tx.deliveryJob.findUnique({
+        where: { id },
+        select: { partnerId: true, stage: true, position: true },
+      });
+      if (!job || job.partnerId !== r.user.sub) throw new ForbiddenException();
+      if (!['ACCEPTED', 'PICKED_UP', 'IN_TRANSIT'].includes(job.stage))
+        throw new ConflictException('Inactive job.');
+      if (job.position && dto.measuredAt <= job.position.measuredAt.getTime())
+        throw new BadRequestException('Old GPS sample.');
+      const data = {
+        latitude: dto.latitude,
+        longitude: dto.longitude,
+        accuracy: dto.accuracy,
+        measuredAt: new Date(dto.measuredAt),
+        receivedAt: new Date(),
+      };
+      await tx.activePosition.upsert({ where: { jobId: id }, create: { jobId: id, ...data }, update: data });
+    });
+    this.updates.emit(String(id));
+    return { accepted: true };
+  }
+  @Get('jobs/:id/tracking')
+  @Header('Cache-Control', 'private, no-store')
+  async tracking(@Req() r: Session, @Param('id', ParseIntPipe) id: number, @Query('after') after?: string) {
+    const read = async () => {
+      const j = await this.db.deliveryJob.findUnique({
+        where: { id },
+        select: {
+          stage: true,
+          leg: true,
+          position: true,
+          partner: { select: { fullName: true } },
+          order: {
+            select: {
+              customerId: true,
+              deliveryDetails: true,
+              deliveryPlan: true,
+              tailor: { select: { shopName: true } },
+            },
+          },
+        },
+      });
+      if (
+        !j ||
+        !(r.user.role === 'ADMIN' || (r.user.role === 'CUSTOMER' && j.order.customerId === r.user.sub))
+      )
+        throw new NotFoundException();
+      const active = inService.includes(j.stage);
+      const d = j.order.deliveryDetails as Record<string, string>;
+      const home = [d?.addressLine1, d?.addressLine2, d?.city, d?.state, d?.postalCode]
+        .filter(Boolean)
+        .join(', ');
+      const shop = [j.order.tailor.shopName, (j.order.deliveryPlan as unknown as Plan)?.shopAddress]
+        .filter(Boolean)
+        .join(' · ');
+      return {
+        stage: j.stage,
+        leg: j.leg,
+        active,
+        partner: active ? j.partner?.fullName : null,
+        position: active ? j.position : null,
+        from: j.leg === 'DROP' ? shop : home,
+        to: j.leg === 'DROP' ? home : shop,
+        version: j.stage + '-' + (j.position?.measuredAt.getTime() ?? 0),
+      };
+    };
+    const first = await read();
+    if (!first.active || first.version !== after) return first;
+    // Notify locally after commit. A bounded re-read also catches changes on another server.
+    await new Promise<void>((resolve) => {
+      const done = () => {
+        clearTimeout(timer);
+        this.updates.off(String(id), done);
+        resolve();
+      };
+      const timer = setTimeout(done, 5000);
+      this.updates.once(String(id), done);
+    });
+    return read();
+  }
   @Post('apply')
   async apply(@Req() r: Session) {
     allow(r, 'CUSTOMER');
@@ -321,7 +442,7 @@ export class DispatchController {
     });
   }
   private async change(id: number, r: Session, stage: JobStage, partnerId?: number, reason?: string) {
-    return this.db.$transaction(async (tx) => {
+    const saved = await this.db.$transaction(async (tx) => {
       const match = await tx.deliveryJob.findUnique({
         where: { id },
         select: { orderId: true, partnerId: true },
@@ -383,6 +504,8 @@ export class DispatchController {
       );
       return result;
     });
+    this.updates.emit(String(id));
+    return saved;
   }
   @Patch('jobs/:id/assign')
   assign(@Req() r: Session, @Param('id', ParseIntPipe) id: number, @Body() dto: Assignment) {

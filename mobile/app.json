@@ -39,7 +39,7 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "DarziHunar uses your location to save your shop location and find nearby tailors."
+          "locationWhenInUsePermission": "DarziHunar uses your location to save your shop, find nearby tailors and share your location during an accepted delivery when you opt in."
         }
       ],
       [

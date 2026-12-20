@@ -7,6 +7,8 @@ export type SignupPayload = {
   phoneNumber: string;
   password: string;
   role: 'CUSTOMER' | 'TAILOR';
+  audiences?: string[];
+  categories?: string[];
   shopName?: string;
   experience?: number;
   specialization?: string;

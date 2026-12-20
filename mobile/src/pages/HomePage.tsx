@@ -112,12 +112,14 @@ export default function HomePage({
         </Pressable>
         {welcomeVisible && (
           <View style={{ borderRadius: 23, marginBottom: 24, overflow: 'hidden', backgroundColor: C.wine }}>
-            <Image
-              source={require('../../assets/images/atelier.png')}
-              accessibilityLabel="Golden kurta from our collection"
-              resizeMode="cover"
-              style={{ width: '100%', height: 182 }}
-            />
+            <View style={{ width: '100%', aspectRatio: 2, maxHeight: 230, overflow: 'hidden' }}>
+              <Image
+                source={require('../../assets/images/craft.png')}
+                accessibilityLabel="Hand-embroidered burgundy kurta with tailoring tools"
+                resizeMode="cover"
+                style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' }}
+              />
+            </View>
             <View style={{ padding: 17, gap: 7 }}>
               <Text style={{ color: '#F5D5AF', fontSize: 12, fontWeight: '600' }}>
                 Welcome, {displayName?.split(' ')[0] || 'there'}

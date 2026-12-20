@@ -264,6 +264,7 @@ export type DeliveryJobWhereInput = {
   reason?: Prisma.StringNullableFilter<"DeliveryJob"> | string | null
   createdAt?: Prisma.DateTimeFilter<"DeliveryJob"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"DeliveryJob"> | Date | string
+  position?: Prisma.XOR<Prisma.ActivePositionNullableScalarRelationFilter, Prisma.ActivePositionWhereInput> | null
   order?: Prisma.XOR<Prisma.OrderScalarRelationFilter, Prisma.OrderWhereInput>
   partner?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }
@@ -279,6 +280,7 @@ export type DeliveryJobOrderByWithRelationInput = {
   reason?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  position?: Prisma.ActivePositionOrderByWithRelationInput
   order?: Prisma.OrderOrderByWithRelationInput
   partner?: Prisma.UserOrderByWithRelationInput
 }
@@ -297,6 +299,7 @@ export type DeliveryJobWhereUniqueInput = Prisma.AtLeast<{
   reason?: Prisma.StringNullableFilter<"DeliveryJob"> | string | null
   createdAt?: Prisma.DateTimeFilter<"DeliveryJob"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"DeliveryJob"> | Date | string
+  position?: Prisma.XOR<Prisma.ActivePositionNullableScalarRelationFilter, Prisma.ActivePositionWhereInput> | null
   order?: Prisma.XOR<Prisma.OrderScalarRelationFilter, Prisma.OrderWhereInput>
   partner?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }, "id">
@@ -343,6 +346,7 @@ export type DeliveryJobCreateInput = {
   reason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  position?: Prisma.ActivePositionCreateNestedOneWithoutJobInput
   order: Prisma.OrderCreateNestedOneWithoutDeliveryJobsInput
   partner?: Prisma.UserCreateNestedOneWithoutAssignedJobsInput
 }
@@ -358,6 +362,7 @@ export type DeliveryJobUncheckedCreateInput = {
   reason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  position?: Prisma.ActivePositionUncheckedCreateNestedOneWithoutJobInput
 }
 
 export type DeliveryJobUpdateInput = {
@@ -368,6 +373,7 @@ export type DeliveryJobUpdateInput = {
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  position?: Prisma.ActivePositionUpdateOneWithoutJobNestedInput
   order?: Prisma.OrderUpdateOneRequiredWithoutDeliveryJobsNestedInput
   partner?: Prisma.UserUpdateOneWithoutAssignedJobsNestedInput
 }
@@ -383,6 +389,7 @@ export type DeliveryJobUncheckedUpdateInput = {
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  position?: Prisma.ActivePositionUncheckedUpdateOneWithoutJobNestedInput
 }
 
 export type DeliveryJobCreateManyInput = {
@@ -482,6 +489,11 @@ export type DeliveryJobSumOrderByAggregateInput = {
   partnerId?: Prisma.SortOrder
 }
 
+export type DeliveryJobScalarRelationFilter = {
+  is?: Prisma.DeliveryJobWhereInput
+  isNot?: Prisma.DeliveryJobWhereInput
+}
+
 export type DeliveryJobCreateNestedManyWithoutPartnerInput = {
   create?: Prisma.XOR<Prisma.DeliveryJobCreateWithoutPartnerInput, Prisma.DeliveryJobUncheckedCreateWithoutPartnerInput> | Prisma.DeliveryJobCreateWithoutPartnerInput[] | Prisma.DeliveryJobUncheckedCreateWithoutPartnerInput[]
   connectOrCreate?: Prisma.DeliveryJobCreateOrConnectWithoutPartnerInput | Prisma.DeliveryJobCreateOrConnectWithoutPartnerInput[]
@@ -574,6 +586,20 @@ export type EnumJobStageFieldUpdateOperationsInput = {
   set?: $Enums.JobStage
 }
 
+export type DeliveryJobCreateNestedOneWithoutPositionInput = {
+  create?: Prisma.XOR<Prisma.DeliveryJobCreateWithoutPositionInput, Prisma.DeliveryJobUncheckedCreateWithoutPositionInput>
+  connectOrCreate?: Prisma.DeliveryJobCreateOrConnectWithoutPositionInput
+  connect?: Prisma.DeliveryJobWhereUniqueInput
+}
+
+export type DeliveryJobUpdateOneRequiredWithoutPositionNestedInput = {
+  create?: Prisma.XOR<Prisma.DeliveryJobCreateWithoutPositionInput, Prisma.DeliveryJobUncheckedCreateWithoutPositionInput>
+  connectOrCreate?: Prisma.DeliveryJobCreateOrConnectWithoutPositionInput
+  upsert?: Prisma.DeliveryJobUpsertWithoutPositionInput
+  connect?: Prisma.DeliveryJobWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.DeliveryJobUpdateToOneWithWhereWithoutPositionInput, Prisma.DeliveryJobUpdateWithoutPositionInput>, Prisma.DeliveryJobUncheckedUpdateWithoutPositionInput>
+}
+
 export type DeliveryJobCreateWithoutPartnerInput = {
   leg: $Enums.DeliveryLeg
   stage?: $Enums.JobStage
@@ -582,6 +608,7 @@ export type DeliveryJobCreateWithoutPartnerInput = {
   reason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  position?: Prisma.ActivePositionCreateNestedOneWithoutJobInput
   order: Prisma.OrderCreateNestedOneWithoutDeliveryJobsInput
 }
 
@@ -595,6 +622,7 @@ export type DeliveryJobUncheckedCreateWithoutPartnerInput = {
   reason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  position?: Prisma.ActivePositionUncheckedCreateNestedOneWithoutJobInput
 }
 
 export type DeliveryJobCreateOrConnectWithoutPartnerInput = {
@@ -647,6 +675,7 @@ export type DeliveryJobCreateWithoutOrderInput = {
   reason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  position?: Prisma.ActivePositionCreateNestedOneWithoutJobInput
   partner?: Prisma.UserCreateNestedOneWithoutAssignedJobsInput
 }
 
@@ -660,6 +689,7 @@ export type DeliveryJobUncheckedCreateWithoutOrderInput = {
   reason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  position?: Prisma.ActivePositionUncheckedCreateNestedOneWithoutJobInput
 }
 
 export type DeliveryJobCreateOrConnectWithoutOrderInput = {
@@ -688,6 +718,72 @@ export type DeliveryJobUpdateManyWithWhereWithoutOrderInput = {
   data: Prisma.XOR<Prisma.DeliveryJobUpdateManyMutationInput, Prisma.DeliveryJobUncheckedUpdateManyWithoutOrderInput>
 }
 
+export type DeliveryJobCreateWithoutPositionInput = {
+  leg: $Enums.DeliveryLeg
+  stage?: $Enums.JobStage
+  day: string
+  slot: string
+  reason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  order: Prisma.OrderCreateNestedOneWithoutDeliveryJobsInput
+  partner?: Prisma.UserCreateNestedOneWithoutAssignedJobsInput
+}
+
+export type DeliveryJobUncheckedCreateWithoutPositionInput = {
+  id?: number
+  orderId: number
+  leg: $Enums.DeliveryLeg
+  stage?: $Enums.JobStage
+  partnerId?: number | null
+  day: string
+  slot: string
+  reason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type DeliveryJobCreateOrConnectWithoutPositionInput = {
+  where: Prisma.DeliveryJobWhereUniqueInput
+  create: Prisma.XOR<Prisma.DeliveryJobCreateWithoutPositionInput, Prisma.DeliveryJobUncheckedCreateWithoutPositionInput>
+}
+
+export type DeliveryJobUpsertWithoutPositionInput = {
+  update: Prisma.XOR<Prisma.DeliveryJobUpdateWithoutPositionInput, Prisma.DeliveryJobUncheckedUpdateWithoutPositionInput>
+  create: Prisma.XOR<Prisma.DeliveryJobCreateWithoutPositionInput, Prisma.DeliveryJobUncheckedCreateWithoutPositionInput>
+  where?: Prisma.DeliveryJobWhereInput
+}
+
+export type DeliveryJobUpdateToOneWithWhereWithoutPositionInput = {
+  where?: Prisma.DeliveryJobWhereInput
+  data: Prisma.XOR<Prisma.DeliveryJobUpdateWithoutPositionInput, Prisma.DeliveryJobUncheckedUpdateWithoutPositionInput>
+}
+
+export type DeliveryJobUpdateWithoutPositionInput = {
+  leg?: Prisma.EnumDeliveryLegFieldUpdateOperationsInput | $Enums.DeliveryLeg
+  stage?: Prisma.EnumJobStageFieldUpdateOperationsInput | $Enums.JobStage
+  day?: Prisma.StringFieldUpdateOperationsInput | string
+  slot?: Prisma.StringFieldUpdateOperationsInput | string
+  reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  order?: Prisma.OrderUpdateOneRequiredWithoutDeliveryJobsNestedInput
+  partner?: Prisma.UserUpdateOneWithoutAssignedJobsNestedInput
+}
+
+export type DeliveryJobUncheckedUpdateWithoutPositionInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  orderId?: Prisma.IntFieldUpdateOperationsInput | number
+  leg?: Prisma.EnumDeliveryLegFieldUpdateOperationsInput | $Enums.DeliveryLeg
+  stage?: Prisma.EnumJobStageFieldUpdateOperationsInput | $Enums.JobStage
+  partnerId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  day?: Prisma.StringFieldUpdateOperationsInput | string
+  slot?: Prisma.StringFieldUpdateOperationsInput | string
+  reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
 export type DeliveryJobCreateManyPartnerInput = {
   id?: number
   orderId: number
@@ -708,6 +804,7 @@ export type DeliveryJobUpdateWithoutPartnerInput = {
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  position?: Prisma.ActivePositionUpdateOneWithoutJobNestedInput
   order?: Prisma.OrderUpdateOneRequiredWithoutDeliveryJobsNestedInput
 }
 
@@ -721,6 +818,7 @@ export type DeliveryJobUncheckedUpdateWithoutPartnerInput = {
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  position?: Prisma.ActivePositionUncheckedUpdateOneWithoutJobNestedInput
 }
 
 export type DeliveryJobUncheckedUpdateManyWithoutPartnerInput = {
@@ -755,6 +853,7 @@ export type DeliveryJobUpdateWithoutOrderInput = {
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  position?: Prisma.ActivePositionUpdateOneWithoutJobNestedInput
   partner?: Prisma.UserUpdateOneWithoutAssignedJobsNestedInput
 }
 
@@ -768,6 +867,7 @@ export type DeliveryJobUncheckedUpdateWithoutOrderInput = {
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  position?: Prisma.ActivePositionUncheckedUpdateOneWithoutJobNestedInput
 }
 
 export type DeliveryJobUncheckedUpdateManyWithoutOrderInput = {
@@ -795,6 +895,7 @@ export type DeliveryJobSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   reason?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  position?: boolean | Prisma.DeliveryJob$positionArgs<ExtArgs>
   order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>
   partner?: boolean | Prisma.DeliveryJob$partnerArgs<ExtArgs>
 }, ExtArgs["result"]["deliveryJob"]>
@@ -844,6 +945,7 @@ export type DeliveryJobSelectScalar = {
 
 export type DeliveryJobOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "orderId" | "leg" | "stage" | "partnerId" | "day" | "slot" | "reason" | "createdAt" | "updatedAt", ExtArgs["result"]["deliveryJob"]>
 export type DeliveryJobInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  position?: boolean | Prisma.DeliveryJob$positionArgs<ExtArgs>
   order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>
   partner?: boolean | Prisma.DeliveryJob$partnerArgs<ExtArgs>
 }
@@ -859,6 +961,7 @@ export type DeliveryJobIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.
 export type $DeliveryJobPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "DeliveryJob"
   objects: {
+    position: Prisma.$ActivePositionPayload<ExtArgs> | null
     order: Prisma.$OrderPayload<ExtArgs>
     partner: Prisma.$UserPayload<ExtArgs> | null
   }
@@ -1267,6 +1370,7 @@ readonly fields: DeliveryJobFieldRefs;
  */
 export interface Prisma__DeliveryJobClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  position<T extends Prisma.DeliveryJob$positionArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.DeliveryJob$positionArgs<ExtArgs>>): Prisma.Prisma__ActivePositionClient<runtime.Types.Result.GetResult<Prisma.$ActivePositionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   order<T extends Prisma.OrderDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrderDefaultArgs<ExtArgs>>): Prisma.Prisma__OrderClient<runtime.Types.Result.GetResult<Prisma.$OrderPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   partner<T extends Prisma.DeliveryJob$partnerArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.DeliveryJob$partnerArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
@@ -1706,6 +1810,25 @@ export type DeliveryJobDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.I
    * Limit how many DeliveryJobs to delete.
    */
   limit?: number
+}
+
+/**
+ * DeliveryJob.position
+ */
+export type DeliveryJob$positionArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ActivePosition
+   */
+  select?: Prisma.ActivePositionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ActivePosition
+   */
+  omit?: Prisma.ActivePositionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ActivePositionInclude<ExtArgs> | null
+  where?: Prisma.ActivePositionWhereInput
 }
 
 /**

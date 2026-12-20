@@ -104,3 +104,13 @@ export type GarmentCategory = Prisma.GarmentCategoryModel
  * 
  */
 export type DeliveryJob = Prisma.DeliveryJobModel
+/**
+ * Model PushJob
+ * 
+ */
+export type PushJob = Prisma.PushJobModel
+/**
+ * Model ActivePosition
+ * 
+ */
+export type ActivePosition = Prisma.ActivePositionModel

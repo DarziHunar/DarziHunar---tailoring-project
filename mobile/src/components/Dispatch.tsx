@@ -1,3 +1,4 @@
+import { DriverLocation, TrackDelivery } from './Tracking';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Platform,
@@ -341,7 +342,10 @@ export function OrderDelivery({
         <Text style={ui.meta}>A new proposal or cancellation is needed before work starts.</Text>
       )}
       {order.deliveryJobs?.map((j) => (
-        <JobHeader key={j.id} job={j} />
+        <View key={j.id}>
+          <JobHeader job={j} />
+          {user?.role === 'CUSTOMER' && live(j) && <TrackDelivery id={j.id} />}
+        </View>
       ))}
     </View>
   );
@@ -436,6 +440,7 @@ function PartnerCard({ job: j, load }: { job: Job; load: () => unknown }) {
       <Text style={ui.meta}>
         {j.shop} · {j.area}
       </Text>
+      {live(j) && j.stage !== 'ASSIGNED' && <DriverLocation id={j.id} />}
       {j.from && j.to && (
         <>
           <StopCard label="Collect" stop={j.from} />

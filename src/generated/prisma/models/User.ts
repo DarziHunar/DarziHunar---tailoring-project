@@ -277,7 +277,7 @@ export type UserWhereInput = {
   measurementProfiles?: Prisma.MeasurementProfileListRelationFilter
   reviewsGiven?: Prisma.ReviewListRelationFilter
   notifications?: Prisma.NotificationListRelationFilter
-  pushPreference?: Prisma.XOR<Prisma.PushPreferenceNullableScalarRelationFilter, Prisma.PushPreferenceWhereInput> | null
+  pushPreference?: Prisma.PushPreferenceListRelationFilter
   assignedJobs?: Prisma.DeliveryJobListRelationFilter
 }
 
@@ -299,7 +299,7 @@ export type UserOrderByWithRelationInput = {
   measurementProfiles?: Prisma.MeasurementProfileOrderByRelationAggregateInput
   reviewsGiven?: Prisma.ReviewOrderByRelationAggregateInput
   notifications?: Prisma.NotificationOrderByRelationAggregateInput
-  pushPreference?: Prisma.PushPreferenceOrderByWithRelationInput
+  pushPreference?: Prisma.PushPreferenceOrderByRelationAggregateInput
   assignedJobs?: Prisma.DeliveryJobOrderByRelationAggregateInput
 }
 
@@ -324,7 +324,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   measurementProfiles?: Prisma.MeasurementProfileListRelationFilter
   reviewsGiven?: Prisma.ReviewListRelationFilter
   notifications?: Prisma.NotificationListRelationFilter
-  pushPreference?: Prisma.XOR<Prisma.PushPreferenceNullableScalarRelationFilter, Prisma.PushPreferenceWhereInput> | null
+  pushPreference?: Prisma.PushPreferenceListRelationFilter
   assignedJobs?: Prisma.DeliveryJobListRelationFilter
 }, "id" | "email" | "phoneNumber" | "cognitoSub">
 
@@ -383,7 +383,7 @@ export type UserCreateInput = {
   measurementProfiles?: Prisma.MeasurementProfileCreateNestedManyWithoutUserInput
   reviewsGiven?: Prisma.ReviewCreateNestedManyWithoutCustomerInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
-  pushPreference?: Prisma.PushPreferenceCreateNestedOneWithoutUserInput
+  pushPreference?: Prisma.PushPreferenceCreateNestedManyWithoutUserInput
   assignedJobs?: Prisma.DeliveryJobCreateNestedManyWithoutPartnerInput
 }
 
@@ -405,7 +405,7 @@ export type UserUncheckedCreateInput = {
   measurementProfiles?: Prisma.MeasurementProfileUncheckedCreateNestedManyWithoutUserInput
   reviewsGiven?: Prisma.ReviewUncheckedCreateNestedManyWithoutCustomerInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
-  pushPreference?: Prisma.PushPreferenceUncheckedCreateNestedOneWithoutUserInput
+  pushPreference?: Prisma.PushPreferenceUncheckedCreateNestedManyWithoutUserInput
   assignedJobs?: Prisma.DeliveryJobUncheckedCreateNestedManyWithoutPartnerInput
 }
 
@@ -426,7 +426,7 @@ export type UserUpdateInput = {
   measurementProfiles?: Prisma.MeasurementProfileUpdateManyWithoutUserNestedInput
   reviewsGiven?: Prisma.ReviewUpdateManyWithoutCustomerNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
-  pushPreference?: Prisma.PushPreferenceUpdateOneWithoutUserNestedInput
+  pushPreference?: Prisma.PushPreferenceUpdateManyWithoutUserNestedInput
   assignedJobs?: Prisma.DeliveryJobUpdateManyWithoutPartnerNestedInput
 }
 
@@ -448,7 +448,7 @@ export type UserUncheckedUpdateInput = {
   measurementProfiles?: Prisma.MeasurementProfileUncheckedUpdateManyWithoutUserNestedInput
   reviewsGiven?: Prisma.ReviewUncheckedUpdateManyWithoutCustomerNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
-  pushPreference?: Prisma.PushPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  pushPreference?: Prisma.PushPreferenceUncheckedUpdateManyWithoutUserNestedInput
   assignedJobs?: Prisma.DeliveryJobUncheckedUpdateManyWithoutPartnerNestedInput
 }
 
@@ -703,7 +703,7 @@ export type UserCreateWithoutTailorInput = {
   measurementProfiles?: Prisma.MeasurementProfileCreateNestedManyWithoutUserInput
   reviewsGiven?: Prisma.ReviewCreateNestedManyWithoutCustomerInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
-  pushPreference?: Prisma.PushPreferenceCreateNestedOneWithoutUserInput
+  pushPreference?: Prisma.PushPreferenceCreateNestedManyWithoutUserInput
   assignedJobs?: Prisma.DeliveryJobCreateNestedManyWithoutPartnerInput
 }
 
@@ -724,7 +724,7 @@ export type UserUncheckedCreateWithoutTailorInput = {
   measurementProfiles?: Prisma.MeasurementProfileUncheckedCreateNestedManyWithoutUserInput
   reviewsGiven?: Prisma.ReviewUncheckedCreateNestedManyWithoutCustomerInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
-  pushPreference?: Prisma.PushPreferenceUncheckedCreateNestedOneWithoutUserInput
+  pushPreference?: Prisma.PushPreferenceUncheckedCreateNestedManyWithoutUserInput
   assignedJobs?: Prisma.DeliveryJobUncheckedCreateNestedManyWithoutPartnerInput
 }
 
@@ -760,7 +760,7 @@ export type UserUpdateWithoutTailorInput = {
   measurementProfiles?: Prisma.MeasurementProfileUpdateManyWithoutUserNestedInput
   reviewsGiven?: Prisma.ReviewUpdateManyWithoutCustomerNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
-  pushPreference?: Prisma.PushPreferenceUpdateOneWithoutUserNestedInput
+  pushPreference?: Prisma.PushPreferenceUpdateManyWithoutUserNestedInput
   assignedJobs?: Prisma.DeliveryJobUpdateManyWithoutPartnerNestedInput
 }
 
@@ -781,7 +781,7 @@ export type UserUncheckedUpdateWithoutTailorInput = {
   measurementProfiles?: Prisma.MeasurementProfileUncheckedUpdateManyWithoutUserNestedInput
   reviewsGiven?: Prisma.ReviewUncheckedUpdateManyWithoutCustomerNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
-  pushPreference?: Prisma.PushPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  pushPreference?: Prisma.PushPreferenceUncheckedUpdateManyWithoutUserNestedInput
   assignedJobs?: Prisma.DeliveryJobUncheckedUpdateManyWithoutPartnerNestedInput
 }
 
@@ -801,7 +801,7 @@ export type UserCreateWithoutOrdersInput = {
   measurementProfiles?: Prisma.MeasurementProfileCreateNestedManyWithoutUserInput
   reviewsGiven?: Prisma.ReviewCreateNestedManyWithoutCustomerInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
-  pushPreference?: Prisma.PushPreferenceCreateNestedOneWithoutUserInput
+  pushPreference?: Prisma.PushPreferenceCreateNestedManyWithoutUserInput
   assignedJobs?: Prisma.DeliveryJobCreateNestedManyWithoutPartnerInput
 }
 
@@ -822,7 +822,7 @@ export type UserUncheckedCreateWithoutOrdersInput = {
   measurementProfiles?: Prisma.MeasurementProfileUncheckedCreateNestedManyWithoutUserInput
   reviewsGiven?: Prisma.ReviewUncheckedCreateNestedManyWithoutCustomerInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
-  pushPreference?: Prisma.PushPreferenceUncheckedCreateNestedOneWithoutUserInput
+  pushPreference?: Prisma.PushPreferenceUncheckedCreateNestedManyWithoutUserInput
   assignedJobs?: Prisma.DeliveryJobUncheckedCreateNestedManyWithoutPartnerInput
 }
 
@@ -858,7 +858,7 @@ export type UserUpdateWithoutOrdersInput = {
   measurementProfiles?: Prisma.MeasurementProfileUpdateManyWithoutUserNestedInput
   reviewsGiven?: Prisma.ReviewUpdateManyWithoutCustomerNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
-  pushPreference?: Prisma.PushPreferenceUpdateOneWithoutUserNestedInput
+  pushPreference?: Prisma.PushPreferenceUpdateManyWithoutUserNestedInput
   assignedJobs?: Prisma.DeliveryJobUpdateManyWithoutPartnerNestedInput
 }
 
@@ -879,7 +879,7 @@ export type UserUncheckedUpdateWithoutOrdersInput = {
   measurementProfiles?: Prisma.MeasurementProfileUncheckedUpdateManyWithoutUserNestedInput
   reviewsGiven?: Prisma.ReviewUncheckedUpdateManyWithoutCustomerNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
-  pushPreference?: Prisma.PushPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  pushPreference?: Prisma.PushPreferenceUncheckedUpdateManyWithoutUserNestedInput
   assignedJobs?: Prisma.DeliveryJobUncheckedUpdateManyWithoutPartnerNestedInput
 }
 
@@ -899,7 +899,7 @@ export type UserCreateWithoutMeasurementProfilesInput = {
   orders?: Prisma.OrderCreateNestedManyWithoutCustomerInput
   reviewsGiven?: Prisma.ReviewCreateNestedManyWithoutCustomerInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
-  pushPreference?: Prisma.PushPreferenceCreateNestedOneWithoutUserInput
+  pushPreference?: Prisma.PushPreferenceCreateNestedManyWithoutUserInput
   assignedJobs?: Prisma.DeliveryJobCreateNestedManyWithoutPartnerInput
 }
 
@@ -920,7 +920,7 @@ export type UserUncheckedCreateWithoutMeasurementProfilesInput = {
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutCustomerInput
   reviewsGiven?: Prisma.ReviewUncheckedCreateNestedManyWithoutCustomerInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
-  pushPreference?: Prisma.PushPreferenceUncheckedCreateNestedOneWithoutUserInput
+  pushPreference?: Prisma.PushPreferenceUncheckedCreateNestedManyWithoutUserInput
   assignedJobs?: Prisma.DeliveryJobUncheckedCreateNestedManyWithoutPartnerInput
 }
 
@@ -956,7 +956,7 @@ export type UserUpdateWithoutMeasurementProfilesInput = {
   orders?: Prisma.OrderUpdateManyWithoutCustomerNestedInput
   reviewsGiven?: Prisma.ReviewUpdateManyWithoutCustomerNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
-  pushPreference?: Prisma.PushPreferenceUpdateOneWithoutUserNestedInput
+  pushPreference?: Prisma.PushPreferenceUpdateManyWithoutUserNestedInput
   assignedJobs?: Prisma.DeliveryJobUpdateManyWithoutPartnerNestedInput
 }
 
@@ -977,7 +977,7 @@ export type UserUncheckedUpdateWithoutMeasurementProfilesInput = {
   orders?: Prisma.OrderUncheckedUpdateManyWithoutCustomerNestedInput
   reviewsGiven?: Prisma.ReviewUncheckedUpdateManyWithoutCustomerNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
-  pushPreference?: Prisma.PushPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  pushPreference?: Prisma.PushPreferenceUncheckedUpdateManyWithoutUserNestedInput
   assignedJobs?: Prisma.DeliveryJobUncheckedUpdateManyWithoutPartnerNestedInput
 }
 
@@ -997,7 +997,7 @@ export type UserCreateWithoutReviewsGivenInput = {
   orders?: Prisma.OrderCreateNestedManyWithoutCustomerInput
   measurementProfiles?: Prisma.MeasurementProfileCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
-  pushPreference?: Prisma.PushPreferenceCreateNestedOneWithoutUserInput
+  pushPreference?: Prisma.PushPreferenceCreateNestedManyWithoutUserInput
   assignedJobs?: Prisma.DeliveryJobCreateNestedManyWithoutPartnerInput
 }
 
@@ -1018,7 +1018,7 @@ export type UserUncheckedCreateWithoutReviewsGivenInput = {
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutCustomerInput
   measurementProfiles?: Prisma.MeasurementProfileUncheckedCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
-  pushPreference?: Prisma.PushPreferenceUncheckedCreateNestedOneWithoutUserInput
+  pushPreference?: Prisma.PushPreferenceUncheckedCreateNestedManyWithoutUserInput
   assignedJobs?: Prisma.DeliveryJobUncheckedCreateNestedManyWithoutPartnerInput
 }
 
@@ -1054,7 +1054,7 @@ export type UserUpdateWithoutReviewsGivenInput = {
   orders?: Prisma.OrderUpdateManyWithoutCustomerNestedInput
   measurementProfiles?: Prisma.MeasurementProfileUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
-  pushPreference?: Prisma.PushPreferenceUpdateOneWithoutUserNestedInput
+  pushPreference?: Prisma.PushPreferenceUpdateManyWithoutUserNestedInput
   assignedJobs?: Prisma.DeliveryJobUpdateManyWithoutPartnerNestedInput
 }
 
@@ -1075,7 +1075,7 @@ export type UserUncheckedUpdateWithoutReviewsGivenInput = {
   orders?: Prisma.OrderUncheckedUpdateManyWithoutCustomerNestedInput
   measurementProfiles?: Prisma.MeasurementProfileUncheckedUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
-  pushPreference?: Prisma.PushPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  pushPreference?: Prisma.PushPreferenceUncheckedUpdateManyWithoutUserNestedInput
   assignedJobs?: Prisma.DeliveryJobUncheckedUpdateManyWithoutPartnerNestedInput
 }
 
@@ -1095,7 +1095,7 @@ export type UserCreateWithoutNotificationsInput = {
   orders?: Prisma.OrderCreateNestedManyWithoutCustomerInput
   measurementProfiles?: Prisma.MeasurementProfileCreateNestedManyWithoutUserInput
   reviewsGiven?: Prisma.ReviewCreateNestedManyWithoutCustomerInput
-  pushPreference?: Prisma.PushPreferenceCreateNestedOneWithoutUserInput
+  pushPreference?: Prisma.PushPreferenceCreateNestedManyWithoutUserInput
   assignedJobs?: Prisma.DeliveryJobCreateNestedManyWithoutPartnerInput
 }
 
@@ -1116,7 +1116,7 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutCustomerInput
   measurementProfiles?: Prisma.MeasurementProfileUncheckedCreateNestedManyWithoutUserInput
   reviewsGiven?: Prisma.ReviewUncheckedCreateNestedManyWithoutCustomerInput
-  pushPreference?: Prisma.PushPreferenceUncheckedCreateNestedOneWithoutUserInput
+  pushPreference?: Prisma.PushPreferenceUncheckedCreateNestedManyWithoutUserInput
   assignedJobs?: Prisma.DeliveryJobUncheckedCreateNestedManyWithoutPartnerInput
 }
 
@@ -1152,7 +1152,7 @@ export type UserUpdateWithoutNotificationsInput = {
   orders?: Prisma.OrderUpdateManyWithoutCustomerNestedInput
   measurementProfiles?: Prisma.MeasurementProfileUpdateManyWithoutUserNestedInput
   reviewsGiven?: Prisma.ReviewUpdateManyWithoutCustomerNestedInput
-  pushPreference?: Prisma.PushPreferenceUpdateOneWithoutUserNestedInput
+  pushPreference?: Prisma.PushPreferenceUpdateManyWithoutUserNestedInput
   assignedJobs?: Prisma.DeliveryJobUpdateManyWithoutPartnerNestedInput
 }
 
@@ -1173,7 +1173,7 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   orders?: Prisma.OrderUncheckedUpdateManyWithoutCustomerNestedInput
   measurementProfiles?: Prisma.MeasurementProfileUncheckedUpdateManyWithoutUserNestedInput
   reviewsGiven?: Prisma.ReviewUncheckedUpdateManyWithoutCustomerNestedInput
-  pushPreference?: Prisma.PushPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  pushPreference?: Prisma.PushPreferenceUncheckedUpdateManyWithoutUserNestedInput
   assignedJobs?: Prisma.DeliveryJobUncheckedUpdateManyWithoutPartnerNestedInput
 }
 
@@ -1292,7 +1292,7 @@ export type UserCreateWithoutAssignedJobsInput = {
   measurementProfiles?: Prisma.MeasurementProfileCreateNestedManyWithoutUserInput
   reviewsGiven?: Prisma.ReviewCreateNestedManyWithoutCustomerInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
-  pushPreference?: Prisma.PushPreferenceCreateNestedOneWithoutUserInput
+  pushPreference?: Prisma.PushPreferenceCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAssignedJobsInput = {
@@ -1313,7 +1313,7 @@ export type UserUncheckedCreateWithoutAssignedJobsInput = {
   measurementProfiles?: Prisma.MeasurementProfileUncheckedCreateNestedManyWithoutUserInput
   reviewsGiven?: Prisma.ReviewUncheckedCreateNestedManyWithoutCustomerInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
-  pushPreference?: Prisma.PushPreferenceUncheckedCreateNestedOneWithoutUserInput
+  pushPreference?: Prisma.PushPreferenceUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAssignedJobsInput = {
@@ -1349,7 +1349,7 @@ export type UserUpdateWithoutAssignedJobsInput = {
   measurementProfiles?: Prisma.MeasurementProfileUpdateManyWithoutUserNestedInput
   reviewsGiven?: Prisma.ReviewUpdateManyWithoutCustomerNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
-  pushPreference?: Prisma.PushPreferenceUpdateOneWithoutUserNestedInput
+  pushPreference?: Prisma.PushPreferenceUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAssignedJobsInput = {
@@ -1370,7 +1370,7 @@ export type UserUncheckedUpdateWithoutAssignedJobsInput = {
   measurementProfiles?: Prisma.MeasurementProfileUncheckedUpdateManyWithoutUserNestedInput
   reviewsGiven?: Prisma.ReviewUncheckedUpdateManyWithoutCustomerNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
-  pushPreference?: Prisma.PushPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  pushPreference?: Prisma.PushPreferenceUncheckedUpdateManyWithoutUserNestedInput
 }
 
 
@@ -1383,6 +1383,7 @@ export type UserCountOutputType = {
   measurementProfiles: number
   reviewsGiven: number
   notifications: number
+  pushPreference: number
   assignedJobs: number
 }
 
@@ -1391,6 +1392,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   measurementProfiles?: boolean | UserCountOutputTypeCountMeasurementProfilesArgs
   reviewsGiven?: boolean | UserCountOutputTypeCountReviewsGivenArgs
   notifications?: boolean | UserCountOutputTypeCountNotificationsArgs
+  pushPreference?: boolean | UserCountOutputTypeCountPushPreferenceArgs
   assignedJobs?: boolean | UserCountOutputTypeCountAssignedJobsArgs
 }
 
@@ -1430,6 +1432,13 @@ export type UserCountOutputTypeCountReviewsGivenArgs<ExtArgs extends runtime.Typ
  */
 export type UserCountOutputTypeCountNotificationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.NotificationWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountPushPreferenceArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PushPreferenceWhereInput
 }
 
 /**
@@ -1530,7 +1539,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     measurementProfiles: Prisma.$MeasurementProfilePayload<ExtArgs>[]
     reviewsGiven: Prisma.$ReviewPayload<ExtArgs>[]
     notifications: Prisma.$NotificationPayload<ExtArgs>[]
-    pushPreference: Prisma.$PushPreferencePayload<ExtArgs> | null
+    pushPreference: Prisma.$PushPreferencePayload<ExtArgs>[]
     assignedJobs: Prisma.$DeliveryJobPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -1945,7 +1954,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   measurementProfiles<T extends Prisma.User$measurementProfilesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$measurementProfilesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MeasurementProfilePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   reviewsGiven<T extends Prisma.User$reviewsGivenArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$reviewsGivenArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReviewPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   notifications<T extends Prisma.User$notificationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$notificationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$NotificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  pushPreference<T extends Prisma.User$pushPreferenceArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$pushPreferenceArgs<ExtArgs>>): Prisma.Prisma__PushPreferenceClient<runtime.Types.Result.GetResult<Prisma.$PushPreferencePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  pushPreference<T extends Prisma.User$pushPreferenceArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$pushPreferenceArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PushPreferencePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   assignedJobs<T extends Prisma.User$assignedJobsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$assignedJobsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DeliveryJobPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -2512,6 +2521,11 @@ export type User$pushPreferenceArgs<ExtArgs extends runtime.Types.Extensions.Int
    */
   include?: Prisma.PushPreferenceInclude<ExtArgs> | null
   where?: Prisma.PushPreferenceWhereInput
+  orderBy?: Prisma.PushPreferenceOrderByWithRelationInput | Prisma.PushPreferenceOrderByWithRelationInput[]
+  cursor?: Prisma.PushPreferenceWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PushPreferenceScalarFieldEnum | Prisma.PushPreferenceScalarFieldEnum[]
 }
 
 /**

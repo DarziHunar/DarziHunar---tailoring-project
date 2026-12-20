@@ -409,7 +409,9 @@ export const ModelName = {
   Coupon: 'Coupon',
   PushPreference: 'PushPreference',
   GarmentCategory: 'GarmentCategory',
-  DeliveryJob: 'DeliveryJob'
+  DeliveryJob: 'DeliveryJob',
+  PushJob: 'PushJob',
+  ActivePosition: 'ActivePosition'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -425,7 +427,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "tailor" | "portfolioImage" | "order" | "orderItem" | "measurementProfile" | "payment" | "review" | "notification" | "coupon" | "pushPreference" | "garmentCategory" | "deliveryJob"
+    modelProps: "user" | "tailor" | "portfolioImage" | "order" | "orderItem" | "measurementProfile" | "payment" | "review" | "notification" | "coupon" | "pushPreference" | "garmentCategory" | "deliveryJob" | "pushJob" | "activePosition"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1391,6 +1393,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    PushJob: {
+      payload: Prisma.$PushJobPayload<ExtArgs>
+      fields: Prisma.PushJobFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PushJobFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PushJobPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PushJobFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PushJobPayload>
+        }
+        findFirst: {
+          args: Prisma.PushJobFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PushJobPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PushJobFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PushJobPayload>
+        }
+        findMany: {
+          args: Prisma.PushJobFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PushJobPayload>[]
+        }
+        create: {
+          args: Prisma.PushJobCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PushJobPayload>
+        }
+        createMany: {
+          args: Prisma.PushJobCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.PushJobCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PushJobPayload>[]
+        }
+        delete: {
+          args: Prisma.PushJobDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PushJobPayload>
+        }
+        update: {
+          args: Prisma.PushJobUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PushJobPayload>
+        }
+        deleteMany: {
+          args: Prisma.PushJobDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PushJobUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PushJobUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PushJobPayload>[]
+        }
+        upsert: {
+          args: Prisma.PushJobUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PushJobPayload>
+        }
+        aggregate: {
+          args: Prisma.PushJobAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePushJob>
+        }
+        groupBy: {
+          args: Prisma.PushJobGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PushJobGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PushJobCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PushJobCountAggregateOutputType> | number
+        }
+      }
+    }
+    ActivePosition: {
+      payload: Prisma.$ActivePositionPayload<ExtArgs>
+      fields: Prisma.ActivePositionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ActivePositionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivePositionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ActivePositionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivePositionPayload>
+        }
+        findFirst: {
+          args: Prisma.ActivePositionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivePositionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ActivePositionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivePositionPayload>
+        }
+        findMany: {
+          args: Prisma.ActivePositionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivePositionPayload>[]
+        }
+        create: {
+          args: Prisma.ActivePositionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivePositionPayload>
+        }
+        createMany: {
+          args: Prisma.ActivePositionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ActivePositionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivePositionPayload>[]
+        }
+        delete: {
+          args: Prisma.ActivePositionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivePositionPayload>
+        }
+        update: {
+          args: Prisma.ActivePositionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivePositionPayload>
+        }
+        deleteMany: {
+          args: Prisma.ActivePositionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ActivePositionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ActivePositionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivePositionPayload>[]
+        }
+        upsert: {
+          args: Prisma.ActivePositionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivePositionPayload>
+        }
+        aggregate: {
+          args: Prisma.ActivePositionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateActivePosition>
+        }
+        groupBy: {
+          args: Prisma.ActivePositionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ActivePositionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ActivePositionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ActivePositionCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1618,6 +1768,7 @@ export type CouponScalarFieldEnum = (typeof CouponScalarFieldEnum)[keyof typeof 
 
 
 export const PushPreferenceScalarFieldEnum = {
+  id: 'id',
   userId: 'userId',
   token: 'token',
   enabledAt: 'enabledAt'
@@ -1649,6 +1800,32 @@ export const DeliveryJobScalarFieldEnum = {
 } as const
 
 export type DeliveryJobScalarFieldEnum = (typeof DeliveryJobScalarFieldEnum)[keyof typeof DeliveryJobScalarFieldEnum]
+
+
+export const PushJobScalarFieldEnum = {
+  id: 'id',
+  notificationId: 'notificationId',
+  deviceId: 'deviceId',
+  pushAttempts: 'pushAttempts',
+  pushNext: 'pushNext',
+  pushTicket: 'pushTicket',
+  pushError: 'pushError',
+  pushHandled: 'pushHandled'
+} as const
+
+export type PushJobScalarFieldEnum = (typeof PushJobScalarFieldEnum)[keyof typeof PushJobScalarFieldEnum]
+
+
+export const ActivePositionScalarFieldEnum = {
+  jobId: 'jobId',
+  latitude: 'latitude',
+  longitude: 'longitude',
+  accuracy: 'accuracy',
+  measuredAt: 'measuredAt',
+  receivedAt: 'receivedAt'
+} as const
+
+export type ActivePositionScalarFieldEnum = (typeof ActivePositionScalarFieldEnum)[keyof typeof ActivePositionScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -2057,6 +2234,8 @@ export type GlobalOmitConfig = {
   pushPreference?: Prisma.PushPreferenceOmit
   garmentCategory?: Prisma.GarmentCategoryOmit
   deliveryJob?: Prisma.DeliveryJobOmit
+  pushJob?: Prisma.PushJobOmit
+  activePosition?: Prisma.ActivePositionOmit
 }
 
 /* Types for Logging */

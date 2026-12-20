@@ -1,6 +1,15 @@
 import { FilterBar, Fold } from '../components/Atelier';
 import Icon from '@expo/vector-icons/MaterialCommunityIcons';
-import { Platform, ActivityIndicator, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
+import {
+  AppState,
+  Platform,
+  ActivityIndicator,
+  Pressable,
+  RefreshControl,
+  ScrollView,
+  Text,
+  View,
+} from 'react-native';
 import { addNotificationReceivedListener } from 'expo-notifications';
 import Reveal from '../components/Reveal';
 import { PushOptions } from '../components/PushOptions';
@@ -12,14 +21,17 @@ import { Alert } from '../utils/appAlert';
 import { C } from '../theme/colors';
 
 const group = (type: string) =>
-  /PAYMENT|REFUND/.test(type)
-    ? 'Payments'
-    : /ORDER|QUOTE|SUPPORT|DELIVERY/.test(type)
-      ? 'Orders'
-      : /REVIEW/.test(type)
-        ? 'Reviews'
-        : 'Updates';
+  /^ADMIN_/.test(type)
+    ? 'Operations'
+    : /PAYMENT|REFUND/.test(type)
+      ? 'Payments'
+      : /ORDER|QUOTE|SUPPORT|DELIVERY/.test(type)
+        ? 'Orders'
+        : /REVIEW/.test(type)
+          ? 'Reviews'
+          : 'Updates';
 const icons = {
+  Operations: 'briefcase-outline',
   Orders: 'shopping-outline',
   Reviews: 'star-outline',
   Payments: 'wallet-outline',
@@ -32,10 +44,11 @@ const dateLabel = (value: string) => {
 };
 
 export default function NotificationsPage({ onBack, onItem }: Props) {
-  const { accessToken } = useAuth();
+  const { accessToken, user } = useAuth();
   const [query, search] = useState(''),
     [section, choose] = useState('All');
   const [problem, report] = useState(false);
+  const [unread, count] = useState(0);
   const [items, setItems] = useState<AppNotification[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -45,7 +58,12 @@ export default function NotificationsPage({ onBack, onItem }: Props) {
     if (!accessToken || busy.current) return;
     busy.current = true;
     try {
-      setItems(await notificationsService.list(accessToken));
+      const [rows, total] = await Promise.all([
+        notificationsService.list(accessToken),
+        notificationsService.unread(accessToken),
+      ]);
+      setItems(rows);
+      count(total.count ?? rows.filter((r) => !r.readAt).length);
       report(false);
     } catch (error) {
       report(true);
@@ -69,12 +87,19 @@ export default function NotificationsPage({ onBack, onItem }: Props) {
     const subscription = addNotificationReceivedListener(() => {
       void load();
     });
-    return () => subscription.remove();
+    const foreground = AppState.addEventListener('change', (s) => {
+      if (s === 'active') void load();
+    });
+    return () => {
+      foreground.remove();
+      subscription.remove();
+    };
   }, [load]);
   const markRead = async (item: AppNotification) => {
     if (!accessToken || item.readAt) return;
     try {
       await notificationsService.markRead(item.id, accessToken);
+      count((n) => Math.max(0, n - 1));
       setItems((current) =>
         current.map((entry) =>
           entry.id === item.id ? { ...entry, readAt: new Date().toISOString() } : entry,
@@ -93,6 +118,7 @@ export default function NotificationsPage({ onBack, onItem }: Props) {
     busy.current = true;
     try {
       await notificationsService.markAllRead(accessToken);
+      count(0);
       setItems((current) =>
         current.map((entry) => ({ ...entry, readAt: entry.readAt || new Date().toISOString() })),
       );
@@ -101,10 +127,11 @@ export default function NotificationsPage({ onBack, onItem }: Props) {
         'Could not update notifications',
         error instanceof Error ? error.message : 'Please try again.',
       );
+    } finally {
+      busy.current = false;
+      setRefreshing(false);
     }
   };
-
-  const unread = items.filter((item) => !item.readAt).length;
   const visible = items.filter(
     (n) =>
       (section === 'All' || (section === 'Unread' ? !n.readAt : section === group(n.type))) &&
@@ -152,7 +179,14 @@ export default function NotificationsPage({ onBack, onItem }: Props) {
           query={query}
           search={search}
           hint="Search your inbox"
-          options={['Unread', 'Orders', 'Payments', 'Reviews', 'Updates']}
+          options={[
+            'Unread',
+            ...(user?.role === 'ADMIN' ? ['Operations'] : []),
+            'Orders',
+            'Payments',
+            'Reviews',
+            'Updates',
+          ]}
           active={section}
           choose={choose}
         />

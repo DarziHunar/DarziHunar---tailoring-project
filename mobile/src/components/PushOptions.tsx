@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Platform, Text, View } from 'react-native';
 import { apiRequest } from '../services/api';
-import { disablePush, enablePush, pushPath, type PushState } from '../services/devicePush';
+import { registeredHere, disablePush, enablePush, pushPath, type PushState } from '../services/devicePush';
 import { Button } from './OrderTools';
 import { C } from '../theme/colors';
 const messages = {
@@ -19,8 +19,9 @@ export function PushOptions({ token }: { token: string }) {
     let live = true;
     if (Platform.OS !== 'web')
       apiRequest<Settings>(pushPath, { token })
-        .then((s) => {
-          if (live) set(s);
+        .then(async (s) => {
+          const here = await registeredHere();
+          if (live) set({ ...s, enabled: s.enabled && here });
         })
         .catch(() => {
           if (live) set(null);
@@ -38,7 +39,7 @@ export function PushOptions({ token }: { token: string }) {
         {!state.available
           ? 'Phone alerts are paused by the server. Your inbox is still active.'
           : state.enabled
-            ? 'One device is registered. You can move alerts to this phone.'
+            ? 'Alerts are enabled here. Other registered devices stay connected.'
             : 'Enable alerts for orders, payments and refunds.'}
       </Text>
       {!state.available && <Button title="Check delivery again" run={() => retry(attempt + 1)} />}
@@ -50,7 +51,7 @@ export function PushOptions({ token }: { token: string }) {
       )}
       {state.available && state.enabled && (
         <Button
-          title="Send a test to the registered phone"
+          title="Test all registered devices"
           run={async () => {
             await apiRequest(pushPath + '/test', { token, method: 'POST' });
             retry((value) => value + 1);
@@ -68,7 +69,7 @@ export function PushOptions({ token }: { token: string }) {
       )}
       {state.enabled && (
         <Button
-          title="Turn off account push alerts"
+          title="Turn off alerts on this phone"
           run={async () => {
             await disablePush(token);
             set({ ...state, enabled: false });

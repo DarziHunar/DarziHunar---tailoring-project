@@ -1,3 +1,4 @@
+import { welcome } from '../notifications/events';
 import { CognitoLoginDto } from './dto/cognito-login.dto';
 import {
   BadRequestException,
@@ -45,8 +46,8 @@ export class AuthService {
           data: {
             userId: created.id,
             shopName: dto.shopName?.trim() || `${dto.fullName.trim()}'s Studio`,
-            categories: [],
-            audiences: [],
+            categories: dto.categories ?? [],
+            audiences: dto.audiences ?? [],
             experienceYears: dto.experience ?? null,
             specialization: dto.specialization?.trim() || null,
             startingPrice: 0,
@@ -54,6 +55,7 @@ export class AuthService {
           },
         });
       }
+      await welcome(tx, created);
       return created;
     });
     const accessToken = await this.issueApiToken(user);
@@ -184,8 +186,8 @@ export class AuthService {
             update: {},
             create: {
               userId: user.id,
-              categories: [],
-              audiences: [],
+              categories: existing ? [] : (dto.categories ?? []),
+              audiences: existing ? [] : (dto.audiences ?? []),
               shopName: existing
                 ? (user.fullName || user.email.split('@')[0]) + "'s Studio"
                 : dto.shopName!.trim(),
@@ -195,6 +197,7 @@ export class AuthService {
             },
           });
         }
+        if (!existing) await welcome(tx, user);
         return {
           message: 'Google sign-in successful',
           accessToken: await this.issueApiToken(user),

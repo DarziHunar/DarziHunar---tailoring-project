@@ -63,7 +63,9 @@ export const ModelName = {
   Coupon: 'Coupon',
   PushPreference: 'PushPreference',
   GarmentCategory: 'GarmentCategory',
-  DeliveryJob: 'DeliveryJob'
+  DeliveryJob: 'DeliveryJob',
+  PushJob: 'PushJob',
+  ActivePosition: 'ActivePosition'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -270,6 +272,7 @@ export type CouponScalarFieldEnum = (typeof CouponScalarFieldEnum)[keyof typeof 
 
 
 export const PushPreferenceScalarFieldEnum = {
+  id: 'id',
   userId: 'userId',
   token: 'token',
   enabledAt: 'enabledAt'
@@ -301,6 +304,32 @@ export const DeliveryJobScalarFieldEnum = {
 } as const
 
 export type DeliveryJobScalarFieldEnum = (typeof DeliveryJobScalarFieldEnum)[keyof typeof DeliveryJobScalarFieldEnum]
+
+
+export const PushJobScalarFieldEnum = {
+  id: 'id',
+  notificationId: 'notificationId',
+  deviceId: 'deviceId',
+  pushAttempts: 'pushAttempts',
+  pushNext: 'pushNext',
+  pushTicket: 'pushTicket',
+  pushError: 'pushError',
+  pushHandled: 'pushHandled'
+} as const
+
+export type PushJobScalarFieldEnum = (typeof PushJobScalarFieldEnum)[keyof typeof PushJobScalarFieldEnum]
+
+
+export const ActivePositionScalarFieldEnum = {
+  jobId: 'jobId',
+  latitude: 'latitude',
+  longitude: 'longitude',
+  accuracy: 'accuracy',
+  measuredAt: 'measuredAt',
+  receivedAt: 'receivedAt'
+} as const
+
+export type ActivePositionScalarFieldEnum = (typeof ActivePositionScalarFieldEnum)[keyof typeof ActivePositionScalarFieldEnum]
 
 
 export const SortOrder = {

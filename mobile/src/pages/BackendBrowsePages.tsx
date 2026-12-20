@@ -263,6 +263,11 @@ export function BackendAllTailorsPage({
             </View>
             <View style={{ flex: 1 }}>
               <Text style={{ color: C.text, fontSize: 15, fontWeight: '900' }}>{tailor.shopName}</Text>
+              <Text style={{ color: C.muted, marginTop: 5 }}>
+                {[tailor.audiences?.join(' · '), tailor.categories?.join(', '), tailor.specialization]
+                  .filter(Boolean)
+                  .join('\n')}
+              </Text>
               {!!tailor.user?.fullName && (
                 <Text style={{ color: C.muted, fontSize: 11, marginTop: 3 }}>By {tailor.user.fullName}</Text>
               )}
@@ -352,6 +357,11 @@ export function BackendTailorsPage({
             </View>
             <View style={{ flex: 1 }}>
               <Text style={{ color: C.text, fontSize: 15, fontWeight: '900' }}>{tailor.shopName}</Text>
+              <Text style={{ color: C.muted, marginTop: 5 }}>
+                {[tailor.audiences?.join(' · '), tailor.categories?.join(', '), tailor.specialization]
+                  .filter(Boolean)
+                  .join('\n')}
+              </Text>
               {!!tailor.user?.fullName && (
                 <Text style={{ color: C.muted, fontSize: 11, marginTop: 3 }}>By {tailor.user.fullName}</Text>
               )}
@@ -471,8 +481,10 @@ export function BackendTailorDetailPage({
         </>
       )}
       <Text style={{ color: C.text, fontSize: 18, fontWeight: '900', marginTop: 20, marginBottom: 9 }}>
-        Services
+        Customer audience
       </Text>
+      <Text style={{ color: C.muted }}>{details.audiences?.join(' · ') || 'Ask the shop'}</Text>
+      <Text style={{ color: C.text, fontSize: 18, fontWeight: '900', marginVertical: 9 }}>Services</Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         {(details.categories || []).map((item) => (
           <View

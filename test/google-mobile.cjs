@@ -24,7 +24,7 @@ const mocks = {
     setItemAsync: async (k, v) => values.set(k, v),
     deleteItemAsync: async (k) => values.delete(k),
   },
-  '../services/devicePush': { watchPush() {}, disablePush: async () => {} },
+  '../services/devicePush': { watchPush() {}, onboardPush: async () => {}, disablePush: async () => {} },
   'expo-web-browser': { maybeCompleteAuthSession() {} },
 };
 function compile(path) {

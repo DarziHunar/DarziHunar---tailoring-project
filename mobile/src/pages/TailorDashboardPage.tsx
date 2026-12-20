@@ -392,9 +392,6 @@ export default function TailorDashboardPage({
                   </Text>
                 </View>
               </View>
-              {!!profile.specialization && (
-                <Text style={{ color: C.muted, marginTop: 6 }}>{profile.specialization}</Text>
-              )}
               <Text style={{ color: C.muted, marginTop: 8, fontSize: 12 }}>
                 ★ {Number(profile.rating || 0).toFixed(1)} ·{' '}
                 {profile.verified ? 'Verified tailor' : 'Verification pending'}
@@ -415,7 +412,7 @@ export default function TailorDashboardPage({
               }}
             >
               <Text style={{ color: C.wine, fontWeight: '900' }}>
-                Customer groups · {visibleAudiences.length} of 4
+                01 Customer audience · {visibleAudiences.length} of 4
               </Text>
               {!!visibleAudiences.length && (
                 <Pressable onPress={onBusinessProfile} style={{ paddingVertical: 10 }}>
@@ -462,6 +459,10 @@ export default function TailorDashboardPage({
                   </View>
                 )}
               </View>
+              <Text style={{ color: C.wine, marginTop: 14, fontWeight: '700' }}>02 Services</Text>
+              <Text style={{ color: C.text }}>{profile.categories?.join(', ') || 'Add your services'}</Text>
+              <Text style={{ color: C.wine, marginTop: 14, fontWeight: '700' }}>03 Specialization</Text>
+              <Text style={{ color: C.text }}>{profile.specialization || 'Not specified'}</Text>
               <View
                 style={{
                   marginTop: 12,

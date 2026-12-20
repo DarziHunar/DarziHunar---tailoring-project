@@ -179,10 +179,14 @@ export function bodyModel(
     0,
   ]);
   const head = parts[1].rings;
+  // Soften the transition from the chin to the cheek and narrow the temples.
+  head.splice(2, 0, [head[1][0] * 0.52 + head[2][0] * 0.48, 0.03 * h, 0.043 * h, 0, 0.022 * h]);
+  head[5][1] *= 0.975;
   head[2][1] *= 0.94;
   head[3][1] *= 0.96;
   head[4][2] *= 1.045;
 
+  const thumbs: Ring[][] = [];
   for (const s of [-1, 1]) {
     const x = s * Math.max(shoulder * 0.94, rib + 0.48 * b),
       hand = s * Math.max(Math.abs(x) + 0.054 * h, hip + 2.2 * w, waist + 1.5 * b);
@@ -221,6 +225,13 @@ export function bodyModel(
       rows[rows.length - 1] = [shoulderY + 0.012 * h, b * 0.42, b * 0.52, x * 0.89, 0];
       add(rows, true, 'sleeve');
     }
+    // Separate tapered thumb offset from the palm, mirrored on each side.
+    thumbs.push([
+      [y - 0.069 * h, 0.12 * w, 0.15 * w, hand - s * 1.12 * w, 0.038 * h],
+      [y - 0.059 * h, 0.32 * w, 0.39 * w, hand - s * 1.06 * w, 0.037 * h],
+      [y - 0.042 * h, 0.45 * w, 0.56 * w, hand - s * 0.79 * w, 0.032 * h],
+      [y - 0.021 * h, 0.24 * w, 0.4 * w, hand - s * 0.54 * w, 0.024 * h],
+    ]);
     const a = s * Math.max(thigh * 1.03, hip * 0.49);
     add([
       [0, ankle * 1.07, 0.058 * h, a, 0.031 * h],
@@ -332,6 +343,7 @@ export function bodyModel(
     }
     add(rows, true, 'bodice');
   }
+  for (const rings of thumbs) add(rings);
   const ignored = ['outseam', 'legLength', ...(m.legLength > 0 || m.outseam > 0 ? ['inseam'] : [])];
   return {
     h,
@@ -380,12 +392,14 @@ function view(a){
 function zoom(step){scale=Math.max(.65,Math.min(3,scale+step));draw()}
 const porcelain=[235,219,199],brass=[200,151,91],pearl=[255,239,193];const ordered=parts.slice().sort((a,b)=>rank(a)-rank(b))
 function rank(part){return !part.cloth?0:part.zone==='collar'?3:part.zone==='bodice'?2:1}
-let depth,material,image
+// Fine shading uses a garment-space thread pattern so it rotates with the fabric.
+const fine=(navigator.hardwareConcurrency||4)>=4 && (navigator.deviceMemory||4)>=4
+let depth,material,image,thread
 function draw(){
  const W=canvas.width,H=canvas.height,k=Math.min(H*.91,W*1.58)*scale/h
  dy=Math.min(k*h*.46,Math.max(-k*h*.46,dy))
  const data=image.data,cs=Math.cos(angle),sn=Math.sin(angle)
- depth.fill(-1e5);material.fill(0);data.fill(0)
+ depth.fill(-1e5);material.fill(0);thread.fill(0);data.fill(0)
  // Analytic front intersection of the view ray with each rotated ellipse.
  for(const part of ordered){
   if(part.cloth&&!cloth)continue
@@ -402,6 +416,7 @@ function draw(){
    const width=Math.sqrt(rx*rx*cs*cs+rz*rz*sn*sn),tilt=(rz*rz-rx*rx)*cs*sn/(width*width)
    const blend=k*h*.022
    const zone=part.zone,dist=(height-r[0][0])/h,down=(f.top-height)/h
+   const amplitude=zone==='bodice'?Math.min(1,Math.max(0,(f.waistY-height)/h*8)):(zone==='leg'?.32:zone==='sleeve'?.22:0)
    const hem=dist<.008||height>r[r.length-1][0]-.003*h
    for(let x=Math.max(0,Math.ceil(center-width));x<=Math.min(W-1,center+width);x++){
     const p=(H-1-y)*W+x,u=x-center
@@ -432,14 +447,27 @@ function draw(){
         if(f.tie&&!front&&V<.33&&Math.abs(down-.1)<.046*V+.005)m=2
         if(f.trim&&Math.abs(waist-(f.empire?.074:0))<.009)m=3
         if(f.seam&&Math.abs(V-.47)<.017)m=3
-        if(f.fancy&&(V<.103&&down<.17||dist<.028)&&Math.sin(180*down+14*X)>0)m=2
-        if(waist<0&&f.pleat){offset+=k*h*.003*Math.sin(39*X)*Math.min(1,-waist*12)}
+        if(f.fancy){
+          const border=dist<.035, panel=front&&V<.14&&down<.19
+          const lozenge=Math.abs(Math.cos(2*Math.PI*(border?dist:down)/.026)+Math.cos((border?56:42)*X))
+          if(border&&(dist<.005||dist>.031||lozenge<.48)||panel&&(V>.115||lozenge<.36||down>.183))m=2
+        }
+        if(waist<0&&f.pleat){offset+=k*h*.001*Math.sin(29*X+waist*5)*Math.min(1,-waist*12)}
       }
       if(zone==='collar')m=front&&V<.12?3:5
       if(zone==='sleeve'&&dist<.03)m=dist<.005?2:3
       if(zone==='belt'){m=(waist>-.012||V<.02&&front)?3:1}
       if(zone==='leg'&&(V>.994||f.pleat&&Math.abs(V-.25)<.021))m=f.denim?2:3
       if(m===1&&f.print&&Math.cos(24*X)+Math.cos(180*down)>1.47)m=2
+      const arc=Math.atan2(X,Z)
+      const ripple=arc*(f.pleat?18:12)+.55*Math.sin(14*down)+.4*Math.sin(5*arc)
+      // Relief between fold ridges, seam piping and alternating thread highlights.
+      if(amplitude)offset+=k*h*amplitude*(f.pleat?.0038:.0023)*(.65+.55*Math.cos(ripple)+.18*Math.sin(2*ripple))
+      if(m===2||m===4)offset+=k*h*.0016
+      if(fine){
+       thread[p]=Math.sin(arc*132+height*3.8)*Math.sin(height*5.1-arc*36)*(f.woven?.054:.028)
+       if(f.fancy&&m===2)thread[p]+=.15*Math.cos(arc*88+height*2)
+      }
       depth[p]=Math.max(z+offset,old);material[p]=m
     }else depth[p]=Math.max(old,z)+gap*gap/(4*blend)
    }
@@ -451,12 +479,17 @@ function draw(){
    const nx=((l>-1e4?l:z)-(r>-1e4?r:z))*.5,ny=((a>-1e4?a:z)-(b>-1e4?b:z))*.5
    const nz=1/Math.sqrt(1+nx*nx+ny*ny)
    const key=Math.max(0,(.66-.52*nx-.54*ny)*nz),rim=(1-nz)**3
-   const light=.51+.52*key+.19*rim+.035*Math.min(1,z/(k*h*.1))
-   const spec=17*Math.pow(Math.max(0,(.914-.32*nx-.24*ny)*nz),18)
    const m=material[p],i=4*p
    const base=!m?porcelain:m===4?pearl:m===2?brass:f.swatch
-   const tone=light*(m===3?.72:m===5?1.18:1)+(m&&f.woven?(p%2?.011:-.011):0)
-   const shine=spec*(m?f.sheen:1)
+   const reach=Math.max(2,Math.floor(k*h*.012))
+   const occlusion=Math.max(0,Math.min(1,(Math.max(depth[p-reach]||z,depth[p+reach]||z,depth[p-reach*W]||z)-z)/reach-0.6))
+   const fill=Math.max(0,(.36+.86*nx-.21*ny)*nz)
+   const light=.39+.64*key+.16*fill+.24*rim-.14*occlusion
+   const half=Math.max(0,Math.min(1,(.914-.32*nx-.24*ny)*nz))
+   const metal=m===2||m===4
+   const gloss=metal?52:m?12+14*f.sheen:22
+   const shine=(metal?92:m?19*f.sheen:15)*Math.pow(half,gloss)+rim*(m?10*f.sheen:6)
+   const tone=(light+thread[p])*(m===3?.76:m===5?1.13:1)
    data[i]=base[0]*tone+shine
    data[i+1]=base[1]*tone+shine
    data[i+2]=base[2]*tone+shine
@@ -468,7 +501,11 @@ function draw(){
  const shadow=ctx.createRadialGradient(0,0,0,0,0,k*h*.21)
  shadow.addColorStop(0,'#482c2355');shadow.addColorStop(1,'#482c2300')
  ctx.fillStyle=shadow;ctx.fillRect(-k*h,-k*h,k*h*2,k*h*2);ctx.restore()
- ctx.globalCompositeOperation='source-over'
+ ctx.save();ctx.translate(W/2,H/2+dy+k*h*.502);ctx.scale(1,.16)
+ const contact=ctx.createRadialGradient(0,0,0,0,0,k*h*.105)
+ contact.addColorStop(0,'#54311e66');contact.addColorStop(1,'#54311e00')
+ ctx.fillStyle=contact;ctx.fillRect(-k*h,-k*h,k*h*2,k*h*2);ctx.restore()
+ ctx.globalCompositeOperation='source-over' 
 }
 const touches=new Map()
 function distance(){const [a,b]=touches.values();return Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)}
@@ -482,9 +519,9 @@ canvas.onpointermove=e=>{
 }
 canvas.onlostpointercapture=canvas.onpointercancel=canvas.onpointerup=e=>touches.delete(e.pointerId)
 onresize=()=>{
- if(!canvas.clientWidth||!canvas.clientHeight)return;const ratio=Math.min(2,Math.sqrt(365000/(canvas.clientWidth*canvas.clientHeight)))
+ if(!canvas.clientWidth||!canvas.clientHeight)return;const ratio=Math.min(2,Math.sqrt((fine?475000:182000)/(canvas.clientWidth*canvas.clientHeight)))
  canvas.width=canvas.clientWidth*ratio;canvas.height=canvas.clientHeight*ratio
- depth=new Float32Array(canvas.width*canvas.height);material=new Uint8Array(depth.length)
+ depth=new Float32Array(canvas.width*canvas.height);material=new Uint8Array(depth.length);thread=new Float32Array(depth.length)
  image=ctx.createImageData(canvas.width,canvas.height);draw()
 };onresize()
 </script>`;

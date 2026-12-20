@@ -42,7 +42,13 @@ module.exports = async function google({ call, db, nonce }) {
       };
       if (role === 'TAILOR') {
         await send(fields, 400);
-        Object.assign(fields, { shopName: 'Cut & Sew', experience: 0, specialization: 'Formal' });
+        Object.assign(fields, {
+          shopName: 'Cut & Sew',
+          experience: 0,
+          specialization: 'Formal',
+          audiences: ['MEN', 'WOMEN'],
+          categories: ['Custom', 'Shirts'],
+        });
         await db.$executeRawUnsafe(
           `ALTER TABLE "Tailor" ADD CONSTRAINT fail_fixture CHECK ("shopName" <> 'Cut & Sew')`,
         );
@@ -67,12 +73,15 @@ module.exports = async function google({ call, db, nonce }) {
       assert.equal(login.user.id, created.user.id);
       const restored = await call('get', 'users/' + created.user.id, login.accessToken);
       assert.equal(restored.role, role);
+      assert.equal(await db.notification.count({ where: { userId: created.user.id, type: 'WELCOME' } }), 1);
       const row = await db.tailor.findUnique({ where: { userId: created.user.id } });
       if (role === 'CUSTOMER') assert.equal(row, null);
       else {
         assert.equal(row.shopName, 'Cut & Sew');
         assert.equal(row.experienceYears, 0);
         assert.equal(row.specialization, 'Formal');
+        assert.deepEqual(row.audiences, ['MEN', 'WOMEN']);
+        assert.deepEqual(row.categories, ['Custom', 'Shirts']);
       }
     }
     console.log(

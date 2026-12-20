@@ -1,3 +1,4 @@
+import { operations } from '../notifications/events';
 import { gateDispatch, requestPlan, jobSummary } from './schedule';
 import { STYLE_CATALOGUE } from '../styles/styles.service';
 import { lockOrder, queueRefund } from '../payments/refunds';
@@ -130,65 +131,80 @@ export class OrdersService {
     // No payment amount is assigned until the tailor submits a final quote.
     const totalAmount = 0;
 
-    const createdOrder = await this.prisma.order.create({
-      data: {
-        customerId: customer.sub,
-        tailorId: tailor.id,
-        totalAmount,
-        ...(dto.schedule
-          ? { deliveryPlan: requestPlan(dto.schedule) as unknown as Prisma.InputJsonObject }
-          : {}),
-        deliveryDetails: {
-          fullName: dto.deliveryDetails.fullName,
-          phone: dto.deliveryDetails.phone,
-          addressLine1: dto.deliveryDetails.addressLine1,
-          ...(dto.deliveryDetails.addressLine2 && {
-            addressLine2: dto.deliveryDetails.addressLine2,
-          }),
-          city: dto.deliveryDetails.city,
-          state: dto.deliveryDetails.state,
-          postalCode: dto.deliveryDetails.postalCode,
-          country: dto.deliveryDetails.country ?? 'India',
-        } satisfies Prisma.InputJsonObject,
-        items: {
-          create: items,
-        },
-      },
-      include: {
-        items: true,
-        tailor: {
-          select: {
-            id: true,
-            shopName: true,
+    return this.prisma.$transaction(async (tx) => {
+      const createdOrder = await tx.order.create({
+        data: {
+          customerId: customer.sub,
+          tailorId: tailor.id,
+          totalAmount,
+          ...(dto.schedule
+            ? { deliveryPlan: requestPlan(dto.schedule) as unknown as Prisma.InputJsonObject }
+            : {}),
+          deliveryDetails: {
+            fullName: dto.deliveryDetails.fullName,
+            phone: dto.deliveryDetails.phone,
+            addressLine1: dto.deliveryDetails.addressLine1,
+            ...(dto.deliveryDetails.addressLine2 && {
+              addressLine2: dto.deliveryDetails.addressLine2,
+            }),
+            city: dto.deliveryDetails.city,
+            state: dto.deliveryDetails.state,
+            postalCode: dto.deliveryDetails.postalCode,
+            country: dto.deliveryDetails.country ?? 'India',
+          } satisfies Prisma.InputJsonObject,
+          items: {
+            create: items,
           },
         },
-      },
-    });
-    await Promise.all([
-      this.notifications.createSafely(
-        customer.sub,
-        'Order request placed',
-        `Your request #${createdOrder.id} has been sent to ${tailor.shopName}. The tailor will review it and send a final quote.`,
-        'ORDER_PLACED',
-        { orderId: createdOrder.id },
-      ),
-      this.notifications.createSafely(
-        tailor.userId,
-        'New order request',
-        `You received a new request #${createdOrder.id}. Review the customer's design and measurements and send a quote.`,
+        include: {
+          items: true,
+          tailor: {
+            select: {
+              id: true,
+              shopName: true,
+            },
+          },
+        },
+      });
+      const data = { orderId: createdOrder.id };
+      await tx.notification.createMany({
+        data: [
+          {
+            userId: customer.sub,
+            title: 'Order #' + createdOrder.id + ' placed',
+            body: 'Your order has been placed successfully.',
+            type: 'ORDER_PLACED',
+            data,
+          },
+          {
+            userId: tailor.userId,
+            title: 'New Order Received',
+            body: 'You have received a new tailoring order. Review the order details and respond.',
+            type: 'NEW_ORDER',
+            data,
+          },
+          ...(dto.schedule
+            ? [
+                {
+                  userId: tailor.userId,
+                  title: 'Schedule requested',
+                  body: 'Review the requested handoff times before quoting.',
+                  type: 'DELIVERY_REQUESTED',
+                  data,
+                },
+              ]
+            : []),
+        ],
+      });
+      await operations(
+        tx,
         'NEW_ORDER',
-        { orderId: createdOrder.id },
-      ),
-    ]);
-    if (dto.schedule)
-      await this.notifications.createSafely(
-        tailor.userId,
-        'Schedule requested',
-        'Review the requested handoff times before quoting.',
-        'DELIVERY_REQUESTED',
-        { orderId: createdOrder.id },
+        'New order',
+        'Order #' + createdOrder.id + ' is awaiting review.',
+        createdOrder.id,
       );
-    return createdOrder;
+      return createdOrder;
+    });
   }
 
   async setQuote(id: number, dto: SetOrderQuoteDto, user: AuthenticatedUser) {
@@ -217,6 +233,15 @@ export class OrdersService {
       await gateDispatch(tx, id, 'ACCEPTED');
       const latest = await tx.order.findUniqueOrThrow({ where: { id }, select: { status: true } });
       if (latest.status !== 'PENDING') throw new BadRequestException('Order already reviewed.');
+      await tx.notification.create({
+        data: {
+          userId: order.customerId,
+          title: 'Your tailor accepted order #' + id,
+          body: 'Review the final quote of ₹' + dto.amount.toLocaleString('en-IN') + ' before payment.',
+          type: 'QUOTE_READY',
+          data: { orderId: id },
+        },
+      });
       return tx.order.update({
         where: { id, status: OrderStatus.PENDING },
         data: {
@@ -227,13 +252,6 @@ export class OrdersService {
         include: this.orderInclude(),
       });
     });
-    await this.notifications.createSafely(
-      order.customerId,
-      'Your tailor sent a quote',
-      `Your order #${order.id} has a final quote of ₹${dto.amount.toLocaleString('en-IN')}. Open My Orders to review and pay securely.`,
-      'QUOTE_READY',
-      { orderId: order.id },
-    );
     return updatedOrder;
   }
 
@@ -265,7 +283,7 @@ export class OrdersService {
 
     if (user.role === Role.ADMIN) {
       return this.prisma.order.findMany({
-        include: this.orderInclude(),
+        include: { ...this.orderInclude(), deliveryJobs: { select: { ...jobSummary, partnerId: true } } },
         orderBy: { createdAt: 'desc' },
       });
     }
@@ -349,12 +367,25 @@ export class OrdersService {
         },
       });
       if (!changed.count) throw new BadRequestException('The order changed. Refresh and try again.');
+      if (newStatus === 'CANCELLED')
+        await operations(
+          tx,
+          'CANCELLED',
+          'Order cancelled',
+          'Check order #' + id + ' for refund status.',
+          id,
+        );
       if (newStatus === 'CANCELLED') await queueRefund(tx, id, order.customerId);
       await tx.notification.createMany({
         data: [order.customerId, order.tailor.userId].map((userId) => ({
           userId,
           title: 'Order #' + id,
-          body: newStatus.replaceAll('_', ' ').toLowerCase() + (closing ? ' · ' + reason!.trim() : ''),
+          body:
+            'Order #' +
+            id +
+            ' · ' +
+            newStatus.replaceAll('_', ' ').toLowerCase() +
+            (closing ? ' · ' + reason!.trim() : ''),
           type: 'ORDER_' + newStatus,
           data: { orderId: id, status: newStatus },
         })),

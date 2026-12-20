@@ -1,3 +1,4 @@
+import { ShopFields, servicesFrom, type Audience } from '../components/ShopFields';
 import type { GoogleDraft } from '../services/authService';
 import { Alert } from '../utils/appAlert';
 import React, { useState } from 'react';
@@ -39,6 +40,8 @@ export default function SignupPage({ role, onBack, onLogin }: Props) {
     }
   };
   const [fullName, setFullName] = useState('');
+  const [audiences, setAudiences] = useState<Audience[]>([]);
+  const [services, setServices] = useState('');
   const [shopName, setShopName] = useState('');
   const [experience, setExperience] = useState('');
   const [specialization, setSpecialization] = useState('');
@@ -63,6 +66,10 @@ export default function SignupPage({ role, onBack, onLogin }: Props) {
     }
     if (!normalizedPhone) {
       Alert.alert('Invalid phone number', 'Enter a valid 10-digit Indian mobile number.');
+      return;
+    }
+    if (isTailor && (!audiences.length || !servicesFrom(services).length)) {
+      Alert.alert('Shop details', 'Select your audience and enter a service.');
       return;
     }
     if (isTailor && (!shopName.trim() || !experience.trim() || !specialization.trim())) {
@@ -96,6 +103,8 @@ export default function SignupPage({ role, onBack, onLogin }: Props) {
         ...(isTailor
           ? {
               shopName: shopName.trim(),
+              audiences,
+              categories: servicesFrom(services),
               experience: Number(experience),
               specialization: specialization.trim(),
             }
@@ -170,17 +179,20 @@ export default function SignupPage({ role, onBack, onLogin }: Props) {
                   onChangeText={setShopName}
                   autoCapitalize="words"
                 />
+                <ShopFields
+                  audiences={audiences}
+                  setAudiences={setAudiences}
+                  services={services}
+                  setServices={setServices}
+                  specialty={specialization}
+                  setSpecialty={setSpecialization}
+                  required
+                />
                 <AuthInput
                   placeholder="Years of Experience"
                   value={experience}
                   onChangeText={setExperience}
                   keyboardType="number-pad"
-                />
-                <AuthInput
-                  placeholder="Specialization (e.g. Bridal, Men's Wear)"
-                  value={specialization}
-                  onChangeText={setSpecialization}
-                  autoCapitalize="sentences"
                 />
               </>
             )}
