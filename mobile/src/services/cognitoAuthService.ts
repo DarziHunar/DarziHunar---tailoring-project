@@ -25,18 +25,10 @@ function getCognitoIssuer(): string | undefined {
  * URL allow-listed in the Cognito app client.
  */
 function getRedirectUri(): string {
-  const configured = process.env.EXPO_PUBLIC_COGNITO_REDIRECT_URI?.trim();
-  const generated = AuthSession.makeRedirectUri({
+  return AuthSession.makeRedirectUri({
     scheme: APP_SCHEME,
     path: 'callback',
   });
-  const redirectUri = Platform.OS === 'web' ? generated : APP_SCHEME + '://callback';
-  if (Platform.OS !== 'web' && (generated.startsWith('exp:') || (configured && configured !== redirectUri))) {
-    throw new Error(
-      'Use a development or standalone build with darzihunar://callback registered on the Cognito app client.',
-    );
-  }
-  return redirectUri;
 }
 
 type TokenResponsePayload = {

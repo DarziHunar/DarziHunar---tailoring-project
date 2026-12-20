@@ -14,8 +14,7 @@ import {
 } from 'expo-notifications';
 import React, { useEffect, useState } from 'react';
 import { Platform, ActivityIndicator, BackHandler, StatusBar, Text, View } from 'react-native';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { AuthProvider, useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/AuthContext';
 import { categories, creations } from '../data/homeData';
 import HomePage from '../pages/HomePage';
 import LoginPage from '../pages/LoginPage';
@@ -54,7 +53,6 @@ import type { Audience, GarmentStyle } from '../services/stylesService';
 import { C } from '../theme/colors';
 import NotificationsPage from '../pages/NotificationsPage';
 import AdminDashboardPage from '../pages/AdminDashboardPage';
-import { AppAlertProvider } from '../utils/appAlert';
 
 type PublicPage = 'welcome' | 'login' | 'signup-role' | 'signup';
 type Category = (typeof categories)[number];
@@ -497,14 +495,7 @@ function SessionNavigator() {
   const { user } = useAuth();
   return <AppNavigator key={String(user?.id) + '-' + user?.role} />;
 }
+
 export default function App() {
-  return (
-    <SafeAreaProvider>
-      <AppAlertProvider>
-        <AuthProvider>
-          <SessionNavigator />
-        </AuthProvider>
-      </AppAlertProvider>
-    </SafeAreaProvider>
-  );
+  return <SessionNavigator />;
 }
